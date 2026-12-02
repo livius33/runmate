@@ -14,7 +14,7 @@ import type { EngineChange } from './engine'
 export type PlanKind = 'A' | 'B'
 export interface Section { from: number; to: number; paceS: number; hrCap: number | null; focus: string }
 
-const GEL_G = 25
+export const GEL_G = 25
 const DEFAULT_START = '09:00'       // a generated race without a start time
 export const MARATHON_KM = 42.195
 const currentRace = (): RaceInfo => raceOf(todayLocal())
@@ -94,24 +94,46 @@ export function checkpoints(plan: Section[], race: RaceInfo = currentRace()) {
   })
 }
 
-export interface Gel { label: string; km: number | null; clock: string }
+export interface Gel { label: string; km: number | null; clock: string; elapsedS: number }
 
-// Standard: one gel 15 min before the start, then every 5 km up to km 35.
-// "Mehr": every 20 minutes (for a trained stomach). Both with water at the next aid station.
-export function gelPlan(plan: Section[], more = false, race: RaceInfo = currentRace()): { gels: Gel[]; gPerHour: number } {
+const SHORT_RACE_KM = 15            // below this no in-race gel is planned (10 km and shorter)
+const NO_GEL_BELOW_MIN = 75         // expected finish below this: water only
+const LAST_GEL_BEFORE_FINISH_MIN = 20
+const FIRST_GEL_MIN = 20
+const round5 = (x: number) => Math.round(x / 5) * 5
+
+// Target carbohydrate per hour from the expected finish time (research/race-fueling.md, section 3): 0 below 75 min,
+// 45 g/h up to 2.5 h, 60 g/h beyond; "Mehr" (trained stomach) the upper end: 60 / 80. A marathon never gets less than
+// 60 g/h, even when it is fast (a 2:10 marathon is hard enough to need it).
+export function gelTarget(finishMin: number, distanceKm: number, more: boolean): number {
+  if (distanceKm < SHORT_RACE_KM || finishMin < NO_GEL_BELOW_MIN) return 0
+  const long = finishMin > 150 || distanceKm > 40
+  return long ? (more ? 80 : 60) : (more ? 60 : 45)
+}
+
+// By time, not by kilometre: a gel before the start (not counted), then the number of gels that matches the target
+// g/h, spread evenly from the first in-race gel (after >= 20 min) to the last (>= 20 min before the finish). The km
+// of each gel is only for display. "Mehr" = the upper end of the range. Gels are taken with water at the next aid
+// station.
+export function gelPlan(plan: Section[], more = false, race: RaceInfo = currentRace()): {
+  gels: Gel[]; gPerHour: number; targetGPerHour: number; intervalMin: number
+} {
   const start = race.startTime ?? DEFAULT_START
   const distance = plan[plan.length - 1].to
   const finish = elapsedAt(plan, distance)
-  const gels: Gel[] = [{ label: 'vor dem Start', km: null, clock: clockAt(-15 * 60, start) }]
-  if (more) {
-    for (let t = 20 * 60; t <= finish - 25 * 60; t += 20 * 60) {
-      const km = Math.round(kmAt(plan, t) * 2) / 2
-      gels.push({ label: `km ${km.toLocaleString('de-DE')}`, km, clock: clockAt(t, start) })
-    }
-  } else {
-    for (let km = 5; km <= Math.min(35, distance - 6); km += 5) gels.push({ label: `km ${km}`, km, clock: clockAt(elapsedAt(plan, km), start) })
+  const finishMin = finish / 60
+  const gels: Gel[] = [{ label: 'vor dem Start', km: null, clock: clockAt(-15 * 60, start), elapsedS: -15 * 60 }]
+  const target = gelTarget(finishMin, distance, more)
+  const intervalMin = target > 0 ? round5((GEL_G / target) * 60) : 0
+  const firstMin = Math.max(FIRST_GEL_MIN, intervalMin - 10)
+  const lastMin = finishMin - LAST_GEL_BEFORE_FINISH_MIN
+  const n = target > 0 && lastMin >= firstMin ? Math.max(1, Math.round((target * finishMin) / 60 / GEL_G)) : 0
+  for (let i = 0; i < n; i++) {
+    const min = Math.round(n === 1 ? firstMin : firstMin + (i * (lastMin - firstMin)) / (n - 1))
+    const km = Math.round(kmAt(plan, min * 60) * 2) / 2
+    gels.push({ label: `km ${km.toLocaleString('de-DE')}`, km, clock: clockAt(min * 60, start), elapsedS: min * 60 })
   }
-  return { gels, gPerHour: Math.round((gels.length * GEL_G) / (finish / 3600)) }
+  return { gels, gPerHour: Math.round((n * GEL_G) / (finish / 3600)), targetGPerHour: target, intervalMin }
 }
 
 // A race-pace test as run: block pace and HR (paired swap-aware), or null if not (yet) run.
