@@ -198,7 +198,7 @@ function RaceDayTools() {
             {gels.gels.map((g) => <Row key={g.label} big={g.clock} text={g.label === 'vor dem Start' ? 'vor dem Start' : `bei ${g.label}`} />)}
             <p className="mt-2 text-xs text-muted-foreground">
               {gels.gels.length > 1
-                ? `Nach Zeit, nicht nach Kilometern: ${gels.gels.length - 1} × ${GEL_G} g ≈ ${gels.gPerHour} g pro Stunde im Rennen (das Gel vor dem Start nicht mitgezählt), etwa alle ${gels.intervalMin} Minuten, das letzte spätestens 20 Minuten vor dem Ziel. Jedes Gel mit Wasser an der nächsten Verpflegungsstelle.`
+                ? `Nach Zeit, nicht nach Kilometern: ${gels.gels.length - 1} × ${GEL_G} g ≈ ${gels.gPerHour} g pro Stunde im Rennen (das Gel vor dem Start nicht mitgezählt), ${gels.spacingMin != null ? `etwa alle ${gels.spacingMin} Minuten, ` : ''}das letzte spätestens 20 Minuten vor dem Ziel. Jedes Gel mit Wasser an der nächsten Verpflegungsstelle.`
                 : 'Bei dieser Laufzeit reichen Wasser und das Gel vor dem Start. Neue Gels nie erst am Renntag ausprobieren.'}
             </p>
           </Card>

@@ -116,7 +116,7 @@ export function gelTarget(finishMin: number, distanceKm: number, more: boolean):
 // of each gel is only for display. "Mehr" = the upper end of the range. Gels are taken with water at the next aid
 // station.
 export function gelPlan(plan: Section[], more = false, race: RaceInfo = currentRace()): {
-  gels: Gel[]; gPerHour: number; targetGPerHour: number; intervalMin: number
+  gels: Gel[]; gPerHour: number; targetGPerHour: number; spacingMin: number | null
 } {
   const start = race.startTime ?? DEFAULT_START
   const distance = plan[plan.length - 1].to
@@ -129,11 +129,12 @@ export function gelPlan(plan: Section[], more = false, race: RaceInfo = currentR
   const lastMin = finishMin - LAST_GEL_BEFORE_FINISH_MIN
   const n = target > 0 && lastMin >= firstMin ? Math.max(1, Math.round((target * finishMin) / 60 / GEL_G)) : 0
   for (let i = 0; i < n; i++) {
-    const min = Math.round(n === 1 ? firstMin : firstMin + (i * (lastMin - firstMin)) / (n - 1))
+    // floor: rounding up could push the last gel into the final 20 minutes
+    const min = Math.floor(n === 1 ? firstMin : firstMin + (i * (lastMin - firstMin)) / (n - 1))
     const km = Math.round(kmAt(plan, min * 60) * 2) / 2
     gels.push({ label: `km ${km.toLocaleString('de-DE')}`, km, clock: clockAt(min * 60, start), elapsedS: min * 60 })
   }
-  return { gels, gPerHour: Math.round((n * GEL_G) / (finish / 3600)), targetGPerHour: target, intervalMin }
+  return { gels, gPerHour: Math.round((n * GEL_G) / (finish / 3600)), targetGPerHour: target, spacingMin: n > 1 ? Math.round((gels[n].elapsedS - gels[1].elapsedS) / 60 / (n - 1)) : null }
 }
 
 // A race-pace test as run: block pace and HR (paired swap-aware), or null if not (yet) run.

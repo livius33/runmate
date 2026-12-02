@@ -14,11 +14,11 @@ const race = (distanceKm: number, finishS: number): RaceInfo => ({
 const t = (h: number, m: number) => (h * 60 + m) * 60
 const run = (km: number, finishS: number, more = false) => {
   const r = race(km, finishS)
-  const { gels, gPerHour } = gelPlan(racePlan('A', r), more, r)
+  const { gels, gPerHour, spacingMin } = gelPlan(racePlan('A', r), more, r)
   const inRace = gels.filter((g) => g.km != null).map((g) => g.elapsedS / 60)
   const stops = [0, ...inRace]
   const maxGap = Math.max(0, ...stops.slice(1).map((x, i) => x - stops[i]))
-  return { gels, gPerHour, inRace, maxGap, grams: inRace.length * GEL_G, finishMin: finishS / 60 }
+  return { gels, gPerHour, spacingMin, inRace, maxGap, grams: inRace.length * GEL_G, finishMin: finishS / 60 }
 }
 
 describe('gelPlan by time', () => {
@@ -53,7 +53,9 @@ describe('gelPlan by time', () => {
       expect(r.maxGap).toBeLessThanOrEqual(40)
       expect(Math.max(...r.inRace)).toBeLessThanOrEqual(r.finishMin - 20 + 1)
       expect(Math.min(...r.inRace)).toBeGreaterThanOrEqual(20)
-      expect(Math.abs(r.gPerHour - r.grams / (r.finishMin / 60))).toBeLessThanOrEqual(1)
+      // independent of the gel objects: count x 25 g / finish hours, pre-start gel excluded
+      expect(Math.abs(r.gPerHour - (r.inRace.length * 25) / (s / 3600))).toBeLessThanOrEqual(1)
+      expect(r.gels.length - 1).toBe(r.inRace.length)
     }
   })
 
@@ -67,5 +69,17 @@ describe('gelPlan by time', () => {
     const { gels } = run(MARATHON_KM, t(4, 16))
     expect(gels[0]).toMatchObject({ label: 'vor dem Start', km: null, elapsedS: -900, clock: '8:45' })
     expect(gels.slice(1).every((g) => g.km != null && g.km > 0 && g.km < MARATHON_KM)).toBe(true)
+  })
+
+  it('spacing shown is the real spacing between gels (HM 1:30: about 22 min, not the nominal 35)', () => {
+    const r = run(HALF_KM, t(1, 30))
+    expect(r.spacingMin).toBe(Math.round((r.inRace[r.inRace.length - 1] - r.inRace[0]) / (r.inRace.length - 1)))
+    expect(r.spacingMin).toBeLessThan(30)
+    expect(run(10, t(0, 50)).spacingMin).toBeNull()
+  })
+
+  it('the last gel never falls into the last 20 minutes after rounding (3:00:40)', () => {
+    const r = run(MARATHON_KM, t(3, 0) + 40)
+    expect(Math.max(...r.inRace)).toBeLessThanOrEqual(r.finishMin - 20)
   })
 })
