@@ -14,7 +14,7 @@ import { effectiveSessions, type Overrides } from '@/lib/plan/effective'
 import { EMPTY_ENGINE, type EngineState } from '@/lib/plan/engine'
 import type { DatedRun } from '@/lib/plan/pace-check'
 import { raceWeek } from '@/lib/plan/race-week'
-import { checkpoints, clockAt, decidePlan, gelPlan, racePlan, type PlanKind } from '@/lib/plan/race-day'
+import { checkpoints, clockAt, decidePlan, GEL_G, gelPlan, racePlan, type PlanKind } from '@/lib/plan/race-day'
 import type { DayActual } from '@/app/api/running/plan-actuals/route'
 import { cn } from '@/lib/utils'
 import { RaceAnalysis } from '@/components/runs/RaceAnalysis'
@@ -93,7 +93,8 @@ function RaceDayTools() {
   // From race day on: the race run (≥ 97 % of the distance on race day), analysed against the chosen plan.
   const raceRun = daysLeft <= 0 ? actualList.find((a) => a.date === RACE.date)?.runs.find((r) => r.km >= RACE.distanceKm * 0.97) : undefined
 
-  const gelKm = new Set(gels.gels.map((g) => g.km).filter((k): k is number => k != null))
+  // A gel falls between two checkpoints: the row that closes the segment carries the mark.
+  const gelAt = (i: number) => gels.gels.some((g) => g.km != null && g.km > (points[i - 1]?.km ?? 0) && g.km <= points[i].km)
 
   if (!hasBlocks()) return (
     <Card title="Renntag">
@@ -172,14 +173,14 @@ function RaceDayTools() {
                   </tr>
                 </thead>
                 <tbody>
-                  {points.map((c) => (
+                  {points.map((c, i) => (
                     <tr key={c.label} className="border-t border-border">
                       <td className="py-2 pr-3 whitespace-nowrap">{c.label}</td>
                       <td className="py-2 pr-3 text-base font-semibold whitespace-nowrap">{c.time}</td>
                       <td className="py-2 pr-3 whitespace-nowrap text-muted-foreground">{c.clock}</td>
                       <td className="py-2 pr-3 whitespace-nowrap">{fmtPace(c.paceS)}</td>
                       <td className="py-2 pr-3 whitespace-nowrap text-muted-foreground">{c.hrCap ? `< ${c.hrCap}` : c.km > plan[plan.length - 1].from ? 'alles' : '–'}</td>
-                      <td className="py-2 text-right">{gelKm.has(c.km) ? <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs text-amber-700">Gel</span> : ''}</td>
+                      <td className="py-2 text-right">{gelAt(i) ? <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs text-amber-700">Gel</span> : ''}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -196,7 +197,9 @@ function RaceDayTools() {
           }>
             {gels.gels.map((g) => <Row key={g.label} big={g.clock} text={g.label === 'vor dem Start' ? 'vor dem Start' : `bei ${g.label}`} />)}
             <p className="mt-2 text-xs text-muted-foreground">
-              {gels.gels.length} × 25 g ≈ {gels.gPerHour} g pro Stunde, jedes Gel mit Wasser an der nächsten Verpflegungsstelle.
+              {gels.gels.length > 1
+                ? `Nach Zeit, nicht nach Kilometern: ${gels.gels.length - 1} × ${GEL_G} g ≈ ${gels.gPerHour} g pro Stunde im Rennen (das Gel vor dem Start nicht mitgezählt), etwa alle ${gels.intervalMin} Minuten, das letzte spätestens 20 Minuten vor dem Ziel. Jedes Gel mit Wasser an der nächsten Verpflegungsstelle.`
+                : 'Bei dieser Laufzeit reichen Wasser und das Gel vor dem Start. Neue Gels nie erst am Renntag ausprobieren.'}
             </p>
           </Card>
         </div>
