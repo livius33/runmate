@@ -61,7 +61,7 @@ export function generateDraft(c: DraftChoice): DraftResult {
     provenKm: inputs.provenKm.value, peakKm: inputs.peakKm.value, experience: c.profile?.experience, age: c.profile?.age,
   })
   if (!skeleton.ok) return skeleton
-  const days = buildDays(skeleton, { ...base, racePaceS: paces.racePaceS, longest30Km: inputs.longest30Km.value ?? 0, longest12mKm: c.measured.longest12mKm })
+  const days = buildDays(skeleton, { ...base, racePaceS: paces.racePaceS, longPaceS: paces.paces.long, longest30Km: inputs.longest30Km.value ?? 0, longest12mKm: c.measured.longest12mKm })
   if (!days.ok) return days
   const workouts = buildWorkouts(days, skeleton, base)
   if (!workouts.ok) return workouts
