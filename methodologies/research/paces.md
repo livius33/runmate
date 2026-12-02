@@ -3,6 +3,10 @@
 Status: research note for plan 07-03 (`trainingPaces`, pace per workout) and 07-07 (goal adjustment / recalibration).
 Not a methodology template. Written 2026-10-24.
 
+Update 2026-12-02: how `vdot` paces are computed for every level (equations, reference table 2:10–6:00, test
+tolerances) is in [vdot-paces.md](vdot-paces.md); race HR vs. duration, HFmax estimation and LTHR/Karvonen zones in
+[hr-model.md](hr-model.md).
+
 **Questions**
 
 1. Where do the paces come from: the goal time, a VDOT from a race result, or a threshold test — and how do the three
