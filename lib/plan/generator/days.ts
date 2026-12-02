@@ -15,7 +15,8 @@ export interface DaysInput {
   distance: Distance
   raceDate: string
   raceName?: string
-  racePaceS: number                // goal race pace, s/km (long-run pace = race pace + paces.offsets.long)
+  racePaceS: number                // goal race pace, s/km
+  longPaceS?: number               // long-run pace, s/km (Paces.paces.long); default race pace + paces.offsets.long
   profile: AthleteProfile | null   // null → default run days, with a warning
   longest30Km: number              // longest run of the 30 days before the plan start (Garmin)
   longest12mKm?: number | null     // longest run of the last 12 months (marathon ≥ 35-km rule)
@@ -87,7 +88,7 @@ export function buildDays(sk: Skeleton, input: DaysInput): DaysResult {
   let nearRace = new Set<number>()
   const cap = (wd: number) => Math.min((wd >= 6 ? profile.maxKmWeekend : profile.maxKmWeekday) ?? Infinity, nearRace.has(wd) ? R.raceWeek.easyMax : Infinity)
   const g = t.week.key_gap_days
-  const longPace = input.racePaceS + (t.paces.offsets.long ?? t.paces.offsets.easy ?? 60)
+  const longPace = input.longPaceS ?? input.racePaceS + (t.paces.offsets.long ?? t.paces.offsets.easy ?? 60)
   const first = sk.weeks[0].start
   const raceIdx = sk.weeks.length - 1
   const lim = raceIdx - R.longestWeeksBefore[input.distance]
