@@ -1,7 +1,8 @@
 // VDOT and Daniels' training paces against the reference table of methodologies/research/vdot-paces.md (section 2, 7).
 import { describe, expect, it } from 'vitest'
 import { listMethodologies } from '@/lib/plan/methodology/load'
-import { trainingPaces } from '@/lib/plan/generator/paces'
+import { predictTimeS, trainingPaces } from '@/lib/plan/generator/paces'
+import { referencePaces } from './pace-reference'
 import { racePaceAt, raceTime, thresholdBetween15kAndHm, paceAt, vdot, vdotPaces, zonesOf } from '@/lib/plan/generator/vdot'
 
 // marathon time (s) → VDOT, E fast, E slow, M, T, I, R (s/km); `table`: inside Daniels' published range (VDOT ≥ 30).
@@ -78,6 +79,53 @@ describe('VDOT-Tempi (Referenztabelle)', () => {
     expect(p.source).toBe('race')
     expect(p.vdot).toBeCloseTo(vdot(21097.5, 5400), 6)
     expect(p.paces.threshold).toBe(Math.round(paceAt(p.vdot, 0.88)))
+  })
+})
+
+// The same rows through trainingPaces(): Daniels' template against the table, the other marathon templates against the
+// independent reference rule (tests/plan/pace-reference.ts), for every goal time of the table (2:10, 3:00, 4:16 …).
+describe('trainingPaces() gegen die Referenztabelle, alle Zielzeiten', () => {
+  const ms = listMethodologies().valid.filter((x) => x.params.distances.includes('marathon'))
+  for (const row of ROWS) {
+    it(`Daniels-Marathon ${row.name}: Zonen aus der Tabelle`, () => {
+      const t = ms.find((m) => m.id === 'daniels-marathon')!.params
+      const p = trainingPaces({ template: t, distance: 'marathon', goalS: row.t, profile: null })
+      const tol = row.table ? 3 : 1.5
+      expect(Math.abs(p.paces.marathon_pace - row.m)).toBeLessThanOrEqual(tol)
+      expect(Math.abs(p.paces.threshold - row.th)).toBeLessThanOrEqual(tol)
+      expect(Math.abs(p.paces.intervals_vo2 - row.i)).toBeLessThanOrEqual(tol)
+      expect(Math.abs(p.paces.strides - row.r)).toBeLessThanOrEqual(tol)
+      expect(Math.abs(p.easyBandS[0] - row.e[0])).toBeLessThanOrEqual(tol)
+      expect(Math.abs(p.easyBandS[1] - row.e[1])).toBeLessThanOrEqual(row.table ? 5 : 1.5)
+      expect(p.paces.easy).toBeGreaterThanOrEqual(p.easyBandS[0])
+      expect(p.paces.easy).toBeLessThanOrEqual(p.easyBandS[1])
+    })
+    it(`andere Marathon-Vorlagen ${row.name}: Referenzregel, Marathontempo = Zielzeit, Zonen geordnet`, () => {
+      for (const m of ms.filter((x) => x.params.paces.source === 'goal_time')) {
+        const p = trainingPaces({ template: m.params, distance: 'marathon', goalS: row.t, profile: null })
+        expect(p.racePaceS).toBe(Math.round(row.t / 42.195))
+        const ref = referencePaces(m.params, 'marathon', vdot(42195, row.t), p.racePaceS)
+        for (const [name, want] of Object.entries(ref)) expect(Math.abs(p.paces[name] - want), `${m.id} ${name}`).toBeLessThanOrEqual(1.5)
+        expect(p.paces.strides).toBeLessThan(p.paces.intervals_vo2)
+        expect(p.paces.intervals_vo2).toBeLessThan(p.paces.threshold)
+        expect(p.paces.threshold).toBeLessThanOrEqual(p.paces.marathon_pace)
+        expect(p.paces.marathon_pace).toBeLessThan(p.paces.easy)
+      }
+    })
+  }
+})
+
+describe('Vorhersage bleibt Riegel (+2 % Marathon), VDOT nur für die Zonen', () => {
+  it('predictTimeS: 10k 40:00 → Marathon 3:07:41, HM 1:30:00 → Marathon 3:11:24', () => {
+    expect(Math.abs(predictTimeS({ distanceKm: 10, timeS: 2400 }, 'marathon') - (3 * 3600 + 7 * 60 + 41))).toBeLessThanOrEqual(1)
+    expect(Math.abs(predictTimeS({ distanceKm: 21.0975, timeS: 5400 }, 'marathon') - (3 * 3600 + 11 * 60 + 24))).toBeLessThanOrEqual(1)
+  })
+  it('Daniels-Vorlage mit Rennen: Marathontempo = Riegel-Vorhersage, Zonen aus dem VDOT des Rennens', () => {
+    const t = listMethodologies().valid.find((m) => m.id === 'daniels-marathon')!.params
+    const race = { distanceKm: 10, timeS: 2400, date: '2026-10-01' }
+    const p = trainingPaces({ template: t, distance: 'marathon', goalS: 4 * 3600, profile: null, recentRace: race })
+    expect(p.paces.marathon_pace).toBe(Math.round(predictTimeS(race, 'marathon') / 42.195))
+    expect(p.paces.threshold).toBe(Math.round(paceAt(vdot(10000, 2400), 0.88)))
   })
 })
 

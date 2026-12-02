@@ -48,7 +48,7 @@ describe('Eingaben aus Läufen und Plan (AC-1)', () => {
   it('Letztes Rennen: bestes der letzten 6 Monate nach Vorhersage; Standarddistanzen ± 3 %', () => {
     const races: RunRow[] = [
       { date: '2026-09-13', distanceM: 10050, durationS: 38 * 60, workoutType: 1 },
-      { date: '2026-10-11', distanceM: 21150, durationS: 86 * 60, sportType: 'Race' },
+      { date: '2026-10-11', distanceM: 21150, durationS: 84 * 60, sportType: 'Race' },
       { date: '2026-03-01', distanceM: 10000, durationS: 35 * 60, workoutType: 1 },   // older than 6 months
       { date: '2026-10-04', distanceM: 15000, durationS: 55 * 60, workoutType: 1 },   // no standard distance
     ]

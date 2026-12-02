@@ -6,7 +6,7 @@
 import type { Distance, Methodology } from '../methodology/schema'
 import { PACE_NAMES } from '../methodology/schema'
 import type { AthleteProfile } from '../athlete-profile'
-import { FRACTION, REPETITION_BELOW_INTERVALS_S, fractionOf, paceAt, racePaceAt, raceTime, vdot } from './vdot'
+import { FRACTION, REPETITION_BELOW_INTERVALS_S, fractionOf, paceAt, racePaceAt, vdot } from './vdot'
 
 export interface PacesInput {
   template: Methodology
@@ -28,7 +28,9 @@ export interface Paces {
 }
 
 export const RACE_KM: Record<Distance, number> = { marathon: 42.195, half: 21.0975, '10k': 10 }
-const GOAL_WARN = [0.03, 0.06]                      // goal faster than the prediction by more than 3 % / 6 %
+const RIEGEL = 1.06
+const MARATHON_CORRECTION = 1.02                    // Riegel underestimates marathons from shorter races (approximation)
+const GOAL_WARN =[0.03, 0.06]                      // goal faster than the prediction by more than 3 % / 6 %
 const THRESHOLD_DIFF_S = 8
 type PaceName = typeof PACE_NAMES[number]
 // A template may leave names out; they fall back to the nearest defined pace.
@@ -40,9 +42,12 @@ const FALLBACK: Record<string, string[]> = {
 export const fmtPace = (s: number) => `${Math.floor(Math.round(s) / 60)}:${String(Math.round(s) % 60).padStart(2, '0')}`
 const clock = (s: number) => { const r = Math.round(s); return `${Math.floor(r / 3600)}:${String(Math.floor((r % 3600) / 60)).padStart(2, '0')}:${String(r % 60).padStart(2, '0')}` }
 
-// Time over `distance` predicted from a race result (VDOT equations).
+// Time over `distance` predicted from a race result: Riegel (1,06), +2 % for a marathon from ≤ HM (Vickers & Vertosick
+// 2016). VDOT is used for the training zones only.
 export function predictTimeS(race: { distanceKm: number; timeS: number }, distance: Distance) {
-  return raceTime(vdot(race.distanceKm * 1000, race.timeS), RACE_KM[distance] * 1000)
+  const D = RACE_KM[distance]
+  const t = race.timeS * Math.pow(D / race.distanceKm, RIEGEL)
+  return distance === 'marathon' && race.distanceKm <= 21.1 ? t * MARATHON_CORRECTION : t
 }
 
 // The level the templates' offsets were written for: a 3:00 marathon (VDOT ≈ 53.5).
@@ -51,12 +56,14 @@ const EASY_MID = (FRACTION.easyFast + FRACTION.easySlow) / 2
 type Rule = (v: number) => number                    // VDOT → pace, s/km
 
 // Daniels' zones (templates with source vdot).
-function danielsRule(name: PaceName): Rule {
+// `anchor`: the race pace of the template's distance from the prediction path (goal or Riegel); it stays the M / HM
+// pace, the zones E/T/I/R come from the VDOT.
+function danielsRule(name: PaceName, distance: Distance, anchor: number): Rule {
   switch (name) {
     case 'easy': case 'long': return (v) => paceAt(v, EASY_MID)
     case 'recovery': return (v) => paceAt(v, FRACTION.easySlow)
-    case 'marathon_pace': return (v) => racePaceAt(v, RACE_KM.marathon)
-    case 'half_marathon_pace': return (v) => racePaceAt(v, RACE_KM.half)
+    case 'marathon_pace': return distance === 'marathon' ? () => anchor : (v) => racePaceAt(v, RACE_KM.marathon)
+    case 'half_marathon_pace': return distance === 'half' ? () => anchor : (v) => racePaceAt(v, RACE_KM.half)
     case 'threshold': return (v) => paceAt(v, FRACTION.threshold)
     case 'intervals_vo2': return (v) => paceAt(v, FRACTION.intervals)
     case 'strides': return (v) => paceAt(v, FRACTION.intervals) - REPETITION_BELOW_INTERVALS_S
@@ -96,11 +103,12 @@ export function trainingPaces(input: PacesInput): Paces {
     source = 'threshold'
     racePace = input.profile.thresholdPaceS - (off.threshold ?? 0)
   } else if (t.paces.source === 'vdot') {
-    if (predictedPaceS != null) { source = 'race'; racePace = predictedPaceS; warnings.push('Tempi aus deinem letzten Wettkampf, auf die Zieldistanz umgerechnet (VDOT nach Daniels).') }
+    if (predictedPaceS != null) { source = 'race'; racePace = predictedPaceS; warnings.push('Tempi aus deinem letzten Wettkampf, auf die Zieldistanz umgerechnet (Riegel-Formel).') }
     else fromGoal = 'Kein Wettkampf aus den letzten 6 Monaten'
   } else if (t.paces.source === 'threshold') fromGoal = 'Kein Schwellentest im Profil'
   const racePaceS = Math.round(racePace)
-  const v = vdot(D * 1000, racePace * D)
+  // VDOT: from the recent race itself (source 'race'), else from the anchor pace (goal or threshold test).
+  const v = source === 'race' && input.recentRace ? vdot(input.recentRace.distanceKm * 1000, input.recentRace.timeS) : vdot(D * 1000, racePace * D)
 
   // Plausibility: goal vs. the prediction from a recent race; threshold test vs. that prediction; nothing measured.
   if (predictedPaceS != null && predictedS != null) {
@@ -120,7 +128,7 @@ export function trainingPaces(input: PacesInput): Paces {
 
   const paces: Record<string, number> = {}
   for (const name of PACE_NAMES) {
-    const rule = t.paces.source === 'vdot' ? danielsRule(name) : offsetRule(name, off, input.distance)
+    const rule = t.paces.source === 'vdot' ? danielsRule(name, input.distance, racePace) : offsetRule(name, off, input.distance)
     paces[name] = Math.round(rule(v))
   }
   const fmt = Object.fromEntries(Object.entries(paces).map(([k, x]) => [k, fmtPace(x)]))
