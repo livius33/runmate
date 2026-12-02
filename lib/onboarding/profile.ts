@@ -2,7 +2,7 @@
 // user_profile) and the training profile the generator reads (lib/plan/athlete-profile.ts, settings 'athlete_profile').
 // Pure. HFmax "weiß ich nicht" or left empty: estimated from the age (research paces.md §2.2), never the example value
 // in silence; for the resting HR: left empty, so the example default applies and is marked as such.
-import { validateProfile, type UserProfile } from '@/lib/profile'
+import { HRMAX_AGE, estimateHrMax, validateProfile, type UserProfile } from '@/lib/profile'
 import { RANGES, THRESHOLD_FROM_RACE_S, validProfile, type AthleteProfile, type Experience, type Weekday } from '@/lib/plan/athlete-profile'
 
 export const RACE_DISTANCES = { '5k': 5, '10k': 10, half: 21.0975, marathon: 42.195 } as const
@@ -25,9 +25,9 @@ export interface ProfileInput {
 }
 
 // HFmax from age (Tanaka, Monahan & Seals 2001: 208 − 0,7 × Alter); individual values scatter by about ±10 bpm.
-export const HRMAX_AGE = [14, 90] as const
-export const estimateHrMax = (age: number) => Math.round(208 - 0.7 * age)
-export const HRMAX_ESTIMATE_NOTE = 'HFmax geschätzt aus dem Alter (208 − 0,7 × Alter). Die echte HFmax kann gut 10 Schläge darüber oder darunter liegen – trag sie in den Einstellungen ein, sobald du sie kennst (z. B. aus einem harten Rennen).'
+// (the formula itself lives in lib/profile.ts, which resolves the estimate for every reader)
+export { HRMAX_AGE, estimateHrMax }
+export const HRMAX_ESTIMATE_NOTE = 'HFmax geschätzt aus dem Alter (208 − 0,7 × Alter), ±10 Schläge. Ein eigener Wert aus einem Feldtest oder einem harten Rennen ist besser – trag ihn in den Einstellungen ein, sobald du ihn kennst.'
 
 const CLOCK = /^(?:(\d{1,2}):)?([0-5]?\d):([0-5]\d)$/
 export function parseRaceTime(t: string): number | null {
@@ -42,13 +42,15 @@ export type BuiltProfile = { ok: true; user: UserProfile; athlete: AthleteProfil
 export function buildProfiles(i: ProfileInput, existing: AthleteProfile | null = null): BuiltProfile {
   const notes: string[] = []
   if (i.age != null && (!Number.isFinite(i.age) || i.age < RANGES.age[0] || i.age > RANGES.age[1])) return { ok: false, error: 'Alter: bitte 10–100.' }
-  let hrMax = i.hrMax
-  if (i.hrMaxUnknown || hrMax == null) {
+  let hrMax = i.hrMaxUnknown ? null : i.hrMax
+  let storedHrMax = hrMax        // an estimate is NOT stored: the age lives in the training profile and the estimate follows it
+  if (hrMax == null) {
     if (i.age == null || i.age < HRMAX_AGE[0] || i.age > HRMAX_AGE[1]) {
       return { ok: false, error: i.hrMaxUnknown ? `Für die Schätzung der HFmax brauchen wir dein Alter (${HRMAX_AGE[0]}–${HRMAX_AGE[1]}).`
         : `HFmax fehlt: trag sie ein – oder dein Alter (${HRMAX_AGE[0]}–${HRMAX_AGE[1]}), dann schätzen wir sie.` }
     }
     hrMax = estimateHrMax(i.age)
+    storedHrMax = null
     notes.push(HRMAX_ESTIMATE_NOTE)
   }
   const longest = i.longestRunKm === undefined ? existing?.longestRunKm ?? null : i.longestRunKm
@@ -73,7 +75,7 @@ export function buildProfiles(i: ProfileInput, existing: AthleteProfile | null =
       : { fitnessMethod: 'threshold', thresholdPaceS: Math.round(pace + THRESHOLD_FROM_RACE_S(km)), fiveKS: null }
   }
 
-  const user = validateProfile({ hrMax, hrRest: i.hrRest, pbTime, pbRace, weightKg: i.weightKg, timezone: i.timezone, locale: 'de' })
+  const user = validateProfile({ hrMax: storedHrMax, hrRest: i.hrRest, pbTime, pbRace, weightKg: i.weightKg, timezone: i.timezone, locale: 'de' })
   if (!user.ok) return user
 
   const runDays = [...new Set(i.runDays)].filter((d) => d >= 1 && d <= 7).sort() as Weekday[]
