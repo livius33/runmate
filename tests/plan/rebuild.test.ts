@@ -60,7 +60,7 @@ describe('Schnitt und Vergangenheit (AC-1)', () => {
     const r = ok(rebuild(input()))
     const base = { template, distance: 'half' as const, raceDate: hm.date, raceName: hm.name, profile: PROFILE, goalS: hm.goalS!, recentRace: null }
     const rest = r.block.sessions.filter((s) => s.date >= r.cut && s.date <= r.draft.days.weeks[r.draft.days.weeks.length - 1].end)
-    expect(checkDays({ ...r.draft.days, sessions: rest }, r.draft.skeleton, { ...base, racePaceS: r.draft.paces.racePaceS,
+    expect(checkDays({ ...r.draft.days, sessions: rest }, r.draft.skeleton, { ...base, racePaceS: r.draft.paces.racePaceS, longPaceS: r.draft.paces.paces.long,
       longest30Km: r.draft.inputs.longest30Km.value ?? 0, longest12mKm: 42.2 })).toEqual([])
     expect(checkWorkouts({ ...r.draft.workouts, sessions: rest }, r.draft.days, r.draft.skeleton, base)).toEqual([])
   })
@@ -224,7 +224,7 @@ describe('Eigenschaften (AC-8)', () => {
         const goal = { ...hm, date: raceDate, goalS }
         const base = { template, distance: 'half' as const, raceDate, raceName: goal.name, profile: PROFILE, goalS, recentRace: null }
         const rest = r.block.sessions.filter((s) => s.date >= r.cut && s.date <= r.draft.days.weeks[r.draft.days.weeks.length - 1].end)
-        expect(checkDays({ ...r.draft.days, sessions: rest }, r.draft.skeleton, { ...base, racePaceS: r.draft.paces.racePaceS,
+        expect(checkDays({ ...r.draft.days, sessions: rest }, r.draft.skeleton, { ...base, racePaceS: r.draft.paces.racePaceS, longPaceS: r.draft.paces.paces.long,
           longest30Km: r.draft.inputs.longest30Km.value ?? 0, longest12mKm: 42.2 })).toEqual([])
         expect(checkWorkouts({ ...r.draft.workouts, sessions: rest }, r.draft.days, r.draft.skeleton, base)).toEqual([])
       }), { numRuns: 60 })
