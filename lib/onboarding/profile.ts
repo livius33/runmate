@@ -75,7 +75,7 @@ export function buildProfiles(i: ProfileInput, existing: AthleteProfile | null =
       : { fitnessMethod: 'threshold', thresholdPaceS: Math.round(pace + THRESHOLD_FROM_RACE_S(km)), fiveKS: null }
   }
 
-  const user = validateProfile({ hrMax: storedHrMax, hrRest: i.hrRest, pbTime, pbRace, weightKg: i.weightKg, timezone: i.timezone, locale: 'de' })
+  const user = validateProfile({ hrMax: storedHrMax, hrRest: i.hrRest, pbTime, pbRace, weightKg: i.weightKg, timezone: i.timezone, locale: 'de' }, i.age)
   if (!user.ok) return user
 
   const runDays = [...new Set(i.runDays)].filter((d) => d >= 1 && d <= 7).sort() as Weekday[]

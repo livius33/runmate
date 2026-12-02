@@ -80,9 +80,13 @@ export async function applyOnboarding(req: OnboardingRequest): Promise<{ error: 
       if (!req.profile) return { error: 'Profil fehlt.' }
       const built = buildProfiles(req.profile, await loadProfile())
       if (!built.ok) return { error: built.error }
+      // "weiß ich nicht" stores no HFmax (the estimate follows the age) but must never wipe an own value saved before;
+      // clearing it on purpose stays possible in Settings → Mein Profil.
+      const stored = await loadOwnProfile()
+      if (built.user.hrMax == null && stored?.hrMax != null) built.user.hrMax = stored.hrMax
       // Heart rate and weight are health data: the consent step comes first, and a revoked consent stops new or changed
       // values too (12-04); saving the step again with what is stored passes.
-      if (newHealthData({ ...built.user }, await loadOwnProfile() as Record<string, unknown> | null, HEALTH_PROFILE_FIELDS) && !(await hasHealthConsent())) {
+      if (newHealthData({ ...built.user }, stored as Record<string, unknown> | null, HEALTH_PROFILE_FIELDS) && !(await hasHealthConsent())) {
         return { error: 'Bitte zuerst einwilligen – ohne Einwilligung kann Runmate keine Gesundheitsdaten verarbeiten.' }
       }
       // Only check the step order before writing anything.
