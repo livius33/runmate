@@ -57,6 +57,13 @@ Adaptation: trigger → strategy → diff → confirm.
 | 34 | Post-race recovery, rolling base block, hand-over into a goal block | [between-blocks.md](between-blocks.md) | 07-08, 06-01 | answered (convention) |
 | 39 | Subjective feedback after a run (session RPE, Gefühl, Schmerzen) and the weekly feedback as adaptation inputs | [feedback.md](feedback.md) | 07-25, 07-26 | answered (convention; suggestions and hints only) |
 | 42 | Changes the runner asks for (goal time, race date, method, weekdays, interruption): rebuild from next Monday, base, data check, preview and undo | [plan-changes.md](plan-changes.md) | v1.1 10-02, 10-03 | answered (convention) |
+| **Scaling to every level** | | | | |
+| 41 | LTHR zone model (Friel's run zones vs `SHARES.lthr`; how to get an LTHR); Karvonen/%HRR as an option | [hr-model.md](hr-model.md) §3 | scaling | answered (implementation matches Friel; caveats before `LTHR_ZONES_ENABLED`) |
+| 43 | VDOT training paces from the Daniels–Gilbert equations instead of fixed offsets; reference table 2:10–6:00 | [vdot-paces.md](vdot-paces.md) | scaling | answered |
+| 44 | Race HR by distance vs. by duration | [hr-model.md](hr-model.md) §1 | scaling | answered (keep distance) |
+| 45 | HFmax from age (Tanaka, Gulati, Nes) and its error | [hr-model.md](hr-model.md) §2 | scaling | answered |
+| 46 | Race-day carbohydrate by duration (`gelPlan`) | [race-fueling.md](race-fueling.md) | scaling | answered |
+| 47 | Experience levels: what the evidence can separate | [experience-levels.md](experience-levels.md) | — | decision basis (not implemented) |
 | **Cross-training** | | | | |
 | 40 | Load of strength, swim, bike and gym sessions (sRPE vs HR-TRIMP, scale 0,2, cycling factor, Porto gate) | [cross-training.md](cross-training.md) | 08-01, 08-04 | answered |
 | **Open** | | | | |
@@ -64,7 +71,6 @@ Adaptation: trigger → strategy → diff → confirm.
 | 36 | Multi-distance templates (threshold anchor, G-1) | RESEARCH.md G-1, paces.md | later | open |
 | 37 | Lactate/HR-guided threshold sessions (Norwegian for amateurs, G-2) | RESEARCH.md G-2 | later | open |
 | 38 | Garmin sleep/HRV availability | modifiers.md §4 | 09-02 | open (research endpoints first) |
-| 41 | LTHR zone model (Friel's 85/90/95/100 % LTHR shares; how to get an LTHR: test, race, device estimate) — note missing; the option stays hidden (`LTHR_ZONES_ENABLED` in `lib/profile.ts`) until it exists | — (paces.md §2 covers the HFmax model only) | later | open |
 
 ## Proposed SAFETY additions (collected)
 
