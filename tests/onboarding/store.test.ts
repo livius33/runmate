@@ -106,6 +106,24 @@ describe('Prüfungen je Schritt (AC-3)', () => {
     expect(await asUser(() => applyOnboarding({ type: 'complete', step: 'profile', profile: OWN as never }))).toMatchObject({ state: { done: ['consent', 'profile'] } })
   })
 
+  it('Schätzung bei widerrufener Einwilligung: wird gespeichert nur als Alter, HFmax bleibt leer', async () => {
+    process.env.REQUIRE_HEALTH_CONSENT = '1'
+    db.settings.set('onboarding', JSON.stringify({ v: 1, done: ['consent'], skipped: [], at: null, goal: null, startedAt: 'x', completedAt: null }))
+    const r = await asUser(() => applyOnboarding({ type: 'complete', step: 'profile', profile: PROFILE as never }))
+    expect(r).toMatchObject({ state: { done: ['consent', 'profile'] }, notes: [expect.stringContaining('±10')] })
+    expect(stored('athlete_profile')).toMatchObject({ age: 40 })
+    const ins = fake.log.find((q) => q.sql.startsWith('insert into "user_profile"'))!
+    expect(ins.params).not.toContain(180)
+    expect(ins.params).not.toContain(184)
+  })
+
+  it('„weiß ich nicht“ überschreibt keinen gespeicherten eigenen HFmax', async () => {
+    db.profile = true     // the fake row holds hrMax 180
+    await asUser(() => applyOnboarding({ type: 'complete', step: 'profile', profile: PROFILE as never }))
+    const ins = fake.log.find((q) => q.sql.startsWith('insert into "user_profile"'))!
+    expect(ins.params).toContain(180)
+  })
+
   it('Datenquelle: „Weiter“ ohne Quelle und ohne Läufe 400; überspringen geht', async () => {
     db.settings.set('onboarding', JSON.stringify({ v: 1, done: ['profile'], skipped: [], at: null, goal: null, startedAt: 'x', completedAt: null }))
     expect(await asUser(() => applyOnboarding({ type: 'complete', step: 'source' }))).toMatchObject({ error: expect.stringContaining('Noch keine Quelle') })

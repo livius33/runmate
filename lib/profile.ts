@@ -112,7 +112,7 @@ const PACE = /^\d{1,2}:[0-5]\d$/
 const CLOCK = /^\d{1,2}:[0-5]\d(:[0-5]\d)?$/
 
 // Form input → a profile to store, or a German error. Empty fields are stored as null (= default).
-export function validateProfile(raw: unknown): { ok: true; profile: UserProfile } | { ok: false; error: string } {
+export function validateProfile(raw: unknown, age: number | null = null): { ok: true; profile: UserProfile } | { ok: false; error: string } {
   if (!raw || typeof raw !== 'object') return { ok: false, error: 'Profil fehlt.' }
   const r = raw as Record<string, unknown>
   // `whole`: heart rates are stored in integer columns.
@@ -139,7 +139,8 @@ export function validateProfile(raw: unknown): { ok: true; profile: UserProfile 
   if (!ZONE_MODELS.includes(zoneModel as ZoneModel)) return { ok: false, error: 'Zonenmodell unbekannt.' }
   if (zoneModel === 'lthr' && !LTHR_ZONES_ENABLED) return { ok: false, error: 'Das LTHR-Zonenmodell ist noch nicht verfügbar.' }
   if (zoneModel === 'lthr' && lthr == null) return { ok: false, error: 'Das LTHR-Modell braucht eine LTHR.' }
-  const max = (hrMax as number | null) ?? DEFAULT_PROFILE.hrMax, rest = (hrRest as number | null) ?? DEFAULT_PROFILE.hrRest
+  // The effective HFmax: own value, else the age estimate, else the example default (same order as resolveProfile).
+  const max = (hrMax as number | null) ?? (validAgeForHrMax(age) ? estimateHrMax(age) : DEFAULT_PROFILE.hrMax), rest = (hrRest as number | null) ?? DEFAULT_PROFILE.hrRest
   if (rest >= max - 40) return { ok: false, error: 'Ruhepuls und HFmax passen nicht zusammen.' }
   if (lthr != null && (lthr as number) >= max) return { ok: false, error: 'Die LTHR muss unter der HFmax liegen.' }
   return {

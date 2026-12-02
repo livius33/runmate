@@ -19,7 +19,7 @@ async function view(stored: Awaited<ReturnType<typeof loadOwnProfile>>) {
 export const GET = withUser(async () => NextResponse.json(await view(await loadOwnProfile())))
 
 export const PUT = withUser(async (req: Request) => {
-  const parsed = validateProfile(await req.json().catch(() => null))
+  const parsed = validateProfile(await req.json().catch(() => null), await loadUserAge(scopeUserId()))
   if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 })
   // The form sends the whole profile: health values already stored pass without consent, new or changed ones need it.
   const blocked = await consentBlocked(newHealthData({ ...parsed.profile }, await loadOwnProfile() as Record<string, unknown> | null, HEALTH_PROFILE_FIELDS))
