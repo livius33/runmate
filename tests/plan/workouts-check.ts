@@ -5,6 +5,7 @@ import { addDays, format, parseISO } from 'date-fns'
 import { SAFETY } from '@/lib/plan/methodology/safety'
 import { parseStructure } from '@/lib/plan/structure'
 import { WORKOUT_RULES, type WorkoutsInput, type WorkoutPlan } from '@/lib/plan/generator/workouts'
+import { trainingPaces } from '@/lib/plan/generator/paces'
 import type { DaysPlan } from '@/lib/plan/generator/days'
 import type { Skeleton } from '@/lib/plan/generator/skeleton'
 
@@ -21,9 +22,10 @@ export function checkWorkouts(plan: WorkoutPlan, days: DaysPlan, sk: Skeleton, i
   const raceWeekStart = sk.weeks[raceIdx].start
   const lastHardFrom = ymd(addDays(parseISO(input.raceDate), -W.lastHardDays[input.distance]))
 
-  // Paces: race pace + template offsets.
-  for (const [name, off] of Object.entries(input.template.paces.offsets)) {
-    if (off != null && Math.abs(p.paces[name] - (p.racePaceS + off)) > 0.5) out.push(`Tempo ${name}: ${p.paces[name]} statt ${p.racePaceS + off}`)
+  // Paces: the ones the generator computes for this input (VDOT zones, or the template's offsets carried to the VDOT;
+  // checked against the reference table in vdot.test.ts).
+  for (const [name, v] of Object.entries(trainingPaces(input).paces)) {
+    if (Math.abs(p.paces[name] - v) > 0.5) out.push(`Tempo ${name}: ${p.paces[name]} statt ${v}`)
   }
 
   // Days unchanged: same dates, types, km — except a quality slot made easy (no workout, or freshness before a test), which becomes an easy run
@@ -59,10 +61,15 @@ export function checkWorkouts(plan: WorkoutPlan, days: DaysPlan, sk: Skeleton, i
     const inRaceWeek = s.date >= raceWeekStart
 
     // Caps per session (Daniels defaults, SAFETY outer bound) — the race-week reminder and tests excepted from day caps.
-    const capOf = s.pace === pace('threshold') ? W.cap.threshold * w.km
-      : s.pace === pace('intervals_vo2') ? Math.min(W.cap.vo2 * w.km, W.cap.vo2Km)
-      : s.pace === pace('marathon_pace') && input.distance === 'marathon' && !s.test ? Math.min(W.cap.marathonPace * w.km, W.cap.marathonPaceKm)
-      : Infinity
+    // Paces of different kinds can round to the same second (fast runners: threshold next to marathon pace); then the
+    // loosest of the matching caps applies.
+    const matching = [
+      s.pace === pace('threshold') ? W.cap.threshold * w.km : null,
+      s.pace === pace('intervals_vo2') ? Math.min(W.cap.vo2 * w.km, W.cap.vo2Km) : null,
+      s.pace === pace('marathon_pace') && input.distance === 'marathon' && !s.test ? Math.min(W.cap.marathonPace * w.km, W.cap.marathonPaceKm) : null,
+      s.pace === pace('half_marathon_pace') || s.pace === fmt(p.racePaceS) ? Infinity : null,
+    ].filter((x): x is number => x != null)
+    const capOf = matching.length ? Math.max(...matching) : Infinity
     if (!s.test && !inRaceWeek && q > Math.min(capOf, SAFETY.qualityKmPerSessionMax * w.km) + 0.5) out.push(`${s.date}: ${q} km Qualität über der Grenze`)
     if (!s.test && q > (s.km ?? 0) - W.warmCoolMinKm + 1e-9) out.push(`${s.date}: zu wenig Ein- und Auslaufen`)
     if (!s.test && !inRaceWeek) quality.set(i, (quality.get(i) ?? 0) + q)

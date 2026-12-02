@@ -23,7 +23,7 @@ export function checkDays(plan: DaysPlan, sk: Skeleton, input: DaysInput): strin
   const profile = input.profile ?? R.defaultProfile
   const cap = (d: string) => (getISODay(parseISO(d)) >= 6 ? profile.maxKmWeekend : profile.maxKmWeekday) ?? Infinity
   const g = t.week.key_gap_days
-  const longPace = input.racePaceS + (t.paces.offsets.long ?? t.paces.offsets.easy ?? 60)
+  const longPace = input.longPaceS ?? input.racePaceS + (t.paces.offsets.long ?? t.paces.offsets.easy ?? 60)
 
   // One session per date, first Monday … race week's Sunday.
   const want = differenceInCalendarDays(parseISO(last), parseISO(first)) + 1

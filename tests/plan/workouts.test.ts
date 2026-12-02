@@ -38,9 +38,9 @@ const hmSk = sk({ template: template('pfitzinger-half'), distance: 'half', raceD
 const hmIn = { template: template('pfitzinger-half'), distance: 'half' as const, raceDate: '2027-02-21', goalS: 85 * 60, profile: RUNNER, longest30Km: 16 }
 
 describe('Tempi (AC-1)', () => {
-  it('aus der Zielzeit: Porto 4:23, HM 4:02; jedes Tempo = Renntempo + Versatz der Vorlage', () => {
+  it('aus der Zielzeit: Porto 4:23, HM 4:02; jedes Tempo aus dem VDOT (Versätze der Vorlage gelten für 3:00)', () => {
     const porto = trainingPaces(portoIn)
-    expect([porto.racePaceS, porto.fmt.marathon_pace, porto.fmt.threshold, porto.fmt.easy]).toEqual([263, '4:23', '4:15', '5:45'])
+    expect([porto.racePaceS, porto.fmt.marathon_pace, porto.fmt.threshold, porto.fmt.easy]).toEqual([263, '4:23', '4:15', '5:47'])
     const hm = trainingPaces(hmIn)
     expect([hm.racePaceS, hm.fmt.half_marathon_pace, hm.fmt.threshold, hm.fmt.intervals_vo2]).toEqual([242, '4:02', '3:57', '3:40'])
   })
@@ -77,7 +77,7 @@ describe('Porto-Einheiten (AC-2)', () => {
   })
   it('Aufbau: Dienstag aus der Aufbau-Liste der Vorlage, Samstag Longrun mit Marathontempo-Block (ab 10 Wochen vorher)', () => {
     const build = keys.filter((s) => s.date >= '2026-07-27' && s.date < '2026-09-21')
-    expect(build.filter((s) => getISODay(parseISO(s.date)) === 2).every((s) => ['4:15', '4:01', '4:23', '3:55'].includes(s.pace!))).toBe(true)   // threshold, HM pace, progression at MP, VO2 (Porto build list)
+    expect(build.filter((s) => getISODay(parseISO(s.date)) === 2).every((s) => ['4:15', '4:01', '4:23', '3:54'].includes(s.pace!))).toBe(true)   // threshold, HM pace, progression at MP, VO2 (Porto build list)
     expect(build.some((s) => s.type === 'long' && s.pace === '4:23' && / locker → \d+(,\d)? km @ 4:23/.test(s.notes!))).toBe(true)
   })
   it('Generalprobe 20 km @ 4:23 vier Wochen vor der Rennwoche; Rennwoche 3 × 2 km @ 4:23', () => {

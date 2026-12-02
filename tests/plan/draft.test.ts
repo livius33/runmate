@@ -26,7 +26,7 @@ describe('Entwurf in einem Aufruf (AC-2)', () => {
     expect(d.ok).toBe(true)
     const base = { template: choice.template, distance: d.distance, raceDate: hm.date, raceName: hm.name, profile: RUNNER, goalS: hm.goalS!, recentRace: null }
     expect(checkSkeleton(d.skeleton, { ...base, start: choice.start, currentKm: 50, provenKm: 101 })).toEqual([])
-    const daysIn = { ...base, racePaceS: d.paces.racePaceS, longest30Km: 16, longest12mKm: 42.2 }
+    const daysIn = { ...base, racePaceS: d.paces.racePaceS, longPaceS: d.paces.paces.long, longest30Km: 16, longest12mKm: 42.2 }
     expect(checkDays(d.days, d.skeleton, daysIn)).toEqual([])
     expect(checkWorkouts(d.workouts, d.days, d.skeleton, base)).toEqual([])
     expect(d.warnings.every((w) => ['Wochen', 'Tage', 'Einheiten'].includes(w.step))).toBe(true)

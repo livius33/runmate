@@ -32,7 +32,7 @@ describe('Entwurf einfrieren (AC-2)', () => {
     const base = { template, distance: 'half' as const, raceDate: hm.date, raceName: hm.name, profile: RUNNER, goalS: 5100, recentRace: null }
     const toRace = block.sessions.filter((s) => s.date <= draft.days.weeks[draft.days.weeks.length - 1].end)   // recovery weeks: own tests
     const days = { ...draft.days, sessions: toRace }
-    expect(checkDays(days, draft.skeleton, { ...base, racePaceS: draft.paces.racePaceS, longest30Km: 16, longest12mKm: 42.2 })).toEqual([])
+    expect(checkDays(days, draft.skeleton, { ...base, racePaceS: draft.paces.racePaceS, longPaceS: draft.paces.paces.long, longest30Km: 16, longest12mKm: 42.2 })).toEqual([])
     expect(checkWorkouts({ ...draft.workouts, sessions: toRace }, draft.days, draft.skeleton, base)).toEqual([])
   })
   it('Live schalten nur in der Zukunft, ohne Überschneidung, einmal pro Rennen', () => {
