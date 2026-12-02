@@ -95,7 +95,7 @@ const INPUT: ProfileInput = {
 describe('Profil (AC-4)', () => {
   it('HFmax „weiß ich nicht“: 208 − 0,7 × Alter, mit Hinweis', () => {
     const r = buildProfiles({ ...INPUT, hrMax: null, hrMaxUnknown: true, age: 40 })
-    expect(r.ok && r.user.hrMax).toBe(180)
+    expect(r.ok && r.user.hrMax).toBeNull()   // estimate is not stored (follows the age)
     expect(r.ok && r.notes).toEqual([HRMAX_ESTIMATE_NOTE])
     expect(estimateHrMax(25)).toBe(191)
     expect(buildProfiles({ ...INPUT, hrMax: null, hrMaxUnknown: true, age: null })).toMatchObject({ ok: false })

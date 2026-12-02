@@ -108,7 +108,7 @@ describe('Profil-Schritt', () => {
   }
   it('HFmax leer: aus dem Alter geschätzt mit Hinweis, ohne Alter ein Fehler – nie still der Beispielwert', () => {
     const r = buildProfiles({ ...INPUT, hrMax: null, age: 34 })
-    expect(r.ok && r.user.hrMax).toBe(184)
+    expect(r.ok && r.user.hrMax).toBeNull()   // estimate is not stored (follows the age)
     expect(r.ok && r.notes).toEqual([HRMAX_ESTIMATE_NOTE])
     expect(buildProfiles({ ...INPUT, hrMax: null, age: null })).toMatchObject({ ok: false, error: expect.stringContaining('HFmax fehlt') })
     const known = buildProfiles(INPUT)

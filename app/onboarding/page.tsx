@@ -153,7 +153,7 @@ function ProfileStep({ view, busy, onSave }: { view: View; busy: boolean; onSave
           </div>
           <label className="grid content-start gap-1 text-sm">Alter{guess ? ' (für die Schätzung)' : ' (optional)'}
             <input inputMode="numeric" className={box} value={age} onChange={(e) => setAge(e.target.value)} required={guess} />
-            {guess && <span className="text-xs text-muted-foreground">Ohne HFmax schätzen wir sie: 208 − 0,7 × Alter. Die echte HFmax kann gut 10 Schläge abweichen.</span>}
+            {guess && <span className="text-xs text-muted-foreground">Ohne HFmax schätzen wir sie: 208 − 0,7 × Alter (±10 Schläge). Ein eigener Wert aus einem Feldtest oder Rennen ist besser.</span>}
           </label>
           <div className="grid content-start gap-1 text-sm">
             <label className="grid gap-1">Ruhepuls
