@@ -39,7 +39,7 @@ function checks(d: Draft, template: ReturnType<typeof base>, distance: Distance,
   const io = { template, distance, raceDate: goal.date, raceName: goal.name, profile: RUNNER, goalS: goal.goalS!, recentRace: null }
   return [
     ...checkSkeleton(d.skeleton, { ...io, start, currentKm: measured.currentKm, currentKmSource: measured.currentKmSource, provenKm: measured.provenKm, experience: 'advanced', age: 40 }),
-    ...checkDays({ ...d.days, sessions: d.workouts.sessions }, d.skeleton, { ...io, racePaceS: d.paces.racePaceS, longest30Km: measured.longest30Km, longest12mKm: measured.longest12mKm }),
+    ...checkDays({ ...d.days, sessions: d.workouts.sessions }, d.skeleton, { ...io, racePaceS: d.paces.racePaceS, longPaceS: d.paces.paces.long, longest30Km: measured.longest30Km, longest12mKm: measured.longest12mKm }),
     ...checkWorkouts(d.workouts, d.days, d.skeleton, io),
   ]
 }

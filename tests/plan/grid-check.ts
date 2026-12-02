@@ -6,6 +6,7 @@
 import { addDays, format, getISODay, parseISO } from 'date-fns'
 import type { Draft, DraftChoice } from '@/lib/plan/generator/draft'
 import { availableRunDays, DAY_RULES } from '@/lib/plan/generator/days'
+import { thresholdBetween15kAndHm, zonesOf } from '@/lib/plan/generator/vdot'
 import { POST_RACE } from '@/lib/plan/generator/recovery'
 import { SAFETY } from '@/lib/plan/methodology/safety'
 import { parseStructure } from '@/lib/plan/structure'
@@ -114,6 +115,14 @@ export function checkDraft(d: Draft, c: DraftChoice): string[] {
   const p = d.paces.paces
   const order = ['recovery', 'easy', 'marathon_pace', 'threshold', 'intervals_vo2', 'strides'].filter((n) => t.paces.offsets[n as keyof typeof t.paces.offsets] != null)
   for (let i = 1; i < order.length; i++) if (p[order[i]] > p[order[i - 1]]) out.push(`Tempo ${order[i]} (${p[order[i]]}) langsamer als ${order[i - 1]} (${p[order[i - 1]]})`)
+  // VDOT zones of the draft's VDOT (any template): R < I < T < M < E, and T between the VDOT race paces for 15 km and
+  // the half marathon (±3 s). Templates with source vdot must hand out exactly this order.
+  const z = zonesOf(d.paces.vdot)
+  if (!(z.repetition < z.intervals && z.intervals < z.threshold && z.threshold < z.marathon && z.marathon < z.easyFast)) out.push(`VDOT ${d.paces.vdot.toFixed(1)}: Zonen nicht geordnet R < I < T < M < E`)
+  if (!thresholdBetween15kAndHm(d.paces.vdot)) out.push(`VDOT ${d.paces.vdot.toFixed(1)}: Schwelle ${Math.round(z.threshold)} nicht zwischen 15 km und HM-Renntempo`)
+  if (t.paces.source === 'vdot' && !(p.strides < p.intervals_vo2 && p.intervals_vo2 < p.threshold && p.threshold < p.marathon_pace && p.marathon_pace < p.easy)) {
+    out.push(`Daniels-Tempi nicht geordnet R < I < T < M < E: ${JSON.stringify(p)}`)
+  }
   for (const [name, v] of Object.entries(p)) {
     if (!Number.isFinite(v) || v < 100 || v > 900) out.push(`Tempo ${name}: ${v} s/km`)
     if (!PACE.test(d.paces.fmt[name])) out.push(`Tempo ${name}: ${d.paces.fmt[name]}`)

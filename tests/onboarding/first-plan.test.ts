@@ -140,7 +140,7 @@ describe('Tempo-Hinweise: einer je Herkunft', () => {
   it('mit Wettkampf: die Herkunft in einem Satz', () => {
     const p = trainingPaces({ ...base, template: template('daniels-half'), recentRace: { distanceKm: 10, timeS: 52 * 60, date: '2026-10-04' } })
     expect(p.source).toBe('race')
-    expect(p.warnings.filter((w) => w.includes('Tempi'))).toEqual(['Tempi aus deinem letzten Wettkampf, auf die Zieldistanz umgerechnet (Riegel-Formel).'])
+    expect(p.warnings.filter((w) => w.includes('Tempi'))).toEqual(['Tempi aus deinem letzten Wettkampf, auf die Zieldistanz umgerechnet (VDOT nach Daniels).'])
     expect(p.warnings.join(' ')).not.toContain('fehlen noch')
   })
   it('keine Vorlage sagt zweimal, dass die Tempi aus der Zielzeit kommen', () => {

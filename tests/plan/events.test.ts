@@ -108,7 +108,7 @@ describe('Prüfungen des Generators (AC-3)', () => {
     const raceWeekEnd = draft.days.weeks[draft.days.weeks.length - 1].end            // recovery weeks after the race: own tests (07-22)
     const out = { ...applied, sessions: applied.sessions.filter((s) => s.date <= raceWeekEnd), weeks: applied.weeks.filter((w) => w.end <= raceWeekEnd) }
     const base = { template, distance: 'half' as const, raceDate: hm.date, raceName: hm.name, profile: RUNNER, goalS: 5100, recentRace: null }
-    const days = checkDays({ ...draft.days, sessions: out.sessions }, draft.skeleton, { ...base, racePaceS: draft.paces.racePaceS, longest30Km: 16, longest12mKm: 42.2 })
+    const days = checkDays({ ...draft.days, sessions: out.sessions }, draft.skeleton, { ...base, racePaceS: draft.paces.racePaceS, longPaceS: draft.paces.paces.long, longest30Km: 16, longest12mKm: 42.2 })
     const work = checkWorkouts({ ...draft.workouts, sessions: out.sessions }, draft.days, draft.skeleton, base)
     // Expected: changed days (work), lower weeks (days), the long run returning to plan after a shortened race week.
     const raceWeeks = out.weeks.filter((w) => goals.some((g) => g.date >= w.start && g.date <= w.end)).map((w) => w.kw)
