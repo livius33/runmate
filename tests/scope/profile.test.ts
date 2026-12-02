@@ -78,3 +78,12 @@ describe('Profil-Formular', () => {
     if (!r.ok) expect(r.error).toContain(msg)
   })
 })
+
+describe('validateProfile gegen die wirksame HFmax', () => {
+  it('Alter 70 (Schätzung 159): LTHR 170 abgelehnt, ohne Alter (190) erlaubt, eigene HFmax gewinnt', () => {
+    expect(validateProfile({ lthr: 170 }, 70)).toMatchObject({ ok: false })
+    expect(validateProfile({ lthr: 170 })).toMatchObject({ ok: true })
+    expect(validateProfile({ lthr: 170, hrMax: 185 }, 70)).toMatchObject({ ok: true })
+    expect(validateProfile({ hrRest: 125 }, 70)).toMatchObject({ ok: false })
+  })
+})
