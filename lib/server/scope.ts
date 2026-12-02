@@ -19,7 +19,7 @@ export interface RunAsOptions extends ScopeFlags {
 export async function runAsUser<T>(userId: string, fn: () => Promise<T>, opts: RunAsOptions = {}): Promise<T> {
   if (!userId) throw new UnauthorizedError()
   const outer = als.getStore()
-  const profile = opts.profile !== undefined ? opts.profile : await (await import('@/lib/profile-store')).loadUserProfile(userId)
+  const profile = opts.profile !== undefined ? opts.profile : await (await import('@/lib/profile-store')).loadResolvedProfile(userId)
   return als.run(createScope(userId, profile, [], { readOnly: opts.readOnly || !!outer?.readOnly, demo: opts.demo }), fn)
 }
 

@@ -40,7 +40,17 @@ export type FilledProfile = { [K in Exclude<ProfileField, 'lthr'>]: NonNullable<
 export interface ResolvedProfile extends FilledProfile {
   zoneModelUsed: ZoneModel       // what the zones are actually derived from
   defaults: ProfileField[]       // fields that are example defaults, not the runner's own
+  // Where hrMax comes from: the runner's own value, the Tanaka estimate from the age (individual error about ±10 bpm),
+  // or the example default (no HFmax and no age). Only 'own' is a measured/entered value.
+  hrMaxSource: 'own' | 'age' | 'default'
 }
+
+// HFmax from age (Tanaka, Monahan & Seals 2001: 208 − 0.7 × age sex-neutral; research hr-model.md §2). Individual
+// values scatter by about ±10 bpm, so an estimate is always shown as one.
+export const HRMAX_AGE = [14, 90] as const
+export const estimateHrMax = (age: number) => Math.round(208 - 0.7 * age)
+export const validAgeForHrMax = (age: number | null | undefined): age is number =>
+  age != null && Number.isFinite(age) && age >= HRMAX_AGE[0] && age <= HRMAX_AGE[1]
 
 export const DEFAULT_TIME_ZONE = 'Europe/Berlin'
 
@@ -54,16 +64,20 @@ export const DEFAULT_PROFILE: Readonly<FilledProfile> = {
 
 const FIELDS: ProfileField[] = ['hrMax', 'hrRest', 'lthr', 'zoneModel', 'pbTime', 'pbRace', 'pbHr', 'vo2max', 'weightKg', 'easyPace', 'timezone', 'locale']
 
-const resolved = new WeakMap<object, ResolvedProfile>()
+const resolved = new WeakMap<object, Map<number | null, ResolvedProfile>>()
 
-// Stored (possibly partial) profile → every field filled; same input object → same result object (cheap to call often).
-export function resolveProfile(p: Partial<UserProfile> | null | undefined): ResolvedProfile {
+// Stored (possibly partial) profile → every field filled; same input object (and age) → same result object (cheap to
+// call often). `age` (from the training profile) only matters while the runner has set no HFmax of their own: a stored
+// hrMax always wins, so a saved 190 stays 190.
+export function resolveProfile(p: Partial<UserProfile> | null | undefined, age: number | null = null): ResolvedProfile {
   const key = p ?? NONE
-  const hit = resolved.get(key)
+  const ageKey = validAgeForHrMax(age) ? age : null
+  const hit = resolved.get(key)?.get(ageKey)
   if (hit) return hit
   const own = (f: ProfileField) => p != null && p[f] != null
   const defaults = FIELDS.filter((f) => !own(f) && f !== 'lthr')
-  const hrMax = p?.hrMax ?? DEFAULT_PROFILE.hrMax
+  const hrMaxSource: ResolvedProfile['hrMaxSource'] = p?.hrMax != null ? 'own' : ageKey != null ? 'age' : 'default'
+  const hrMax = p?.hrMax ?? (ageKey != null ? estimateHrMax(ageKey) : DEFAULT_PROFILE.hrMax)
   const lthr = p?.lthr ?? null
   const zoneModel = p?.zoneModel ?? DEFAULT_PROFILE.zoneModel
   const out: ResolvedProfile = {
@@ -80,9 +94,11 @@ export function resolveProfile(p: Partial<UserProfile> | null | undefined): Reso
     easyPace: p?.easyPace ?? DEFAULT_PROFILE.easyPace,
     timezone: p?.timezone && validTimeZone(p.timezone) ? p.timezone : DEFAULT_PROFILE.timezone,
     locale: p?.locale ?? DEFAULT_PROFILE.locale,
-    defaults,
+    defaults, hrMaxSource,
   }
-  resolved.set(key, out)
+  const byAge = resolved.get(key) ?? new Map<number | null, ResolvedProfile>()
+  byAge.set(ageKey, out)
+  resolved.set(key, byAge)
   return out
 }
 const NONE = {}

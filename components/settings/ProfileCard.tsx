@@ -49,6 +49,8 @@ export function ProfileCard() {
   })
   if (!data) return null
   const isDefault = (k: ProfileField) => data.resolved.defaults.includes(k)
+  // An HFmax estimated from the age is not an "example value" (it is flagged at the field itself).
+  const exampleFields = ALL_FIELDS.filter((f) => isDefault(f.key) && !(f.key === 'hrMax' && data.resolved.hrMaxSource === 'age'))
   return (
     <div className="rounded-2xl border border-border bg-card p-5">
       <h2 className="flex items-center gap-2 text-[15px] font-semibold"><UserRound className="h-4 w-4 text-brand" /> Mein Profil</h2>
@@ -64,9 +66,19 @@ export function ProfileCard() {
               className="mt-1 w-full rounded-md border border-border bg-background px-2 py-1.5 text-sm"
               inputMode={f.type === 'number' ? 'decimal' : undefined}
               value={form[f.key] ?? ''}
-              placeholder={isDefault(f.key) ? `Beispielwert: ${data.resolved[f.key] ?? ''}` : undefined}
+              placeholder={isDefault(f.key) ? `${f.key === 'hrMax' && data.resolved.hrMaxSource === 'age' ? 'Geschätzt' : 'Beispielwert'}: ${data.resolved[f.key] ?? ''}` : undefined}
               onChange={(e) => setForm({ ...form, [f.key]: e.target.value })}
             />
+            {f.key === 'hrMax' && data.resolved.hrMaxSource === 'age' && !form.hrMax?.trim() && (
+              <span className="mt-0.5 block text-[11px] text-amber-400">
+                Geschätzt aus dem Alter (208 − 0,7 × Alter): {data.resolved.hrMax} (±10 Schläge). Ein eigener Wert aus einem Feldtest oder einem harten Rennen ist besser.
+              </span>
+            )}
+            {f.key === 'hrMax' && data.resolved.hrMaxSource === 'default' && !form.hrMax?.trim() && (
+              <span className="mt-0.5 block text-[11px] text-muted-foreground">
+                Ohne Alter und eigenen Wert gilt der Beispielwert. Mit deinem Alter (Plan-Profil) schätzen wir die HFmax (±10 Schläge); ein eigener Wert ist besser.
+              </span>
+            )}
             {f.hint && <span className="mt-0.5 block text-[11px] text-muted-foreground">{f.hint}</span>}
           </label>
         ))}
@@ -88,7 +100,8 @@ export function ProfileCard() {
         Zonen{data.resolved.zoneModelUsed === 'lthr' ? ' (LTHR)' : ' (HFmax)'}:{' '}
         {data.zones.map((z) => `${z.name} ${z.min}–${z.max === 999 ? '…' : z.max}`).join(' · ')}
         {' · '}Marathon-Block unter {data.raceHr.marathon.cap}
-        {data.resolved.defaults.length > 0 && <span className="block">Noch Beispielwerte, bis du sie einträgst: {ALL_FIELDS.filter((f) => data.resolved.defaults.includes(f.key)).map((f) => f.label).join(', ')}</span>}
+        {exampleFields.length > 0 && <span className="block">Noch Beispielwerte, bis du sie einträgst: {exampleFields.map((f) => f.label).join(', ')}</span>}
+        {data.resolved.hrMaxSource === 'age' && <span className="block">HFmax {data.resolved.hrMax} ist aus dem Alter geschätzt (±10 Schläge), nicht gemessen.</span>}
       </p>
     </div>
   )

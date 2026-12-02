@@ -1,9 +1,9 @@
 // DB side of the runner's profile (lib/profile.ts): one user_profile row per user.
-import { eq } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 import { db } from '@/lib/db'
-import { userProfile } from '@/lib/db/schema'
+import { settings, userProfile } from '@/lib/db/schema'
 import { mine, own } from '@/lib/db/owned'
-import { ZONE_MODELS, type UserProfile, type ZoneModel } from '@/lib/profile'
+import { ZONE_MODELS, resolveProfile, type ResolvedProfile, type UserProfile, type ZoneModel } from '@/lib/profile'
 
 type Row = typeof userProfile.$inferSelect
 
@@ -28,4 +28,21 @@ export async function loadOwnProfile(): Promise<UserProfile | null> {
 export async function saveUserProfile(p: UserProfile) {
   const set = { ...p, updatedAt: Math.floor(Date.now() / 1000) }
   await db.insert(userProfile).values(mine(set)).onConflictDoUpdate({ target: userProfile.userId, set })
+}
+
+// The age from the training profile (settings 'athlete_profile'), which feeds the HFmax estimate while the runner has
+// set no HFmax. Explicit user id for the same reason as loadUserProfile; null = none or unreadable.
+export async function loadUserAge(userId: string): Promise<number | null> {
+  const [row] = await db.select({ value: settings.value }).from(settings).where(and(eq(settings.userId, userId), eq(settings.key, 'athlete_profile'))).limit(1)
+  if (!row) return null
+  try {
+    const age = (JSON.parse(row.value) as { age?: unknown } | null)?.age
+    return typeof age === 'number' ? age : null
+  } catch { return null }
+}
+
+// The user's profile with the age-based HFmax estimate applied (what a scope holds).
+export async function loadResolvedProfile(userId: string): Promise<ResolvedProfile> {
+  const [stored, age] = await Promise.all([loadUserProfile(userId), loadUserAge(userId)])
+  return resolveProfile(stored, age)
 }
