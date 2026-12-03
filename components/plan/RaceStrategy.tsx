@@ -31,7 +31,7 @@ export function RaceStrategy({ course, race: RACE }: { course: Course | null; ra
               <th className="px-1 py-2 font-normal">Abschnitt</th>
               <th className="px-1 py-2 font-normal">Tempo</th>
               <th className="px-1 py-2 font-normal">Zeit bei km</th>
-              <th className="px-1 py-2 font-normal">HF bis</th>
+              <th className="px-1 py-2 font-normal">HF max.</th>
               <th className="px-1 py-2 font-normal">Fokus</th>
             </tr>
           </thead>

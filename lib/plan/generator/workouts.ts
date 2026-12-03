@@ -114,7 +114,7 @@ export function buildWorkouts(days: DaysPlan, sk: Skeleton, input: WorkoutsInput
   }
   const hintOf = (kind: WorkoutKind) => kind === 'threshold' || kind === 'tempo' ? `Schwelle: Puls ${Z4().min}–${Z4().max}.`
     : kind === 'intervals_vo2' ? 'VO2max: zügig, in der Trabpause ganz ruhig.'
-    : kind === 'marathon_pace' ? `Marathontempo, Puls unter ${athlete().raceHrCap}.`
+    : kind === 'marathon_pace' ? `Marathontempo nach Gefühl, Puls nur als Obergrenze (${athlete().raceHrCap}).`
     : kind === 'half_marathon_pace' ? 'HM-Tempo, gleichmäßig.' : 'Gleichmäßig steigern.'
   const capOf = (kind: WorkoutKind, weekKm: number) => Math.min(SAFETY.qualityKmPerSessionMax * weekKm,
     kind === 'threshold' || kind === 'tempo' ? W.cap.threshold * weekKm
@@ -141,7 +141,7 @@ export function buildWorkouts(days: DaysPlan, sk: Skeleton, input: WorkoutsInput
     }
     s.key = true
     s.test = name
-    structured(s, 1, q, 0, paces.racePaceS, `${name}: alles wie am Renntag (Start, Schuhe, Verpflegung). Puls unter ${raceHr(RACE_KM[input.distance]).cap} → Ziel halten.`)
+    structured(s, 1, q, 0, paces.racePaceS, `${name}: alles wie am Renntag (Start, Schuhe, Verpflegung). Tempo und Gefühl führen; Puls über ${raceHr(RACE_KM[input.distance]).cap} heißt zu schnell.`)
   }
   const testIdx = (() => {
     for (let i = raceIdx - W.testWeeks[input.distance]; i >= 0; i--) if (sk.weeks[i].kind === 'load' && sk.weeks[i].phase !== 'taper') return i

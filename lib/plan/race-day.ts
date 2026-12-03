@@ -167,7 +167,7 @@ export function decidePlan({ today, engineLog, sessions, runs, race: raceIn }: {
 
   // The latest test that was run decides; a later one still to come only gets a note.
   const tests = planTests(sessions.filter((s) => inRaceWindow(s.date, race)))
-  if (!tests.length) return { kind: 'A', reason: `Kein Test im Plan: Plan A, HF als Bremse (bis km ${halfway} unter ${brake}).` }
+  if (!tests.length) return { kind: 'A', reason: `Kein Test im Plan: Plan A, nach Tempo und Gefühl; der Puls ist nur die Obergrenze (bis km ${halfway}: ${brake}).` }
   const results = tests.map((t) => testResult(t, sessions, runs, today))
   const last = [...results].reverse().find((r) => r.block)
   const next = results.find((r) => !r.block && r.session.date >= today)
@@ -175,7 +175,7 @@ export function decidePlan({ today, engineLog, sessions, runs, race: raceIn }: {
   if (!last) {
     return next
       ? { kind: 'A', reason: `${next.session.test} steht noch an (${dayLabel(next.session.date)}): bis dahin gilt Plan A.` }
-      : { kind: 'A', reason: 'Kein Test gelaufen: Plan A mit Vorsicht.', warning: `Steigt die HF vor km ${halfway} über ${brake}, auf ${fmtPace(RACE_.fallbackPaceS)} wechseln.` }
+      : { kind: 'A', reason: 'Kein Test gelaufen: Plan A mit Vorsicht.', warning: `Liegt der Puls vor km ${halfway} über ${brake}, bist du zu schnell: auf ${fmtPace(RACE_.fallbackPaceS)} wechseln.` }
   }
   const block = last.block!
   const seen = `${last.session.test} ${fmtKm(block.km)} km in ${fmtPace(block.paceS)} bei HF ${block.hr ?? '–'}`

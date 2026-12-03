@@ -19,6 +19,14 @@ describe('Profil → Zonen', () => {
     expect(raceHr(42.195, p)).toEqual({ cap: 162, hard: 167 })
   })
 
+  it('Renn-HF bleibt distanzbasiert (HFmax 190: 85 / 89 / 92,5 %)', () => {
+    const p = resolveProfile(null)
+    expect(raceHr(42.195, p).cap).toBeCloseTo(162, -1)
+    expect(Math.abs(raceHr(42.195, p).cap - 162)).toBeLessThanOrEqual(1)
+    expect(Math.abs(raceHr(21.0975, p).cap - 169)).toBeLessThanOrEqual(1)
+    expect(Math.abs(raceHr(10, p).cap - 176)).toBeLessThanOrEqual(1)
+  })
+
   it('eigene HFmax verschiebt Zonen, Rennpuls und Athletendaten', () => {
     const p = resolveProfile({ hrMax: 200, hrRest: 65, weightKg: 65.5, pbTime: '3:12' })
     expect(p.defaults).not.toContain('hrMax')
