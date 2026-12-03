@@ -6,6 +6,7 @@ import { activities } from '@/lib/db/schema'
 import { own } from '@/lib/db/owned'
 import { getSettingJson, setSettingJson } from '@/lib/db/settings'
 import { RUN_ACTIVITY_TYPES } from '@/lib/analytics/run-view'
+import { refreshHrMaxSafe } from '@/lib/analytics/hrmax-store'
 import { runAndSaveEngine } from '@/lib/plan/engine-store'
 import type { PlanSession } from '@/lib/plan/types'
 import { todayLocal } from '@/lib/dates'
@@ -143,6 +144,7 @@ export async function runSync(opts: { days?: number; enrichLimit?: number } = {}
     const first = total.errors[0]
     throw new SourceError(first.code, first.message)
   }
+  await refreshHrMaxSafe()                  // HFmax from the runs (before the engine, which reads the zones)
   try {
     const engine = await runAndSaveEngine()
     total.log.push(`plan engine: ${engine.log.length} changes in log`)
@@ -164,5 +166,6 @@ export async function syncHistoryPage(src: ActivitySource, page: number, pageSiz
     else if (u.result === 'rejected') rejected++          // impossible values (ingest.ts PLAUSIBLE): not stored
     else updated++
   }
+  await refreshHrMaxSafe()
   return { inserted, updated, duplicates, rejected, hasMore }
 }

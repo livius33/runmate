@@ -1,12 +1,12 @@
 // The user's own data as a whole (Phase 4): every table with `user_id`, export (Art. 20 GDPR) and deletion (Art. 17).
 // The table list comes from the schema itself, so a new user table is exported and deleted without touching this
 // file; tests/account/data.test.ts checks that against the schema.
-import { getTableColumns, getTableName, is } from 'drizzle-orm'
+import { inArray, getTableColumns, getTableName, is } from 'drizzle-orm'
 import { PgTable, getTableConfig, type PgColumn } from 'drizzle-orm/pg-core'
 import { strToU8, zipSync } from 'fflate'
 import { db } from '@/lib/db'
 import * as schema from '@/lib/db/schema'
-import { activities, activityStreams, healthDays, healthWorkouts, wellnessDays } from '@/lib/db/schema'
+import { activities, activityStreams, healthDays, healthWorkouts, settings, wellnessDays } from '@/lib/db/schema'
 import { own } from '@/lib/db/owned'
 
 type UserTable = PgTable & { userId: PgColumn }
@@ -87,4 +87,6 @@ export async function deleteHealthData(): Promise<void> {
   await db.delete(healthDays).where(own(healthDays))
   await db.delete(healthWorkouts).where(own(healthWorkouts))
   await db.delete(wellnessDays).where(own(wellnessDays))
+  // Derived from the heart rates of those activities (lib/analytics/hrmax-store.ts): the observed HFmax and what was reported.
+  await db.delete(settings).where(own(settings, inArray(settings.key, ['hrmax_observed', 'hrmax_state'])))
 }

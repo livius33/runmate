@@ -1,3 +1,4 @@
+import { refreshHrMaxSafe } from '@/lib/analytics/hrmax-store'
 import { NextResponse } from 'next/server'
 import { addDays, format, parseISO } from 'date-fns'
 import { todayLocal } from '@/lib/dates'
@@ -50,6 +51,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ token: 
     // Stored runs adapt the plan like an import (app/api/import/route.ts), for the token's user; never fails the upload.
     // The engine plans with the user's own blocks, so they are loaded first (they live in this user's scope).
     if (runs > 0) {
+      await refreshHrMaxSafe()
       try {
         await ensureLiveBlocks()
         await runAndSaveEngine()
