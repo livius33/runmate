@@ -77,7 +77,10 @@ export function checkWorkouts(plan: WorkoutPlan, days: DaysPlan, sk: Skeleton, i
       Schwellenlauf: W.cap.threshold * w.km, Tempolauf: W.cap.threshold * w.km, Intervalle: Math.min(W.cap.vo2 * w.km, W.cap.vo2Km),
       Marathontempo: input.distance === 'marathon' ? Math.min(W.cap.marathonPace * w.km, W.cap.marathonPaceKm) : Infinity, Halbmarathontempo: Infinity,
     }
-    const capOf = s.title && s.title in byTitle ? byTitle[s.title] : matching.length ? Math.min(...matching) : Infinity
+    // A long run's race-pace block is no threshold/VO2 session whatever its pace rounds to: its own cap applies
+    // (long-run.md 3.2: share of the week, absolute km), also when race pace = threshold pace (fast runners).
+    const capOf = s.type === 'long' ? Math.min(W.longBlock.share * w.km, W.longBlock.km)
+      : s.title && s.title in byTitle ? byTitle[s.title] : matching.length ? Math.min(...matching) : Infinity
     if (!s.test && !inRaceWeek && q > Math.min(capOf, SAFETY.qualityKmPerSessionMax * w.km) + 0.5) out.push(`${s.date}: ${q} km Qualität über der Grenze`)
     if (!s.test && q > (s.km ?? 0) - W.warmCoolMinKm + 1e-9) out.push(`${s.date}: zu wenig Ein- und Auslaufen`)
     if (!s.test && !inRaceWeek) quality.set(i, (quality.get(i) ?? 0) + q)
