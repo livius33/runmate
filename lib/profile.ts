@@ -5,6 +5,8 @@
 // A missing profile or field falls back to DEFAULT_PROFILE, and `defaults` lists which fields did, so the UI can mark
 // them ("Beispielwert") instead of presenting them as the runner's own.
 
+import type { HrMaxObservation } from '@/lib/analytics/hrmax-observed'
+
 export const ZONE_MODELS = ['hrmax', 'lthr'] as const
 export type ZoneModel = (typeof ZONE_MODELS)[number]
 
@@ -42,7 +44,18 @@ export interface ResolvedProfile extends FilledProfile {
   defaults: ProfileField[]       // fields that are example defaults, not the runner's own
   // Where hrMax comes from: the runner's own value, the Tanaka estimate from the age (individual error about ±10 bpm),
   // or the example default (no HFmax and no age). Only 'own' is a measured/entered value.
-  hrMaxSource: 'own' | 'age' | 'default'
+  // 'runs': the observed maximum of the runner's own runs (lib/analytics/hrmax-observed.ts) is higher than the age estimate.
+  hrMaxSource: 'own' | 'runs' | 'age' | 'default'
+  // What the runs show, whether or not it determines the value (a lower bound of the true HFmax); null = too little data.
+  hrMaxObservation: HrMaxObservation | null
+}
+
+// The HFmax without an own value: max(age estimate, observation) > example default (ties go to the age).
+export function fallbackHrMax(age: number | null | undefined, obs: HrMaxObservation | null | undefined): { hrMax: number; source: 'runs' | 'age' | 'default' } {
+  const est = validAgeForHrMax(age) ? estimateHrMax(age) : null
+  if (obs && (est == null || obs.value > est)) return { hrMax: obs.value, source: 'runs' }
+  if (est != null) return { hrMax: est, source: 'age' }
+  return { hrMax: DEFAULT_PROFILE.hrMax, source: 'default' }
 }
 
 // HFmax from age (Tanaka, Monahan & Seals 2001: 208 − 0.7 × age sex-neutral; research hr-model.md §2). Individual
@@ -64,20 +77,22 @@ export const DEFAULT_PROFILE: Readonly<FilledProfile> = {
 
 const FIELDS: ProfileField[] = ['hrMax', 'hrRest', 'lthr', 'zoneModel', 'pbTime', 'pbRace', 'pbHr', 'vo2max', 'weightKg', 'easyPace', 'timezone', 'locale']
 
-const resolved = new WeakMap<object, Map<number | null, ResolvedProfile>>()
+const resolved = new WeakMap<object, Map<string, ResolvedProfile>>()
 
 // Stored (possibly partial) profile → every field filled; same input object (and age) → same result object (cheap to
 // call often). `age` (from the training profile) only matters while the runner has set no HFmax of their own: a stored
 // hrMax always wins, so a saved 190 stays 190.
-export function resolveProfile(p: Partial<UserProfile> | null | undefined, age: number | null = null): ResolvedProfile {
+export function resolveProfile(p: Partial<UserProfile> | null | undefined, age: number | null = null, observed: HrMaxObservation | null = null): ResolvedProfile {
   const key = p ?? NONE
   const ageKey = validAgeForHrMax(age) ? age : null
-  const hit = resolved.get(key)?.get(ageKey)
+  const cacheKey = `${ageKey ?? ''}|${observed ? `${observed.value}@${observed.date}#${observed.runs}` : ''}`
+  const hit = resolved.get(key)?.get(cacheKey)
   if (hit) return hit
   const own = (f: ProfileField) => p != null && p[f] != null
   const defaults = FIELDS.filter((f) => !own(f) && f !== 'lthr')
-  const hrMaxSource: ResolvedProfile['hrMaxSource'] = p?.hrMax != null ? 'own' : ageKey != null ? 'age' : 'default'
-  const hrMax = p?.hrMax ?? (ageKey != null ? estimateHrMax(ageKey) : DEFAULT_PROFILE.hrMax)
+  const fb = fallbackHrMax(ageKey, observed)
+  const hrMaxSource: ResolvedProfile['hrMaxSource'] = p?.hrMax != null ? 'own' : fb.source
+  const hrMax = p?.hrMax ?? fb.hrMax
   const lthr = p?.lthr ?? null
   const zoneModel = p?.zoneModel ?? DEFAULT_PROFILE.zoneModel
   const out: ResolvedProfile = {
@@ -94,10 +109,10 @@ export function resolveProfile(p: Partial<UserProfile> | null | undefined, age: 
     easyPace: p?.easyPace ?? DEFAULT_PROFILE.easyPace,
     timezone: p?.timezone && validTimeZone(p.timezone) ? p.timezone : DEFAULT_PROFILE.timezone,
     locale: p?.locale ?? DEFAULT_PROFILE.locale,
-    defaults, hrMaxSource,
+    defaults, hrMaxSource, hrMaxObservation: observed,
   }
-  const byAge = resolved.get(key) ?? new Map<number | null, ResolvedProfile>()
-  byAge.set(ageKey, out)
+  const byAge = resolved.get(key) ?? new Map<string, ResolvedProfile>()
+  byAge.set(cacheKey, out)
   resolved.set(key, byAge)
   return out
 }
@@ -112,7 +127,7 @@ const PACE = /^\d{1,2}:[0-5]\d$/
 const CLOCK = /^\d{1,2}:[0-5]\d(:[0-5]\d)?$/
 
 // Form input → a profile to store, or a German error. Empty fields are stored as null (= default).
-export function validateProfile(raw: unknown, age: number | null = null): { ok: true; profile: UserProfile } | { ok: false; error: string } {
+export function validateProfile(raw: unknown, age: number | null = null, observed: HrMaxObservation | null = null): { ok: true; profile: UserProfile } | { ok: false; error: string } {
   if (!raw || typeof raw !== 'object') return { ok: false, error: 'Profil fehlt.' }
   const r = raw as Record<string, unknown>
   // `whole`: heart rates are stored in integer columns.
@@ -139,8 +154,8 @@ export function validateProfile(raw: unknown, age: number | null = null): { ok: 
   if (!ZONE_MODELS.includes(zoneModel as ZoneModel)) return { ok: false, error: 'Zonenmodell unbekannt.' }
   if (zoneModel === 'lthr' && !LTHR_ZONES_ENABLED) return { ok: false, error: 'Das LTHR-Zonenmodell ist noch nicht verfügbar.' }
   if (zoneModel === 'lthr' && lthr == null) return { ok: false, error: 'Das LTHR-Modell braucht eine LTHR.' }
-  // The effective HFmax: own value, else the age estimate, else the example default (same order as resolveProfile).
-  const max = (hrMax as number | null) ?? (validAgeForHrMax(age) ? estimateHrMax(age) : DEFAULT_PROFILE.hrMax), rest = (hrRest as number | null) ?? DEFAULT_PROFILE.hrRest
+  // The effective HFmax: own value, else max(age estimate, runs), else the example default (same order as resolveProfile).
+  const max = (hrMax as number | null) ?? fallbackHrMax(age, observed).hrMax, rest = (hrRest as number | null) ?? DEFAULT_PROFILE.hrRest
   if (rest >= max - 40) return { ok: false, error: 'Ruhepuls und HFmax passen nicht zusammen.' }
   if (lthr != null && (lthr as number) >= max) return { ok: false, error: 'Die LTHR muss unter der HFmax liegen.' }
   return {
@@ -152,5 +167,20 @@ export function validateProfile(raw: unknown, age: number | null = null): { ok: 
       vo2max: vo2max as number | null, weightKg: weightKg as number | null, easyPace: easyPace as string | null,
       timezone: timezone as string | null, locale: locale as string | null,
     },
+  }
+}
+
+// Where the effective HFmax comes from, in words the UI shows next to zones and race HR (German).
+export const HRMAX_TEST_NOTE = 'Den besten Wert liefert ein harter Test oder ein Rennen.'
+const deDate = (d: string) => `${d.slice(8, 10)}.${d.slice(5, 7)}.${d.slice(0, 4)}`
+export function describeHrMax(r: Pick<ResolvedProfile, 'hrMax' | 'hrMaxSource' | 'hrMaxObservation'>): { source: string; estimated: boolean; note: string | null } {
+  switch (r.hrMaxSource) {
+    case 'own': return { source: 'eigener Wert', estimated: false, note: null }
+    case 'runs': return {
+      source: `aus deinen Läufen (höchster glaubwürdiger Wert der letzten 24 Monate, Lauf vom ${deDate(r.hrMaxObservation!.date)})`,
+      estimated: true, note: `Das ist eine Untergrenze: deine echte HFmax ist mindestens so hoch. ${HRMAX_TEST_NOTE}`,
+    }
+    case 'age': return { source: 'geschätzt aus dem Alter (±10 Schläge)', estimated: true, note: HRMAX_TEST_NOTE }
+    default: return { source: `Beispielwert ${r.hrMax} – bitte eintragen`, estimated: true, note: HRMAX_TEST_NOTE }
   }
 }

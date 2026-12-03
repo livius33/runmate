@@ -1,8 +1,9 @@
 // DB side of the runner's profile (lib/profile.ts): one user_profile row per user.
-import { and, eq } from 'drizzle-orm'
+import { and, eq, inArray } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { settings, userProfile } from '@/lib/db/schema'
 import { mine, own } from '@/lib/db/owned'
+import type { HrMaxObservation } from '@/lib/analytics/hrmax-observed'
 import { ZONE_MODELS, resolveProfile, type ResolvedProfile, type UserProfile, type ZoneModel } from '@/lib/profile'
 
 type Row = typeof userProfile.$inferSelect
@@ -30,19 +31,29 @@ export async function saveUserProfile(p: UserProfile) {
   await db.insert(userProfile).values(mine(set)).onConflictDoUpdate({ target: userProfile.userId, set })
 }
 
-// The age from the training profile (settings 'athlete_profile'), which feeds the HFmax estimate while the runner has
-// set no HFmax. Explicit user id for the same reason as loadUserProfile; null = none or unreadable.
-export async function loadUserAge(userId: string): Promise<number | null> {
-  const [row] = await db.select({ value: settings.value }).from(settings).where(and(eq(settings.userId, userId), eq(settings.key, 'athlete_profile'))).limit(1)
-  if (!row) return null
-  try {
-    const age = (JSON.parse(row.value) as { age?: unknown } | null)?.age
-    return typeof age === 'number' ? age : null
-  } catch { return null }
+export const HRMAX_OBSERVED_KEY = 'hrmax_observed'      // HrMaxObservation | null (lib/analytics/hrmax-store.ts keeps it)
+
+const parse = (v: string | undefined): unknown => { try { return v == null ? null : JSON.parse(v) } catch { return null } }
+const validAge = (v: unknown) => (typeof v === 'number' ? v : null)
+function validObservation(v: unknown): HrMaxObservation | null {
+  const o = v as Partial<HrMaxObservation> | null
+  return o && typeof o.value === 'number' && typeof o.date === 'string' && typeof o.runs === 'number' ? { value: o.value, date: o.date, runs: o.runs } : null
 }
 
-// The user's profile with the age-based HFmax estimate applied (what a scope holds).
+// What feeds the HFmax besides the stored profile, in one query: the age from the training profile (settings
+// 'athlete_profile') and the observation from the runs (settings 'hrmax_observed'). Explicit user id for the same
+// reason as loadUserProfile; null = none or unreadable.
+export async function loadHrMaxInputs(userId: string): Promise<{ age: number | null; observed: HrMaxObservation | null }> {
+  const rows = await db.select({ key: settings.key, value: settings.value }).from(settings)
+    .where(and(eq(settings.userId, userId), inArray(settings.key, ['athlete_profile', HRMAX_OBSERVED_KEY])))
+  const by = new Map(rows.map((r) => [r.key, r.value]))
+  return { age: validAge((parse(by.get('athlete_profile')) as { age?: unknown } | null)?.age), observed: validObservation(parse(by.get(HRMAX_OBSERVED_KEY))) }
+}
+
+export const loadUserAge = async (userId: string) => (await loadHrMaxInputs(userId)).age
+
+// The user's profile with the HFmax fallbacks applied (what a scope holds): own > max(age estimate, runs) > default.
 export async function loadResolvedProfile(userId: string): Promise<ResolvedProfile> {
-  const [stored, age] = await Promise.all([loadUserProfile(userId), loadUserAge(userId)])
-  return resolveProfile(stored, age)
+  const [stored, { age, observed }] = await Promise.all([loadUserProfile(userId), loadHrMaxInputs(userId)])
+  return resolveProfile(stored, age, observed)
 }

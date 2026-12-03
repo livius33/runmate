@@ -94,6 +94,25 @@ a sex-specific estimate (Gulati) only if the product adds a sex field — not ne
 field upgrade: the highest HR of a hard race/test ≥ estimate + 5 → offer to replace (convention)
 ```
 
+### 2.3 HFmax learned from the runner's own runs (implemented: `lib/analytics/hrmax-observed.ts`)
+
+```text
+observed maximum HR is a LOWER BOUND of the true HFmax (a runner rarely reaches it): true HFmax ≥ highest credible observation
+   → the observation may raise an estimate, it never lowers or silently replaces an own value
+evidence: Ausland, Kelemen & Seiler 2026 (n = 4,375, self-reported field HFmax): Tanaka bias −4.8 bpm, limits of agreement
+   −18.5…+9.1 — endurance athletes' field HFmax is usually above the formula (Kasiak 2023: formulas mostly underestimate in runners)
+artefact filters (CONVENTION, not from a paper; chosen conservatively): max > 220 or < 100, max > avg + 60, run < 10 min → dropped
+outlier guard (CONVENTION): value = SECOND-highest daily maximum of the last 24 months, so one optical-sensor spike never counts;
+   needs ≥ 2 qualified runs on ≥ 2 different days, else no observation
+   (summary values only: stored streams are downsampled to ≤ 1,000 samples and exist only for enriched runs, so a "≥ 5 s sustained"
+   peak cannot be read reliably, and loading them per user would be costly)
+effective value: own > max(age estimate, observation) > example default 190
+own value set and observation ≥ own + 5 (CONVENTION, §2.2 "field upgrade"): offer it, one click, never automatic
+```
+
+Not covered by evidence: the 24-month window and the filter thresholds; a true maximum needs a hard test or race
+(age formulas scatter by about ±10 bpm). The UI states the source and says so.
+
 ## 3. LTHR zones (Friel) and %HRR (Karvonen)
 
 ### 3.1 Evidence

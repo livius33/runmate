@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { importFiles } from '@/lib/sources/file/import'
 import { MAX_FILE_BYTES, MAX_FILES_PER_REQUEST, MAX_IMPORT_BODY_BYTES } from '@/lib/sources/file'
 import { readForm, tooLargeResponse } from '@/lib/server/body'
+import { refreshHrMaxSafe } from '@/lib/analytics/hrmax-store'
 import { runAndSaveEngine } from '@/lib/plan/engine-store'
 import { ensureLiveBlocks } from '@/lib/plan/live-blocks'
 import { withUser } from '@/lib/server/scope'
@@ -33,6 +34,7 @@ export const POST = withUser(async (req: Request) => {
   const report = await importFiles(files)
   report.files += tooBig.length
   report.errors.push(...tooBig)
+  if (report.inserted + report.replaced + report.repaired > 0) await refreshHrMaxSafe()
   // Every stored change feeds the engine: a new run, a run replaced by the richer file (other distance, pace, heart
   // rate) and a run that only now got its detail data.
   if (new URL(req.url).searchParams.get('final') === '1' && report.inserted + report.replaced + report.repaired > 0) {
