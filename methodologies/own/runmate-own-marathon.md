@@ -4,7 +4,7 @@ name: Eigene Methode – Marathon
 version: 1
 distances: [marathon]
 summary: >-
-  Neutrale Grundlage ohne Buchmethode: jeder Wert ist die Konvention aus den Runmate-Recherchen
+  Neutrale Grundlage ohne Buchmethode: jeder Wert ist die Konvention aus den runmate-Recherchen
   (methodologies/research/). Startpunkt für „Ohne Vorlage – eigene Methode“: alle Werte lassen sich ändern.
 sources:
   - { author: "Seiler, S.", year: 2010, title: "What is best practice for training intensity and duration distribution in endurance athletes?", note: "≥ 80 % locker (workouts-and-intensity.md §1)" }
@@ -88,7 +88,7 @@ adaptation:                                         # adaptation.md §1–3, §6
 
 # Eigene Methode – Marathon
 
-Keine Buchmethode, sondern ein neutraler Startpunkt: jeder Wert ist die Konvention aus den Runmate-Recherchen
+Keine Buchmethode, sondern ein neutraler Startpunkt: jeder Wert ist die Konvention aus den runmate-Recherchen
 (`methodologies/research/`, Abschnitt jeweils im YAML-Kopf vermerkt). Die Woche ist pyramidal (mindestens 80 % locker),
 mit einer Schlüsseleinheit in der Grundlage und zwei im Aufbau und in der Spitze, alle vier Wochen eine Erholungswoche
 und einem Taper nach Bosquet 2007.

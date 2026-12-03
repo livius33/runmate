@@ -18,7 +18,7 @@ type Props = { params: Promise<{ slug: string }> }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const m = methodById((await params).slug)
   if (!m) return {}
-  return pageMetadata({ title: `${m.name} – Trainingsmethode | Runmate`, description: m.summary, locale: 'de', path: `/methoden/${m.id}`, alternates: { canonical: abs(`/methoden/${m.id}`) } })
+  return pageMetadata({ title: `${m.name} – Trainingsmethode | runmate`, description: m.summary, locale: 'de', path: `/methoden/${m.id}`, alternates: { canonical: abs(`/methoden/${m.id}`) } })
 }
 
 const pct = (n: number) => `${Math.round(n * 100)} %`

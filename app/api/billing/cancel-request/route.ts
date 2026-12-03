@@ -20,7 +20,7 @@ const Body = z.object({
 export async function POST(req: Request) {
   if (!billingEnabled()) return new NextResponse('Not found', { status: 404 })
   const parsed = Body.safeParse(await req.json().catch(() => null))
-  if (!parsed.success) return NextResponse.json({ error: 'Bitte Name und die E-Mail-Adresse deines Runmate-Kontos angeben.' }, { status: 400 })
+  if (!parsed.success) return NextResponse.json({ error: 'Bitte Name und die E-Mail-Adresse deines runmate-Kontos angeben.' }, { status: 400 })
   const at = Math.floor(Date.now() / 1000)
   let userId: string | undefined
   let outcome: FormOutcome | 'no-account' = 'no-account'

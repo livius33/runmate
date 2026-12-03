@@ -121,7 +121,7 @@ No new template field and no new SAFETY entry: a rebuild is a generator run and 
 
 ## 4. German explanation text
 
-> **Was passiert, wenn du den Plan neu aufbaust?** Runmate plant die Wochen ab dem nächsten Montag neu, mit denselben
+> **Was passiert, wenn du den Plan neu aufbaust?** runmate plant die Wochen ab dem nächsten Montag neu, mit denselben
 > Regeln wie bei einem neuen Plan. Alles davor bleibt, wie es war. Grundlage ist, was du zuletzt wirklich gelaufen
 > bist: der Schnitt deiner letzten zwei Wochen, nach einer Pause ein Teil deines Umfangs davor. Eigene Änderungen ab
 > dem nächsten Montag fallen weg, weil es die Einheiten dann nicht mehr gibt. Vor dem Übernehmen siehst du alt und neu

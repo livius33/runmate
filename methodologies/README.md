@@ -1,7 +1,7 @@
 # Trainingsmethoden (Vorlagen)
 
-Jede Datei `<id>.md` in diesem Ordner ist eine **Trainingsmethode**: eine Vorlage, aus der Runmate Pläne erzeugt (ab 07-02)
-und nach der Runmate Pläne anpasst (ab 07-07). Du wählst eine Vorlage und kannst jeden Wert für dich ändern („Mein Ansatz“,
+Jede Datei `<id>.md` in diesem Ordner ist eine **Trainingsmethode**: eine Vorlage, aus der runmate Pläne erzeugt (ab 07-02)
+und nach der runmate Pläne anpasst (ab 07-07). Du wählst eine Vorlage und kannst jeden Wert für dich ändern („Mein Ansatz“,
 ab 07-05) – die Datei selbst bleibt unverändert.
 
 Eine Datei hat zwei Teile:

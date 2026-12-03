@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Vendored from garmin-connect 1.6.2 (Copyright (c) 2020 Oskar Bernberg, MIT: see LICENSE in this folder), file
-// src/garmin/GarminConnect.ts — only the methods Runmate's Garmin source uses. README.md lists the changes.
+// src/garmin/GarminConnect.ts — only the methods runmate's Garmin source uses. README.md lists the changes.
 import type { AxiosRequestConfig } from 'axios'
 import { HttpClient, type IOauth1Token, type IOauth2Token } from './http-client'
 import { UrlClass } from './urls'
@@ -15,7 +15,7 @@ export class GarminConnect {
   private credentials: GCCredentials
   private url: UrlClass
 
-  // Runmate: credentials are required (upstream fell back to a garmin.config.json next to the app).
+  // runmate: credentials are required (upstream fell back to a garmin.config.json next to the app).
   constructor(credentials: GCCredentials, domain: 'garmin.com' | 'garmin.cn' = 'garmin.com') {
     if (!credentials) throw new Error('Missing credentials')
     this.credentials = credentials

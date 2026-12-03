@@ -126,7 +126,7 @@ describe('Import in die Datenbank', () => {
     expect(tables['user-a'].map((a) => a.source).sort()).toEqual(['file', 'garmin'])
   })
 
-  it('Sportarten außerhalb von Runmate werden gezählt, nicht gespeichert; kaputte Dateien mit Grund', async () => {
+  it('Sportarten außerhalb von runmate werden gezählt, nicht gespeichert; kaputte Dateien mit Grund', async () => {
     fake = fakeActivities({})
     const walk = gpxFile(RUN).replace('<type>running</type>', '<type>walking</type>')
     const r = await asUser('user-a', () => importFiles([{ name: 'walk.gpx', bytes: strToU8(walk) }, { name: 'x.doc', bytes: strToU8('?') }]))

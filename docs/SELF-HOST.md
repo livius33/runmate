@@ -1,4 +1,4 @@
-# Self-hosting Runmate
+# Self-hosting runmate
 
 Two ways to run your own instance:
 
@@ -16,7 +16,7 @@ Both need a free [Clerk](https://clerk.com) application for sign-in. Self-hostin
 2. Copy the **publishable key** (`pk_…`) and the **secret key** (`sk_…`).
 3. To limit who can sign in, set `ALLOWED_EMAILS=you@example.com,partner@example.com`. Add the email to the session
    token so the check is free: Clerk Dashboard → Sessions → Customize session token →
-   `{ "email": "{{user.primary_email_address}}" }`. Without the claim Runmate looks the address up at Clerk.
+   `{ "email": "{{user.primary_email_address}}" }`. Without the claim runmate looks the address up at Clerk.
 4. Optional: a webhook endpoint `https://<your host>/api/webhooks/clerk` for `user.deleted` (deletes that user's data);
    put its signing secret into `CLERK_WEBHOOK_SECRET`.
 5. For a production instance on your own domain, create a Clerk **production** instance and add the DNS records Clerk
@@ -51,7 +51,7 @@ docker compose up -d --build
 - `db`: Postgres 17 with the volume `pgdata`.
 - `migrate`: applies the SQL in `drizzle/` that is not applied yet, then exits. It runs on every `up`, so updates
   migrate themselves.
-- `app`: Runmate on `http://localhost:3000`. Sign in, then follow the onboarding (profile, data source, first plan).
+- `app`: runmate on `http://localhost:3000`. Sign in, then follow the onboarding (profile, data source, first plan).
 - `cron`: calls `/api/cron/daily-sync` at 06:00 UTC, which fetches new Garmin activities for every user with a
   connected Garmin login.
 
@@ -77,7 +77,7 @@ Keep `.env` with the backup: without the same `ENCRYPTION_KEY`, stored Garmin lo
 
 ### Other Postgres servers
 
-Any Postgres 15+ works. Set `DATABASE_URL` and run the app container on its own. Runmate picks the driver from the URL:
+Any Postgres 15+ works. Set `DATABASE_URL` and run the app container on its own. runmate picks the driver from the URL:
 `*.neon.tech` uses Neon's HTTP driver, everything else node-postgres; `DATABASE_DRIVER=neon|pg` overrides that.
 
 ## Neon + Vercel

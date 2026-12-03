@@ -65,7 +65,7 @@ export const roleOf = (g: SeasonGoal, b: TrainingBlock) => g.role ?? defaultRole
 // German error (the race is not planned), or null.
 export function eventError(g: SeasonGoal, b: TrainingBlock): string | null {
   const n = daysBefore(g, b)
-  if (n >= 1 && n <= EVENT_RULES.taperGuardDays) return `Zu nah an ${b.race.name}: in den letzten ${EVENT_RULES.taperGuardDays} Tagen davor plant Runmate kein Rennen ein.`
+  if (n >= 1 && n <= EVENT_RULES.taperGuardDays) return `Zu nah an ${b.race.name}: in den letzten ${EVENT_RULES.taperGuardDays} Tagen davor plant runmate kein Rennen ein.`
   if (!distanceOf(g)) return 'Für die Planung braucht das Rennen eine Strecke.'
   return null
 }

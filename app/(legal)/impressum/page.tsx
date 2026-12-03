@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { LegalPage, Ph } from '@/components/legal/Template'
 
-export const metadata: Metadata = { title: 'Impressum – Runmate' }
+export const metadata: Metadata = { title: 'Impressum – runmate' }
 
 // Template (Phase 4): §5 DDG (Digitale-Dienste-Gesetz), §18 Abs. 2 MStV, §36 VSBG. Every value is a placeholder.
 export default function ImpressumPage() {
@@ -45,7 +45,7 @@ export default function ImpressumPage() {
 
       <h2>Open Source</h2>
       <p>
-        Der Quellcode von Runmate steht unter der GNU Affero General Public License v3.0 (AGPL-3.0). <Ph>Link zum öffentlichen
+        Der Quellcode von runmate steht unter der GNU Affero General Public License v3.0 (AGPL-3.0). <Ph>Link zum öffentlichen
           Repository</Ph>
       </p>
     </LegalPage>

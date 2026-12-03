@@ -1,7 +1,7 @@
 ---
-description: "Runmate — current position and accumulated context"
+description: "runmate — current position and accumulated context"
 type: ProjectState
-about: "Runmate"
+about: "runmate"
 ---
 
 # Project State
@@ -42,7 +42,7 @@ PLAN ──▶ APPLY ──▶ UNIFY
 | Hosted pricing: Free + Plus (9 €/month, 79 €/year), 30-day Plus trial without a card, then Free | 9 | Replaces Basic 6 € / Plus ~10 € |
 | Plan anpassen: four areas; every lever has preview, reason with numbers and a data check; past weeks unchanged; nothing changes silently | 10 | New change model in lib/plan |
 | "Feature card" in Livius' note is read as the week review overlay (dashboard PR #120 made it airier; still too large) | 11 | To confirm with Livius |
-| Design reference: `DESIGN.md` (third-party analysis of Vercel's design language) for type, spacing, radius, elevation and component shape; Runmate's colours, German UI text and the wide-grid rule stay | 12 | Plan 12-02; the file and tasks 1–2 of the plan are on the branch `design/12-02-design-md` (pushed 2026-11-21, no pull request yet) |
+| Design reference: `DESIGN.md` (third-party analysis of Vercel's design language) for type, spacing, radius, elevation and component shape; runmate's colours, German UI text and the wide-grid rule stay | 12 | Plan 12-02; the file and tasks 1–2 of the plan are on the branch `design/12-02-design-md` (pushed 2026-11-21, no pull request yet) |
 | Instagram defaults until Livius says otherwise: German only, every post approved, pipeline in its own local repository, handle as a config value, no post before runmate.dev and the Impressum are live | 13 | 13-01 tasks 2–4 built on them |
 
 ### Open questions for Livius

@@ -207,7 +207,7 @@ that should not be editable per template.
 ## 7. German explanation text
 
 ```text
-{Einsteiger: „Als Einsteiger plant Runmate vorsichtiger: höchstens 25 % mehr Umfang als jetzt, jede dritte Woche
+{Einsteiger: „Als Einsteiger plant runmate vorsichtiger: höchstens 25 % mehr Umfang als jetzt, jede dritte Woche
 leicht, höchstens vier Läufe und eine Schlüsseleinheit pro Woche. Einsteiger verletzen sich pro Laufstunde etwa doppelt
 so oft wie erfahrene Läufer.“}
 {Readiness: „HRV heute unter deinem Normalbereich – die Schlüsseleinheit rückt auf morgen. Studien mit Hobbyläufern

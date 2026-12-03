@@ -134,7 +134,7 @@ function Levers({ state, today, onBlock, onNote }: { state: Live; today: string;
         <div>
           <h2 className="text-lg font-semibold tracking-tight">Ganzen Plan ändern</h2>
           <p className="mt-0.5 text-sm text-muted-foreground">
-            {block.name}: alles bis {dm(block.cut)} bleibt, wie es ist. Ab dann rechnet Runmate den Plan mit deinen Angaben neu.
+            {block.name}: alles bis {dm(block.cut)} bleibt, wie es ist. Ab dann rechnet runmate den Plan mit deinen Angaben neu.
           </p>
         </div>
         {state.blocks.length > 1 && (
@@ -175,7 +175,7 @@ function Levers({ state, today, onBlock, onNote }: { state: Live; today: string;
                 <input className={field} value={peak} placeholder="empfohlen" inputMode="decimal" onChange={(e) => touch(setPeak)(e.target.value)} />
                 <span className="shrink-0 text-xs text-muted-foreground">km/Woche</span>
               </span>
-              <span className="text-xs text-muted-foreground">Leer = Runmate wählt die Spitze aus deinem Umfang und der Methode.</span>
+              <span className="text-xs text-muted-foreground">Leer = runmate wählt die Spitze aus deinem Umfang und der Methode.</span>
             </label>
             <DataLine ok={state.data.goal.state === 'checked'} text={state.data.goal.text} />
           </div>

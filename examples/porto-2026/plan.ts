@@ -1,5 +1,5 @@
 // Example: a hand-written training block — the final eleven weeks of a 3:05 build for the Porto Marathon 2026
-// (8.11.2026), with taper and recovery. Runmate does not load it by default; see README.md in this folder for how to
+// (8.11.2026), with taper and recovery. runmate does not load it by default; see README.md in this folder for how to
 // register it (the test suite does, tests/setup.ts). A plan file is plain data: weeks, day-by-day sessions, pacing
 // splits, rules.
 

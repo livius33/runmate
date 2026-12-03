@@ -112,7 +112,7 @@ paces from VDOT V:
    threshold   = paceAt(V, 0.88)
    intervals   = paceAt(V, 0.98)
    repetition  = intervals − 15                                          (6 s per 400 m)
-Mapping to Runmate pace names: easy ← easy_fast…easy_slow (template picks the point, default midpoint),
+Mapping to runmate pace names: easy ← easy_fast…easy_slow (template picks the point, default midpoint),
    recovery ← easy_slow (+ template offset ≥ 0), long ← easy band, marathon_pace, half_marathon_pace, threshold,
    intervals_vo2 ← intervals, strides ← repetition.
 
@@ -140,7 +140,7 @@ Templates keep `paces.offsets` only as **corrections** to the VDOT pace (default
 Deine Tempi kommen aus deinem VDOT {V} ({„Rennen {race} in {time}“ | „Zielzeit {G}“}). Jedes Tempo ist ein fester
 Anteil deiner Sauerstoffaufnahme nach Daniels: locker {e_fast}–{e_slow}, Marathon {M}, Schwelle {T}, Intervalle {I},
 Wiederholungen {R}. Je langsamer das Renntempo, desto größer der Abstand zwischen locker und schnell – deshalb
-rechnet Runmate die Tempi aus, statt feste Sekunden aufzuschlagen.
+rechnet runmate die Tempi aus, statt feste Sekunden aufzuschlagen.
 {VDOT < 30: „Für dein Niveau gibt es keine veröffentlichten Daniels-Tabellen; die Tempi sind aus derselben Formel
 gerechnet.“}
 ```

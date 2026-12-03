@@ -1,4 +1,6 @@
-# Runmate — notes for AI coding agents
+# runmate — notes for AI coding agents
+
+**Name:** The product is always written `runmate` — lowercase, one word, also at the start of a sentence and in titles. Never RunMate/Runmate/RUNMATE (enforced by `tests/naming.test.ts`).
 
 Adaptive running-plan app: activity data in (Garmin login, Apple Health, file import — all behind one adapter), a training plan generated from methodology templates and adapted
 by a rule engine out. UI is German; code, comments and docs are English.

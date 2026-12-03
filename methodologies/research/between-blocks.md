@@ -62,7 +62,7 @@ inputs: last 3 run weeks (Garmin), proven P (peak-and-recovery.md), profile days
 
 Basis: Hickson (maintenance), Mujika & Padilla (detraining), Seiler 2010 (easy share). **Convention** for the numbers.
 
-### 2.1 A base block for a runner Runmate knows nothing about (2026-11-18)
+### 2.1 A base block for a runner runmate knows nothing about (2026-11-18)
 
 The onboarding path "Erstmal ohne Ziel" starts a base block with no goal block before it and often no run at all. Found
 in the browser walk with a new account (30 km/week, 5 days, longest run 12 km, no race time): the week had no long run

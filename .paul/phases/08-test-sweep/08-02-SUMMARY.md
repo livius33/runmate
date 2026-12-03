@@ -4,7 +4,7 @@ plan: 02
 completed: 2026-11-18
 description: "Sweep by four test agents: editor, generator, adapter, data"
 type: Summary
-about: "Runmate"
+about: "runmate"
 ---
 
 

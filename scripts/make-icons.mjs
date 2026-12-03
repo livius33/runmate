@@ -1,4 +1,4 @@
-// App icons for the installable web app (09-01): the Runmate mark (app/icon.svg) as PNGs.
+// App icons for the installable web app (09-01): the runmate mark (app/icon.svg) as PNGs.
 //   node scripts/make-icons.mjs   → public/icons/icon-192.png, icon-512.png, icon-maskable-512.png, apple-touch-icon.png
 import sharp from 'sharp'
 import { mkdirSync } from 'node:fs'

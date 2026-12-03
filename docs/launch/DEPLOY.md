@@ -18,7 +18,7 @@ of Plus on that day.
 
 ## 1 · Database
 
-A Neon project in Frankfurt (`aws-eu-central-1`) for Runmate alone. With its connection string in `.env.local`:
+A Neon project in Frankfurt (`aws-eu-central-1`) for runmate alone. With its connection string in `.env.local`:
 
 ```bash
 npm run db:migrate
@@ -100,7 +100,7 @@ production instance if its domain settings name the old deployment.
 
 ## 6 · Paddle (stage B)
 
-- Product "Runmate Plus" with two prices: 9 € per month, 79 € per year, tax-inclusive, EUR. No trial in Paddle: the
+- Product "runmate Plus" with two prices: 9 € per month, 79 € per year, tax-inclusive, EUR. No trial in Paddle: the
   30 days run in the app, without a card.
 - Notification destination `https://runmate.dev/api/billing/webhook` with the `subscription.*` and
   `transaction.completed` events → its secret is `PADDLE_WEBHOOK_SECRET`.

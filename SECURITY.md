@@ -15,10 +15,10 @@ a week. Once a fix is released the advisory is published and you are credited, u
 - The hosted instance at runmate.dev, once it is live. Please test with your own account only: no access to other
   people's data, no denial-of-service tests, no automated scanning that degrades the service.
 
-Out of scope: vulnerabilities in third-party services Runmate uses (Clerk, Paddle, Neon, Vercel, Garmin). Report
+Out of scope: vulnerabilities in third-party services runmate uses (Clerk, Paddle, Neon, Vercel, Garmin). Report
 those to the vendor.
 
-## What Runmate stores
+## What runmate stores
 
 Training data is health-related personal data. Garmin credentials and sessions are encrypted at rest with
 `ENCRYPTION_KEY`; payment data never reaches the app (Paddle handles it). If you self-host, keep `.env` out of

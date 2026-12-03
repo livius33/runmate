@@ -6,7 +6,7 @@ import { handlePaddleEvent, type PaddleEvent } from '@/lib/billing/webhook'
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
-// Paddle → Runmate (public in middleware.ts; no session). The raw body is verified against `Paddle-Signature` with
+// Paddle → runmate (public in middleware.ts; no session). The raw body is verified against `Paddle-Signature` with
 // PADDLE_WEBHOOK_SECRET before anything is parsed or stored. Unknown users and event types are acknowledged (200) so
 // Paddle stops retrying; only a failure to save answers 500 (Paddle retries).
 export async function POST(req: Request) {

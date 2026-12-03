@@ -4,7 +4,7 @@ plan: 03
 completed: 2026-11-18
 description: "Plan anpassen changes the whole plan"
 type: Summary
-about: "Runmate"
+about: "runmate"
 ---
 
 

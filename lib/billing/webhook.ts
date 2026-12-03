@@ -163,7 +163,7 @@ export function applyPaddleEvent(row: SubState | null, ev: PaddleEvent, ids: Pri
   return null
 }
 
-// The Runmate user an event belongs to: custom_data.userId from the checkout when the server signed it (the browser
+// The runmate user an event belongs to: custom_data.userId from the checkout when the server signed it (the browser
 // sets custom data, so an unsigned id is not trusted), else the stored Paddle ids.
 async function userOf(ev: PaddleEvent): Promise<string | null> {
   const d = ev.data as { id?: string; subscription_id?: string; customer_id?: string; custom_data?: { userId?: unknown; userSig?: unknown } | null }
@@ -229,7 +229,7 @@ export async function handlePaddleEvent(ev: PaddleEvent): Promise<WebhookResult>
   }, { profile: null })
 }
 
-// The row after Runmate itself cancelled at Paddle (the response is the updated subscription entity).
+// The row after runmate itself cancelled at Paddle (the response is the updated subscription entity).
 export function saveCancelled(s: PaddleSubscription) {
   return updateSubscription((row) => (row ? fromPaddleSubscription(row, s, row.eventAt) : null))
 }

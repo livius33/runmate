@@ -56,8 +56,8 @@ today in `lib/plan/engine.ts` and `lib/plan/workshop.ts`. Not a methodology temp
 | Humphrey et al. 2012 [B] | Don't make up missed SOS or miles | `drop`, `missed_key: move ≤ 2 days` |
 | Lydiard [B] | Reduce intensity, keep aerobic volume when tired | `redistribute`, fatigue share 0.6 |
 | Pfitzinger [B] | Priority order when short of time: long run > LT > MLR; skip, don't cram | move ≤ 4 days |
-| Runmate engine (exists) | `rebalance`: net missing km of the current week to remaining easy days, +≤ 30 %/+5 km per day (template), SAFETY +50 %/+8 km, ≥ 2 km gap only, not when tired, not in taper/recovery weeks, not the day before a test | keep |
-| Runmate engine (exists) | `missed-key`: move within 7 days, no hard day adjacent, no key within ±2 days, not into recovery/holiday weeks, not into the last 9 days before the race; 80 % of km counts as done | keep; `max_shift_days` from template |
+| runmate engine (exists) | `rebalance`: net missing km of the current week to remaining easy days, +≤ 30 %/+5 km per day (template), SAFETY +50 %/+8 km, ≥ 2 km gap only, not when tired, not in taper/recovery weeks, not the day before a test | keep |
+| runmate engine (exists) | `missed-key`: move within 7 days, no hard day adjacent, no key within ±2 days, not into recovery/holiday weeks, not into the last 9 days before the race; 80 % of km counts as done | keep; `max_shift_days` from template |
 
 ### 1.2 Proposed rules (template-driven; existing engine behaviour kept)
 
@@ -93,7 +93,7 @@ its run with the next sync or upload, so it is not missed yet. Covered is every 
 (a) the day before the latest successful sync of a pull source (a source whose last sync failed covers nothing), and
 (b) the date of the newest stored run, whatever its source. (b) is what makes the rules work for runners whose runs
 arrive by file import or the Apple Health Shortcut, which leave no sync record: a run on day D shows that the runner's
-data reached Runmate up to D, so earlier days without a run were really missed. An import of old history ends at its
+data reached runmate up to D, so earlier days without a run were really missed. An import of old history ends at its
 last run and therefore claims nothing about the weeks after it; a runner who stops uploading is not told about missed
 sessions until the next run arrives. With neither a sync nor a run nothing counts as missed. This is a data rule
 (project decision, 08-02), not a training rule: no source. Code: `loadSyncedThrough` in `lib/plan/engine-store.ts`.
@@ -107,7 +107,7 @@ sessions until the next run arrives. With neither a sync nor a run nothing count
 - Banister's impulse-response model (Morton, Fitz-Clarke, Banister 1990, *J Appl Physiol* 69(3):1171–1177): a training
   impulse produces a fitness and a fatigue response, each decaying exponentially; performance ≈ fitness − fatigue. The
   model's parameters can be fitted per athlete and predicted performance correlated with actual performance in
-  runners. Runmate's CTL/ATL/TSB (`lib/analytics/load.ts`: 42- and 7-day constants, TRIMP from HR) is the Coggan-style
+  runners. runmate's CTL/ATL/TSB (`lib/analytics/load.ts`: 42- and 7-day constants, TRIMP from HR) is the Coggan-style
   simplification of this model with fixed, unfitted constants. **The −25 red line, −10 "fresh" and the band −40…−10
   are coaching convention (TrainingPeaks/Coggan), not validated thresholds.** No study links a TSB value to injury or
   illness in runners.
@@ -130,7 +130,7 @@ sessions until the next run arrives. With neither a sync nor a run nothing count
 | Toresdahl et al. 2023, *Br J Sports Med* 57(3):146–152 | 735 NYC marathoners: each day at ACWR ≥ 1.5 raised injury odds (OR 1.06/day) | Sustained high ratios matter, weakly |
 | Frandsen et al. 2025, *Br J Sports Med* 59(17):1203–1210 | 5,205 runners: ACWR showed a **negative** dose-response (higher ratios, fewer injuries); the single-session spike predicted injury | The ratio does not do what it was meant to do in runners |
 
-**Reading.** ACWR is at best a weak caution signal in runners and at worst an artefact. Runmate should (1) keep showing
+**Reading.** ACWR is at best a weak caution signal in runners and at worst an artefact. runmate should (1) keep showing
 it, (2) keep `SAFETY.acwrMax = 1.5` as the bound above which no km are added (that follows Toresdahl), (3) **not** let
 ACWR alone trigger `intensity_reduction` — require TSB in the red zone or a persisting ACWR > caution for ≥ 3 days,
 (4) add the Frandsen single-session rule as the primary mechanical guard (long-run.md).

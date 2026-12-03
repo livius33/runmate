@@ -120,13 +120,13 @@ export const STATE_LABEL: Record<PlanState, string> = {
 // Why a gated action did not run (402 body and the upsell box). Only Plus features are ever gated.
 export function upsellText(feature: Feature): string {
   switch (feature) {
-    case 'autoAdapt': return 'Mit Plus passt Runmate deinen Plan selbst an. Ohne Plus siehst du die Vorschläge und übernimmst sie mit einem Klick.'
-    case 'rebuild': return 'Den ganzen Plan neu aufbauen (neues Ziel, neuer Termin, nach einer Unterbrechung) ist Teil von Runmate Plus. Einzelne Tage und Wochen änderst du weiter von Hand.'
+    case 'autoAdapt': return 'Mit Plus passt runmate deinen Plan selbst an. Ohne Plus siehst du die Vorschläge und übernimmst sie mit einem Klick.'
+    case 'rebuild': return 'Den ganzen Plan neu aufbauen (neues Ziel, neuer Termin, nach einer Unterbrechung) ist Teil von runmate Plus. Einzelne Tage und Wochen änderst du weiter von Hand.'
     case 'multiPlan': return 'Ohne Plus ist ein Plan gleichzeitig aktiv. Mit Plus planst du mehrere Rennen parallel.'
-    case 'ownMethod': return 'Eine eigene Methode speichern ist Teil von Runmate Plus.'
-    case 'raceDay': return 'Die Renntag-Werkzeuge (Pacing-Analyse, Checkliste) sind Teil von Runmate Plus.'
+    case 'ownMethod': return 'Eine eigene Methode speichern ist Teil von runmate Plus.'
+    case 'raceDay': return 'Die Renntag-Werkzeuge (Pacing-Analyse, Checkliste) sind Teil von runmate Plus.'
     case 'recoveryInPlan': return 'Mit Plus fließen Schlaf und HRV in die Plananpassung ein. Die Erholungskarte und die Analyse siehst du auch ohne Plus.'
-    default: return `${FEATURE_LABEL[feature]} ist Teil von Runmate Plus.`
+    default: return `${FEATURE_LABEL[feature]} ist Teil von runmate Plus.`
   }
 }
 

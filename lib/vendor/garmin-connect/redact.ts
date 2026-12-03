@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Runmate addition to the vendored garmin-connect: what may reach the console or leave the client as an error. An
+// runmate addition to the vendored garmin-connect: what may reach the console or leave the client as an error. An
 // axios error carries its request config (Authorization: Bearer …, the OAuth1 header, the login form) and often the
 // response; none of that is ever logged or passed on. Only a fixed label, the HTTP status and a scrubbed message are.
 

@@ -4,7 +4,7 @@ plan: 04
 completed: 2026-11-21
 description: "Hardening before the first deployment: sign-up route, headers, origin check, allowlist, consent, per-user limits, body limits"
 type: Summary
-about: "Runmate"
+about: "runmate"
 ---
 
 

@@ -4,7 +4,7 @@ plan: 05
 completed: 2026-11-21
 description: "Billing hardening before stage B: cancellation form, second subscription, deletion, daily reconcile, concurrency"
 type: Summary
-about: "Runmate"
+about: "runmate"
 ---
 
 

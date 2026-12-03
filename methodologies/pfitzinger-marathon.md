@@ -132,7 +132,7 @@ Taper.
 
 Pfitzinger rät, verpasste Einheiten nicht nachzuholen und Ermüdung ernst zu nehmen: Verpasste km verfallen; eine
 verpasste Schlüsseleinheit darf bis zu vier Tage später kommen. Bei TSB unter −30 (Pfitzinger-Pläne erzeugen
-bewusst mehr Ermüdung als Runmates Standard) oder ACWR über 1,5 wird die nächste harte Einheit locker gelaufen
+bewusst mehr Ermüdung als runmates Standard) oder ACWR über 1,5 wird die nächste harte Einheit locker gelaufen
 (70 % der km). Liegt der Umfang drei Wochen lang 15 % unter dem Plan, sinkt der weitere Umfang (bzw. die Stufe).
 
 ## Typische Einheiten
@@ -148,7 +148,7 @@ bewusst mehr Ermüdung als Runmates Standard) oder ACWR über 1,5 wird die näch
 Sehr umfangreich: Die Kombination aus mittellangen und langen Läufen ist der Hauptreiz und das Hauptrisiko. Die
 Stufen setzen voraus, dass man den Einstiegsumfang schon sicher läuft. Das LT-Tempo liegt mit −15 s/km genau an der
 Grenze zwischen „moderat“ und „hart“; schnellere LT-Läufe (15-km-Tempo) zählen als hart. Doppeleinheiten der
-höheren Stufen kann Runmate noch nicht abbilden.
+höheren Stufen kann runmate noch nicht abbilden.
 
 ## Quellen
 

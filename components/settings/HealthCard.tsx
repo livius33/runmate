@@ -32,10 +32,10 @@ export function HealthCard({ otherRunSource }: { otherRunSource: boolean }) {
     <div className="rounded-2xl border border-border bg-card p-5">
       <h2 className="flex items-center gap-2 text-[15px] font-semibold"><HeartPulse className="h-4 w-4 text-brand" /> Apple Health</h2>
       <p className="mt-1.5 text-sm text-muted-foreground">
-        Ein Kurzbefehl auf dem iPhone schickt jeden Abend Schlaf, Ruhepuls, HRV, Schritte, aktive Energie und Gewicht an Runmate.
+        Ein Kurzbefehl auf dem iPhone schickt jeden Abend Schlaf, Ruhepuls, HRV, Schritte, aktive Energie und Gewicht an runmate.
         {otherRunSource
           ? ' Läufe kommen von deiner anderen Quelle; Lauf-Workouts aus Apple Health werden ignoriert, damit nichts doppelt zählt.'
-          : ' Ohne andere Laufquelle übernimmt Runmate Lauf-Workouts aus Apple Health (mit Distanz) als Läufe.'}
+          : ' Ohne andere Laufquelle übernimmt runmate Lauf-Workouts aus Apple Health (mit Distanz) als Läufe.'}
         {' '}Der Link ist privat – nicht teilen.
       </p>
       <p className="mt-2 text-sm">
@@ -55,7 +55,7 @@ export function HealthCard({ otherRunSource }: { otherRunSource: boolean }) {
           <details className="rounded-lg border border-border p-3 text-sm">
             <summary className="cursor-pointer font-medium">Kurzbefehl einrichten (ca. 5 Minuten)</summary>
             <ol className="mt-3 grid list-decimal gap-2 pl-5 text-muted-foreground">
-              <li>App <b className="text-foreground">Kurzbefehle</b> → <b className="text-foreground">+</b> → Name „Runmate Health“.</li>
+              <li>App <b className="text-foreground">Kurzbefehle</b> → <b className="text-foreground">+</b> → Name „runmate Health“.</li>
               <li>Für jeden Wert die Aktion <b className="text-foreground">Health-Beispiele suchen</b> hinzufügen: Typ wählen (z. B. Schritte), Filter <i>Startdatum ist heute</i>.
                 Danach <b className="text-foreground">Statistik berechnen</b> (Summe bei Schritten/Energie, Durchschnitt bei HRV) bzw. beim Ruhepuls/Gewicht <i>Sortieren: neueste zuerst, Limit 1</i>.</li>
               <li>Schlaf: Health-Beispiele „Schlafanalyse“ mit Startdatum <i>in den letzten 1 Tagen</i>, Wert „Dauer“ summieren und in Stunden umrechnen.</li>
@@ -64,7 +64,7 @@ export function HealthCard({ otherRunSource }: { otherRunSource: boolean }) {
               </li>
               <li>Aktion <b className="text-foreground">Inhalte von URL abrufen</b>: URL = der Link oben, Methode <b className="text-foreground">POST</b>, Anfragetext <b className="text-foreground">JSON</b> = das Wörterbuch.</li>
               <li>Einmal ▶︎ antippen: oben erscheint „Letzte Übertragung“. Antwort mit Fehler? Sie nennt das Feld, das nicht passt.</li>
-              <li>Tab <b className="text-foreground">Automation</b> → <b className="text-foreground">Tageszeit</b> 23:30, täglich → Kurzbefehl „Runmate Health“ → <b className="text-foreground">Sofort ausführen</b> (ohne Bestätigung).</li>
+              <li>Tab <b className="text-foreground">Automation</b> → <b className="text-foreground">Tageszeit</b> 23:30, täglich → Kurzbefehl „runmate Health“ → <b className="text-foreground">Sofort ausführen</b> (ohne Bestätigung).</li>
             </ol>
             <p className="mt-2 text-xs text-muted-foreground">
               Die Aktionsnamen können je nach iOS-Version leicht abweichen. Workouts der Apple Watch (z. B. Krafttraining) kann der Kurzbefehl optional als

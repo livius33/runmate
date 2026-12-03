@@ -16,7 +16,7 @@ export function ogImage(t: Dict) {
             <path d="M7.5 23c4 0 4.5-6.5 8.5-6.5s4.5-6 8-6" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" />
             <circle cx="24" cy="10.5" r="3" fill="#fff" />
           </svg>
-          Runmate
+          runmate
         </div>
         <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 48 }}>
           <div style={{ display: 'flex', flexDirection: 'column', fontSize: 76, fontWeight: 700, lineHeight: 1, letterSpacing: -3 }}>

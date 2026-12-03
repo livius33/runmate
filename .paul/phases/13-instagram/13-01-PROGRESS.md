@@ -4,7 +4,7 @@ plan: 01
 updated: 2026-11-21
 description: "Instagram pipeline: tasks 2 to 4 built as a local dry run; account, token and publishing are open"
 type: Progress
-about: "Runmate"
+about: "runmate"
 ---
 
 

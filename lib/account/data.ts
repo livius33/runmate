@@ -41,12 +41,12 @@ const parseJsonColumns = (row: Record<string, unknown>) => Object.fromEntries(Ob
 }))
 
 const README = (at: string, counts: [string, number][]) => [
-  'Runmate – Export deiner Daten (Art. 20 DSGVO)',
+  'runmate – Export deiner Daten (Art. 20 DSGVO)',
   `Erstellt: ${at}`,
   '',
   'Eine JSON-Datei je Tabelle, jeweils eine Liste von Zeilen. Zeitstempel ohne Einheit sind Unix-Sekunden (UTC).',
   'Nicht enthalten: verschlüsselte Zugangsdaten und Sitzungen (Garmin) und die geheimen Links (Kalender, Apple Health).',
-  'Originaldateien von Importen speichert Runmate nicht; enthalten sind die daraus gelesenen Aktivitäten.',
+  'Originaldateien von Importen speichert runmate nicht; enthalten sind die daraus gelesenen Aktivitäten.',
   '',
   ...counts.map(([name, n]) => `${name}.json: ${n} ${n === 1 ? 'Zeile' : 'Zeilen'}`),
   '',

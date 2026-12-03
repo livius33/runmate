@@ -4,14 +4,14 @@ plan: 01
 completed: 2026-11-18
 description: "Research note: changing a plan that is already running"
 type: Summary
-about: "Runmate"
+about: "runmate"
 ---
 
 
 # Phase 10 Plan 01: Research note plan-changes Summary
 
 **`methodologies/research/plan-changes.md` says, with sources, what a rebuild starts from, what stays as it is, how the
-base is measured after an interruption, and which data each lever needs before Runmate recommends instead of asks
+base is measured after an interruption, and which data each lever needs before runmate recommends instead of asks
 (435cb99).**
 
 | Criterion | Status | Notes |

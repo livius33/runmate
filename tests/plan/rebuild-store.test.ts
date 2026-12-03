@@ -171,7 +171,7 @@ describe('Neuaufbau: Free und Plus (AC-7)', () => {
     process.env.BILLING_ENABLED = '1'
     const s = await state()
     expect(s.canApply).toBe(false)
-    expect(s.upsell).toContain('Runmate Plus')
+    expect(s.upsell).toContain('runmate Plus')
     expect((await post({ action: 'preview', change: { goalS: 5220 } })).status).toBe(200)
     fake.log.length = 0
     const res = await post({ action: 'apply', change: { goalS: 5220 } })

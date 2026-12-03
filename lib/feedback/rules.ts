@@ -104,7 +104,7 @@ export function feedbackSignals({ today, sessions, feedback, pauses }: {
   const latest = runs[runs.length - 1]
   if (latest && latest.pain === 'stop' && latest.date >= day(today, -(R.painStopDays - 1)) && !pauseNow(today, pauses)) {
     out.push({ kind: 'pain-stop', date: latest.date, why: [
-      `Schmerzen beim letzten Lauf (${dayLabel(latest.date)}): besser Pause als durchlaufen. Trag Krank/Pause ein – Runmate plant den Wiedereinstieg.`,
+      `Schmerzen beim letzten Lauf (${dayLabel(latest.date)}): besser Pause als durchlaufen. Trag Krank/Pause ein – runmate plant den Wiedereinstieg.`,
     ] })
   }
   const light = runs.filter((r) => r.pain === 'light' && r.date >= day(today, -(R.painLightDays - 1))).map((r) => r.date)

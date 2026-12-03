@@ -4,7 +4,7 @@ plan: 01
 completed: 2026-11-18
 description: "Plan edits keep every session field"
 type: Summary
-about: "Runmate"
+about: "runmate"
 ---
 
 

@@ -29,7 +29,7 @@ const NAV: { area: string; label: string; items: Item[] }[] = [
 const SETTINGS: Item = { href: '/settings', label: 'Einstellungen', icon: Settings, match: (p) => p.startsWith('/settings') }
 
 function titleOf(path: string) {
-  return [...NAV.flatMap((g) => g.items), SETTINGS].find((i) => i.match(path))?.label ?? 'Runmate'
+  return [...NAV.flatMap((g) => g.items), SETTINGS].find((i) => i.match(path))?.label ?? 'runmate'
 }
 
 // Desktop: a sidebar next to a slim top bar (page title, sync).
@@ -38,7 +38,7 @@ export function AppSidebar() {
   const href = useAppHref()
   return (
     <aside className="sticky top-0 hidden h-screen w-56 shrink-0 flex-col border-r border-border bg-card md:flex">
-      <Link href={href('/plan')} aria-label="Runmate" className="flex h-14 items-center px-5"><Logo /></Link>
+      <Link href={href('/plan')} aria-label="runmate" className="flex h-14 items-center px-5"><Logo /></Link>
       <NavList path={path} />
       <div className="px-5 pb-4"><HeaderDate className="block" /></div>
     </aside>

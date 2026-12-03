@@ -117,7 +117,7 @@ Einstiegs durchgehend mit und wird länger.
   Meilen), Tempo bis 10 Meilen, lange Läufe bis 16 Meilen. Der Umfang bleibt fast konstant auf der Spitze.
 - **Taper (ca. 10 Tage, hier 2 Wochen):** letzte SOS-Einheiten etwa 10 Tage vor dem Rennen, danach nur locker und
   kurz. 85 → 45 % der Spitze.
-- **Keine geplanten Erholungswochen:** Hansons baut bewusst keine leichten Wochen ein (kumulative Ermüdung). Runmate
+- **Keine geplanten Erholungswochen:** Hansons baut bewusst keine leichten Wochen ein (kumulative Ermüdung). runmate
   verlangt einen Wert und erlaubt höchstens 5 Belastungswochen am Stück; `every: 6` mit 10 % weniger ist die
   schwächste Einstellung innerhalb dieser Grenze (Recherche load-cycles.md). `ramp_max` 12 %.
 - **Lange Läufe ohne Renntempo:** das Marathontempo kommt im Tempo-Lauf unter der Woche, der lange Lauf bleibt locker

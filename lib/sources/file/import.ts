@@ -1,4 +1,4 @@
-// Uploaded files → stored activities for the current user: parse, skip sports Runmate does not track, deduplicate
+// Uploaded files → stored activities for the current user: parse, skip sports runmate does not track, deduplicate
 // (same file again, or the same activity from any source: lib/sources/dedupe.ts), store streams and run metrics
 // (a file whose detail failed to store earlier is completed when it is imported again).
 import { loadPlan } from '@/lib/plan/load'
@@ -13,7 +13,7 @@ export interface ImportReport {
   replaced: number                   // the same activity from another source, now replaced by the richer file
   duplicates: number
   repaired: number                   // the same file again, stored earlier without its detail data: now completed
-  skipped: number                    // sports Runmate does not track (e.g. walking)
+  skipped: number                    // sports runmate does not track (e.g. walking)
   // Unreadable files, activities with impossible values (not stored), and activities stored without detail data.
   errors: { name: string; message: string }[]
 }

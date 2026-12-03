@@ -4,7 +4,7 @@ Branch `phase-7-launch` (from `main`). Decisions in [docs/LAUNCH-PLAN.md](../../
 
 ## Goal
 
-Anyone can run Runmate themselves with `docker compose up` (Postgres in a container) or on Neon + Vercel, the repository
+Anyone can run runmate themselves with `docker compose up` (Postgres in a container) or on Neon + Vercel, the repository
 is checked for secrets, and the launch posts are drafted — so the repo can go public on Livius' go.
 
 ## Decisions

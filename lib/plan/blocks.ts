@@ -1,4 +1,4 @@
-// The training blocks Runmate knows, in date order. Plan, engine and cards look up weeks, sessions and "the race" here
+// The training blocks runmate knows, in date order. Plan, engine and cards look up weeks, sessions and "the race" here
 // instead of assuming one plan. The registry starts empty: generated blocks go live from the app (07-14): the server
 // registers them from settings 'plan_blocks' (lib/plan/live-blocks.ts), the browser from the dashboard layout
 // (components/UserScope.tsx). Hand-written plan files (e.g. examples/porto-2026) come from lib/plan/plan-files.ts

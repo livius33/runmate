@@ -4,14 +4,14 @@
 export const de = {
   locale: 'de',
   meta: {
-    title: 'Runmate – Marathonplan nach echten Methoden, der sich an deine Läufe anpasst',
+    title: 'runmate – Marathonplan nach echten Methoden, der sich an deine Läufe anpasst',
     description:
-      'Trainingspläne nach Daniels, Pfitzinger, Hansons, Lydiard, 80/20 oder dem norwegischen Modell. Runmate gleicht jeden Tag Plan und Lauf ab und passt nach festen, lesbaren Regeln an. Open Source, selbst hostbar, Daten in der EU.',
-    pricingTitle: 'Preise – Runmate',
+      'Trainingspläne nach Daniels, Pfitzinger, Hansons, Lydiard, 80/20 oder dem norwegischen Modell. runmate gleicht jeden Tag Plan und Lauf ab und passt nach festen, lesbaren Regeln an. Open Source, selbst hostbar, Daten in der EU.',
+    pricingTitle: 'Preise – runmate',
     pricingDescription: 'Selbst hosten für 0 €, gehostet kostenlos oder mit Plus für 9 € im Monat. 30 Tage Plus testen, ohne Karte.',
-    methodsTitle: 'Trainingsmethoden – Runmate',
-    methodsDescription: 'Alle Vorlagen, aus denen Runmate Pläne baut: Phasen, Umfang, Intensität, Anpassungsregeln und Quellen.',
-    ogAlt: 'Runmate: Lauf nach Plan. Der Plan läuft mit.',
+    methodsTitle: 'Trainingsmethoden – runmate',
+    methodsDescription: 'Alle Vorlagen, aus denen runmate Pläne baut: Phasen, Umfang, Intensität, Anpassungsregeln und Quellen.',
+    ogAlt: 'runmate: Lauf nach Plan. Der Plan läuft mit.',
   },
   nav: {
     methods: 'Methoden',
@@ -41,7 +41,7 @@ export const de = {
   },
   open: {
     title: 'Gebaut im Training für den Porto-Marathon 2026.',
-    body: 'Runmate ist im eigenen Marathonblock entstanden: jeden Morgen der Plan, jeden Abend der Abgleich. Was nicht geholfen hat, flog raus. Was blieb, ist offen – Code, Vorlagen und die Forschungsnotizen hinter jeder Regel.',
+    body: 'runmate ist im eigenen Marathonblock entstanden: jeden Morgen der Plan, jeden Abend der Abgleich. Was nicht geholfen hat, flog raus. Was blieb, ist offen – Code, Vorlagen und die Forschungsnotizen hinter jeder Regel.',
     templates: 'Methoden-Vorlagen',
     research: 'Forschungsnotizen zu den Regeln',
     hrModel: 'Pulsmodell für alle Zonen',
@@ -52,7 +52,7 @@ export const de = {
     title: 'In drei Schritten zum Plan',
     steps: [
       { title: 'Daten verbinden', text: 'Garmin-Login (experimentell), Apple Health per Kurzbefehl oder Dateien importieren: FIT, GPX, TCX oder der Garmin-Export als ZIP.' },
-      { title: 'Methode und Ziel wählen', text: 'Rennen, Zielzeit, Trainingstage. Runmate misst deinen aktuellen Umfang und baut daraus Woche für Woche den Block.' },
+      { title: 'Methode und Ziel wählen', text: 'Rennen, Zielzeit, Trainingstage. runmate misst deinen aktuellen Umfang und baut daraus Woche für Woche den Block.' },
       { title: 'Jeden Tag wissen, was ansteht', text: 'Heute: Einheit, Tempo, Puls und warum. Nach dem Lauf: Abgleich mit dem Plan, und der Rest der Woche passt sich an.' },
     ],
   },
@@ -69,7 +69,7 @@ export const de = {
     ownText: 'Oder du baust deine eigene: Jeder Wert einer Vorlage lässt sich ändern, die Sicherheitsgrenzen bleiben.',
     distances: { marathon: 'Marathon', half: 'Halbmarathon', '10k': '10 km' },
     allTitle: 'Alle Methoden',
-    allSub: 'Aus diesen Vorlagen baut Runmate Pläne. Jede nennt ihre Quellen und sagt, wo sie vereinfacht.',
+    allSub: 'Aus diesen Vorlagen baut runmate Pläne. Jede nennt ihre Quellen und sagt, wo sie vereinfacht.',
     back: 'Alle Methoden',
     params: 'Die Werte der Vorlage',
     paramWeeks: 'Taper',
@@ -92,7 +92,7 @@ export const de = {
   },
   insights: {
     title: 'Sieh, ob dein Block wirkt.',
-    sub: 'Nicht nur Kurven: Runmate fasst zusammen, was sich bewegt – Umfang gegen Plan, längster Lauf, Tempo bei gleichem Puls.',
+    sub: 'Nicht nur Kurven: runmate fasst zusammen, was sich bewegt – Umfang gegen Plan, längster Lauf, Tempo bei gleichem Puls.',
   },
   race: {
     title: 'Bis zur Startlinie geplant.',
@@ -136,15 +136,15 @@ export const de = {
       },
       {
         q: 'Ist der Garmin-Zugang offiziell?',
-        a: 'Nein. Runmate meldet sich mit deinen Zugangsdaten bei Garmin Connect an, so wie es die Garmin-App tut. Das ist kein offizieller Zugang: Er kann jederzeit brechen und verstößt möglicherweise gegen Garmins Nutzungsbedingungen. Deine Zugangsdaten werden verschlüsselt gespeichert und nie angezeigt. Der Wechsel auf die offizielle Garmin-Schnittstelle ist geplant; bis dahin funktioniert der Datei-Import immer.',
+        a: 'Nein. runmate meldet sich mit deinen Zugangsdaten bei Garmin Connect an, so wie es die Garmin-App tut. Das ist kein offizieller Zugang: Er kann jederzeit brechen und verstößt möglicherweise gegen Garmins Nutzungsbedingungen. Deine Zugangsdaten werden verschlüsselt gespeichert und nie angezeigt. Der Wechsel auf die offizielle Garmin-Schnittstelle ist geplant; bis dahin funktioniert der Datei-Import immer.',
       },
       {
         q: 'Wo liegen meine Daten?',
         a: 'In der gehosteten Version in der EU (Datenbank in Frankfurt). Gesundheitsdaten wie Puls verarbeiten wir nur mit deiner ausdrücklichen Einwilligung, die du jederzeit widerrufen kannst. Du kannst alles als ZIP exportieren und dein Konto mit allen Daten löschen. Keine Werbe- oder Tracking-Cookies.',
       },
       {
-        q: 'Ersetzt Runmate einen Coach oder Arzt?',
-        a: 'Nein. Runmate ist ein Trainingswerkzeug und kein Medizinprodukt. Die Pläne folgen veröffentlichten Methoden und deinen Daten; sie stellen keine Diagnose und versprechen kein Ergebnis. Bei Schmerzen oder Beschwerden: Training unterbrechen und ärztlichen Rat einholen.',
+        q: 'Ersetzt runmate einen Coach oder Arzt?',
+        a: 'Nein. runmate ist ein Trainingswerkzeug und kein Medizinprodukt. Die Pläne folgen veröffentlichten Methoden und deinen Daten; sie stellen keine Diagnose und versprechen kein Ergebnis. Bei Schmerzen oder Beschwerden: Training unterbrechen und ärztlichen Rat einholen.',
       },
       {
         q: 'Nur Marathon?',
@@ -156,13 +156,13 @@ export const de = {
       },
       {
         q: 'Was heißt Open Source hier?',
-        a: 'Der Code steht unter der AGPL-3.0. Du kannst Runmate kostenlos selbst betreiben und verändern. Wer eine veränderte Version öffentlich anbietet, muss den Code ebenfalls veröffentlichen.',
+        a: 'Der Code steht unter der AGPL-3.0. Du kannst runmate kostenlos selbst betreiben und verändern. Wer eine veränderte Version öffentlich anbietet, muss den Code ebenfalls veröffentlichen.',
       },
     ],
   },
   final: {
     title: 'Dein nächster Block beginnt Montag.',
-    sub: 'Wähl eine Methode, trag dein Rennen ein, und Runmate rechnet dir die Wochen bis zur Startlinie.',
+    sub: 'Wähl eine Methode, trag dein Rennen ein, und runmate rechnet dir die Wochen bis zur Startlinie.',
   },
   waitlist: {
     label: 'E-Mail-Adresse',

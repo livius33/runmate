@@ -11,7 +11,7 @@ import { toClient } from '@/lib/billing/entitlements'
 import { needsOnboarding } from '@/lib/onboarding/store'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Runmate – Einrichten' }
+export const metadata = { title: 'runmate – Einrichten' }
 
 // First sign-in (Phase 5): the onboarding, outside the dashboard shell. With billing on, the 30-day trial starts here
 // (the first page a new account sees). Done or an account in use before: straight to the app.

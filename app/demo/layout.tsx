@@ -14,7 +14,7 @@ import { demoEnabled } from '@/lib/demo/store'
 import { runAsDemo } from '@/lib/demo/serve'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Runmate – Demo', robots: { index: false } }
+export const metadata = { title: 'runmate – Demo', robots: { index: false } }
 
 // The read-only demo (Phase 5, DEMO_MODE=1): the dashboard pages for the fictional demo athlete, without a login and
 // without Clerk. Every read runs as the demo user (lib/demo/serve.ts), every write is refused.

@@ -6,7 +6,7 @@ import { runAsUser } from '@/lib/server/scope'
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
-// Clerk → Runmate (public in middleware.ts). `user.deleted` (a user deleted in Clerk's dashboard or their own Clerk
+// Clerk → runmate (public in middleware.ts). `user.deleted` (a user deleted in Clerk's dashboard or their own Clerk
 // profile) deletes all of that user's data here too, the same way as Settings → Konto löschen. Other events: 200.
 export async function POST(req: Request) {
   const raw = await req.text()

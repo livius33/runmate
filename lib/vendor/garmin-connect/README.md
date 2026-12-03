@@ -9,7 +9,7 @@ login, OAuth1 → OAuth2 exchange, automatic token refresh on 401). Requests, he
 unchanged. Dropped: everything else the package offers (uploads, workouts, weight, sleep, hydration, golf, downloads)
 and its dependencies `lodash`, `luxon`, `qs`, `app-root-path`, `crypto` (the npm shim).
 
-## Runmate changes (marked `Runmate:` in the code)
+## runmate changes (marked `runmate:` in the code)
 
 - **No secrets in logs.** Upstream logged the raw axios error when a token refresh failed (its request config holds
   `Authorization: Bearer …`), the full response body on every HTTP error, the SSO page title and the account status.
@@ -19,7 +19,7 @@ and its dependencies `lodash`, `luxon`, `qs`, `app-root-path`, `crypto` (the npm
   multi-user server one user's refreshed token could be handed to another user's waiting request, and a failed
   refresh left `isRefreshing` set so every later 401 waited forever. Both are per instance now; a failed refresh
   rejects the waiting requests.
-- `handleHttpError` throws `ERROR: (status), statusText` without the body (Runmate's `client.ts` replaces it with
+- `handleHttpError` throws `ERROR: (status), statusText` without the body (runmate's `client.ts` replaces it with
   `GarminHttpError` anyway).
 - `URLSearchParams` instead of `qs` (same output for these flat params); `Date` instead of `luxon` for the token
   expiry (the two human-readable date strings are UTC ISO now; nothing reads them).

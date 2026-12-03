@@ -171,11 +171,11 @@ The generator fills in the numbers and shows the sentence for the cap that won (
 Spitze {K} km pro Woche.
 Ausgangspunkt: Du läufst zurzeit {B} km pro Woche ({Quelle: „Schnitt der letzten 4 Wochen“ | „letzte Woche deines Erholungsblocks“}).
 [history]  Neu dazukommen dürfen höchstens {g×100−100} % ({B×g} km). In den letzten 12 Monaten hast du schon {P} km
-           über vier Wochen gehalten – bis dahin darfst du zurück. Mehr als das plant Runmate nicht, solange du es nicht
+           über vier Wochen gehalten – bis dahin darfst du zurück. Mehr als das plant runmate nicht, solange du es nicht
            einmal gehalten hast.
 [time]     Bis zur Spitzenphase bleiben {Wg} Wochen. Mit höchstens {nR×100} % pro Woche, solange du unter deinem
            bisherigen Umfang bleibst, und {n×100} % darüber, sind in dieser Zeit {K} km erreichbar.
-[absolute] Mehr als das Doppelte deines aktuellen Umfangs plant Runmate nie.
+[absolute] Mehr als das Doppelte deines aktuellen Umfangs plant runmate nie.
 [current]  Die Spitze liegt nie unter dem, was du jetzt schon läufst.
 Warum so? Verletzungen hängen weniger an einer festen 10-%-Regel als daran, wie weit du über das hinausgehst, was dein
 Körper gewohnt ist. Deshalb richtet sich die Spitze nach deinem jetzigen und deinem schon gehaltenen Umfang, nicht nur

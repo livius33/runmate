@@ -1,4 +1,4 @@
-// The profile the example block's tests and the plan snapshot run with: the HR model and time zone Runmate shipped with
+// The profile the example block's tests and the plan snapshot run with: the HR model and time zone runmate shipped with
 // before per-user profiles (HFmax 190, resting HR 60, Europe/Berlin). Not the Porto runner's measured values.
 import type { UserProfile } from '@/lib/profile'
 

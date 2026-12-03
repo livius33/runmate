@@ -11,7 +11,7 @@ tolerances) is in [vdot-paces.md](vdot-paces.md); race HR vs. duration, HFmax es
 
 1. Where do the paces come from: the goal time, a VDOT from a race result, or a threshold test — and how do the three
    relate?
-2. How do paces map onto Runmate's HR model (`lib/analytics/hr.ts`: HFmax 200, Z2 130–142, Z4 155–170, race cap 170)?
+2. How do paces map onto runmate's HR model (`lib/analytics/hr.ts`: HFmax 200, Z2 130–142, Z4 155–170, race cap 170)?
 3. When and how are paces recalibrated when a test run or race says slower or faster?
 
 **Short answer**
@@ -27,7 +27,7 @@ tolerances) is in [vdot-paces.md](vdot-paces.md); race HR vs. duration, HFmax es
   more than 3 % faster than the prediction from current fitness gets a warning, not a refusal.
 - **HR model.** Pace prescribes, HR checks. Easy runs: HR ≤ Z2 max (142; the existing `hr-cap` rule); threshold ≈ Z4
   (155–170 = 78–85 % HFmax); race-pace blocks: block HR < 170 = on course, ≥ 175 = too hard (the existing
-  `recalibrate` rule). The zone boundaries are Runmate's one HR model and are not derived from the templates.
+  `recalibrate` rule). The zone boundaries are runmate's one HR model and are not derived from the templates.
 - **Recalibration.** Asymmetric: evidence that the pace is **too fast** acts immediately (one block with HR ≥ 175 or
   > +10 s/km → fallback pace, existing rule); evidence that it is **too slow** (block clearly under HR cap and ≤ −5 s/km)
   only sets a flag, and the goal moves faster only after a race or test confirms it and never inside the last 4 weeks.
@@ -195,7 +195,7 @@ Renntempo {RP}/km aus {„deiner Zielzeit {G}“ | „deinem {race} ({time}, VDO
 {Warnung: „Dein Ziel liegt {x} % über dem, was dein letztes Rennen vorhersagt ({pred}). Für den Marathon unterschätzen
 Formeln die Zeit bei den meisten Hobbyläufern – der 20-km-Test entscheidet.“}
 Die Tempi geben die Einheit vor, der Puls prüft sie: lockere Läufe unter 142, Renntempo-Blöcke unter 170. Zeigt ein
-Block Puls ab 175 oder mehr als 10 s/km zu langsam, wechselt Runmate auf Plan B. Schneller wird das Ziel erst, wenn
+Block Puls ab 175 oder mehr als 10 s/km zu langsam, wechselt runmate auf Plan B. Schneller wird das Ziel erst, wenn
 zwei Signale oder ein Rennen es bestätigen – und nie in den letzten vier Wochen.
 ```
 
@@ -208,7 +208,7 @@ zwei Signale oder ein Rennen es bestätigen – und nie in den letzten vier Woch
 | Riegel up to HM; marathon correction | **Moderate** (Vickers 2016); the 2 % factor is **approximation** |
 | HR zones as checks, pace as prescription | **Convention**, consistent with the HR model |
 | Asymmetric recalibration, 1 VDOT steps, freeze 4 weeks | **Convention** |
-| Easy HR cap 142 | Runmate's HR model (Porto plan) |
+| Easy HR cap 142 | runmate's HR model (Porto plan) |
 
 ## 7. Suggestions for the plans
 

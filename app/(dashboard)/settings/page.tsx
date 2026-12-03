@@ -34,7 +34,7 @@ export default function SettingsPage() {
       <section id="datenquellen" className="scroll-mt-20 space-y-4">
         <div>
           <h2 className="text-sm font-medium">Datenquellen</h2>
-          <p className="text-xs text-muted-foreground">Woher Runmate deine Läufe und Tageswerte bekommt. Mehrere Quellen gleichzeitig sind möglich; doppelte Aktivitäten werden erkannt.</p>
+          <p className="text-xs text-muted-foreground">Woher runmate deine Läufe und Tageswerte bekommt. Mehrere Quellen gleichzeitig sind möglich; doppelte Aktivitäten werden erkannt.</p>
         </div>
         <HealthConsentCard />
         {isLoading ? <div className="h-32 animate-pulse rounded-2xl border border-border bg-card" /> : pull.map((s) => <GarminSource key={s.id} source={s} />)}

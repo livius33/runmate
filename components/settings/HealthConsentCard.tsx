@@ -41,7 +41,7 @@ export function HealthConsentCard() {
       {data.granted ? (
         <>
           <p className="mt-1.5 text-sm text-muted-foreground">
-            Du hast am {fmt(data.grantedAt)} Uhr eingewilligt (Textversion {data.version}). Runmate verarbeitet Herzfrequenz, HRV,
+            Du hast am {fmt(data.grantedAt)} Uhr eingewilligt (Textversion {data.version}). runmate verarbeitet Herzfrequenz, HRV,
             Ruhepuls, Schlaf und Gewicht aus deinen Datenquellen.
           </p>
           <details className="mt-2 text-xs text-muted-foreground"><summary className="cursor-pointer">Einwilligungstext</summary>

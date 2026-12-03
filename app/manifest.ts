@@ -3,8 +3,8 @@ import type { MetadataRoute } from 'next'
 // Installable web app (09-01): home-screen icon, full screen, brand red.
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Runmate',
-    short_name: 'Runmate',
+    name: 'runmate',
+    short_name: 'runmate',
     description: 'Trainingsplan, Läufe und Analyse',
     start_url: '/plan',
     scope: '/',

@@ -75,7 +75,7 @@ export async function applyOnboarding(req: OnboardingRequest): Promise<{ error: 
   const list = steps()
   const notes: string[] = []
   if (req.type === 'complete') {
-    if (req.step === 'consent' && !(await hasHealthConsent())) return { error: 'Bitte zuerst einwilligen – ohne Einwilligung kann Runmate keine Gesundheitsdaten verarbeiten.' }
+    if (req.step === 'consent' && !(await hasHealthConsent())) return { error: 'Bitte zuerst einwilligen – ohne Einwilligung kann runmate keine Gesundheitsdaten verarbeiten.' }
     if (req.step === 'profile') {
       if (!req.profile) return { error: 'Profil fehlt.' }
       const built = buildProfiles(req.profile, await loadProfile())
@@ -87,7 +87,7 @@ export async function applyOnboarding(req: OnboardingRequest): Promise<{ error: 
       // Heart rate and weight are health data: the consent step comes first, and a revoked consent stops new or changed
       // values too (12-04); saving the step again with what is stored passes.
       if (newHealthData({ ...built.user }, stored as Record<string, unknown> | null, HEALTH_PROFILE_FIELDS) && !(await hasHealthConsent())) {
-        return { error: 'Bitte zuerst einwilligen – ohne Einwilligung kann Runmate keine Gesundheitsdaten verarbeiten.' }
+        return { error: 'Bitte zuerst einwilligen – ohne Einwilligung kann runmate keine Gesundheitsdaten verarbeiten.' }
       }
       // Only check the step order before writing anything.
       const check = apply(s, req, list, nowIso())

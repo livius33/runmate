@@ -1,7 +1,7 @@
 # Launch: go-public checklist and announcement drafts
 
 Drafts only: Livius posts them himself. Keep them honest: no invented user numbers, stars or testimonials; the
-Garmin login is unofficial and experimental; Runmate is no medical device.
+Garmin login is unofficial and experimental; runmate is no medical device.
 
 ## Go-public checklist (in order)
 
@@ -17,9 +17,9 @@ Garmin login is unofficial and experimental; Runmate is no medical device.
 
 ## r/selfhosted
 
-**Title:** Runmate — self-hosted adaptive running training plans (Next.js + Postgres, AGPL)
+**Title:** runmate — self-hosted adaptive running training plans (Next.js + Postgres, AGPL)
 
-I built Runmate for my own marathon training and have now opened it up. It generates a training block for a goal race
+I built runmate for my own marathon training and have now opened it up. It generates a training block for a goal race
 from published methods (Daniels, Pfitzinger, Hansons, Lydiard, Norwegian threshold, 80/20 or your own), then adapts
 it to what you actually run: missed key sessions move, missed kilometres are rebalanced within safe caps, and a
 fatigue guard softens sessions when your load (TSB/ACWR) gets too high. Every change is explained and can be undone.
@@ -37,9 +37,9 @@ Feedback on the setup is very welcome — especially if something in the Compose
 
 ## Show HN
 
-**Title:** Show HN: Runmate – training plans from published methods that adapt to your actual runs
+**Title:** Show HN: runmate – training plans from published methods that adapt to your actual runs
 
-Runmate is an open-source (AGPL) training-plan app for half and full marathons. Instead of an AI writing a plan, it
+runmate is an open-source (AGPL) training-plan app for half and full marathons. Instead of an AI writing a plan, it
 encodes published methods as plain Markdown + YAML templates (the research notes behind each rule are in the repo) and
 a deterministic rule engine adapts the block when reality differs: a missed long run moves, unrun kilometres are
 spread over the next days within caps, and a fatigue guard reacts to TSB/ACWR. Every change carries its reason.
@@ -67,14 +67,14 @@ https://github.com/livius33/runmate/tree/main/methodologies
 
 **Title:** Open-source training-plan app that reads your Garmin runs (self-hosted)
 
-Runmate imports your runs via your own Garmin login (unofficial and experimental — no MFA support, Garmin can change
+runmate imports your runs via your own Garmin login (unofficial and experimental — no MFA support, Garmin can change
 it any time; the official developer API is applied for) or from the Garmin data-export ZIP. It then builds and adapts a
 training plan, analyses each run (splits, HR zones, comparison with similar runs) and tracks load (CTL/ATL/TSB).
 Credentials are stored encrypted on your own instance. https://github.com/livius33/runmate
 
 ## r/laufen (Deutsch)
 
-**Titel:** Runmate – Open-Source-Trainingspläne, die sich an deine echten Läufe anpassen
+**Titel:** runmate – Open-Source-Trainingspläne, die sich an deine echten Läufe anpassen
 
 Ich habe mir für mein Marathontraining eine App gebaut und sie jetzt als Open Source veröffentlicht. Sie erstellt
 einen Trainingsblock für dein Zielrennen nach bekannten Methoden (Daniels, Pfitzinger, Hansons, Lydiard, norwegisches
@@ -89,7 +89,7 @@ https://github.com/livius33/runmate — Feedback zu den Regeln ist sehr willkomm
 
 ## intervals.icu forum
 
-**Title:** Runmate: open-source plan generator + adaptive engine (CTL/ATL/TSB, ACWR)
+**Title:** runmate: open-source plan generator + adaptive engine (CTL/ATL/TSB, ACWR)
 
 Short intro, link to `methodologies/research/` and the engine rules, and an explicit question: would an intervals.icu
 import or calendar push be useful? (Only if the forum's rules allow tool announcements — check the category first.)

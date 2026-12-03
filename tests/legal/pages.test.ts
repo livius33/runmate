@@ -46,7 +46,7 @@ describe('Rechtstexte', () => {
     try {
       const Kuendigen = (await import('@/app/(legal)/kuendigen/page')).default
       const html = renderToStaticMarkup(await Kuendigen())
-      for (const s of ['Abo von Runmate Plus', 'läuft dein Konto kostenlos weiter', 'Export und Löschen gehen jederzeit']) expect(html).toContain(s)
+      for (const s of ['Abo von runmate Plus', 'läuft dein Konto kostenlos weiter', 'Export und Löschen gehen jederzeit']) expect(html).toContain(s)
       expect(html).not.toMatch(/Basic|abgelaufen/)
     } finally {
       delete process.env.BILLING_ENABLED

@@ -4,7 +4,7 @@ plan: 03
 completed: 2026-11-18
 description: "Browser walkthrough as a new user on a local database"
 type: Summary
-about: "Runmate"
+about: "runmate"
 ---
 
 

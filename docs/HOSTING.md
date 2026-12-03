@@ -1,4 +1,4 @@
-# Operating a Runmate instance
+# Operating a runmate instance
 
 Reference for whoever runs an instance: every environment variable, per-user values, the database workflow, and the
 parts that only matter for a hosted, multi-user deployment (billing, onboarding, retention, the public demo). To get an

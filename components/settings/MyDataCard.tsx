@@ -26,7 +26,7 @@ export function MyDataCard() {
     <div id="meine-daten" className="rounded-2xl border border-border bg-card p-5">
       <h2 className="text-[15px] font-semibold">Meine Daten</h2>
       <p className="mt-1.5 text-sm text-muted-foreground">
-        Alles, was Runmate über dich gespeichert hat, als ZIP mit einer JSON-Datei je Tabelle (Aktivitäten, Pulsverläufe,
+        Alles, was runmate über dich gespeichert hat, als ZIP mit einer JSON-Datei je Tabelle (Aktivitäten, Pulsverläufe,
         Plan, Einstellungen, Profil, Abo, Einwilligungen). Zugangsdaten und geheime Links sind nicht enthalten.
       </p>
       <a href="/api/account/export" className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-sm font-medium hover:border-foreground/50">
@@ -41,7 +41,7 @@ export function MyDataCard() {
         ) : (
           <form onSubmit={(e) => { e.preventDefault(); del.mutate() }} className="grid gap-2 text-sm">
             <p>
-              Das löscht sofort und endgültig alle deine Daten bei Runmate und dein Konto; ein laufendes Abo wird sofort beendet.
+              Das löscht sofort und endgültig alle deine Daten bei runmate und dein Konto; ein laufendes Abo wird sofort beendet.
               Exportiere vorher, was du behalten willst. Zum Bestätigen <b>{PHRASE}</b> eingeben:
             </p>
             <input value={typed} onChange={(e) => setTyped(e.target.value)} className="w-48 rounded-lg border border-border bg-background px-3 py-1.5" aria-label="Bestätigung" />
