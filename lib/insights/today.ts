@@ -43,7 +43,7 @@ export function sessionTargets(s: PlanSession): string[] {
   if (s.type === 'race') {
     const [first, main] = racePlan('A', race)
     const cap = main?.hrCap ?? first.hrCap
-    return [`Ziel ${fmtClock(race.goalS)}`, `${fmtPace(race.goalPaceS)}/km`, ...(cap ? [`HF unter ${cap} bis km ${fmtKm((main ?? first).to)}`] : [])]
+    return [`Ziel ${fmtClock(race.goalS)}`, `${fmtPace(race.goalPaceS)}/km`, ...(cap ? [`Puls max. ${cap} bis km ${fmtKm((main ?? first).to)}`] : [])]
   }
   if (!s.pace) return [`HF ${Z2().min}–${Z2().max}`, `ca. ${blockPaces(s.date).easy}/km`]
   if (isRacePaceWork(paceToS(s.pace), race)) return [`Block @ ${s.pace}/km`, `HF unter ${blockHrCap(paceToS(s.pace), race)}`]
@@ -112,7 +112,7 @@ export function todayInsight({ today, sessions, manual, engineLog, runs, tsb, ac
   if (state === 'race') {
     const SPLITS = racePlan('A', raceOf(today))
     const [start, main] = SPLITS
-    advice = `Rennen: die ersten ${start.to} km in ${fmtPace(start.paceS)}, dann ${fmtPace(main.paceS)}${main.hrCap ? `; HF bis km ${fmtKm(main.to)} unter ${main.hrCap}` : ''}. Ab km ${SPLITS[SPLITS.length - 1].from}: alles, was da ist.`
+    advice = `Rennen: die ersten ${start.to} km in ${fmtPace(start.paceS)}, dann ${fmtPace(main.paceS)}, nach Tempo und Gefühl${main.hrCap ? `; Puls bis km ${fmtKm(main.to)} nur als Obergrenze (${main.hrCap})` : ''}. Ab km ${SPLITS[SPLITS.length - 1].from}: alles, was da ist.`
   } else if (daysToRace > 0 && raceWeekDay(today)) {
     advice = raceWeekDay(today)!.focus[0]                     // the race-week plan for this day
   } else if (state === 'done') {
