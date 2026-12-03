@@ -29,6 +29,7 @@ import type { SourcesResponse } from '@/lib/sources/types'
 import { TodayFeedback } from '@/components/plan/TodayFeedback'
 import { NextPlanCard } from '@/components/plan/NextPlan'
 import { RaceWeekCard } from '@/components/plan/RaceWeekCard'
+import { HrMaxNotice } from '@/components/plan/HrMaxNotice'
 import { todayInsight } from '@/lib/insights/today'
 import { racePrediction } from '@/lib/insights/prediction'
 import { raceReadiness } from '@/lib/insights/readiness'
@@ -214,6 +215,7 @@ export default function PlanPage() {
   return (
     <div className="flex flex-col gap-5 pb-10">
       <PlanHeader today={today} />
+      <HrMaxNotice />
 
       <TodayCard today={today} insight={insight}>
         <TodayFeedback today={today} sessions={sessions} runs={runs} pauses={pauseInput} />

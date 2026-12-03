@@ -1,5 +1,6 @@
 'use client'
 
+import { HrMaxSource } from '@/components/runs/HrMaxSource'
 import { useState } from 'react'
 import { addDays, format, parseISO, startOfWeek } from 'date-fns'
 import { de } from 'date-fns/locale'
@@ -238,6 +239,7 @@ export function Intensity({ runs }: { runs: AnalyticsRun[] }) {
               </span>
             ))}
           </div>
+          <HrMaxSource />
           <p className="text-sm">
             <b>{easyPct} %</b> der Zeit locker (Z1+Z2).{' '}
             <span className="text-muted-foreground">{easyPct! >= 75 ? 'Das passt zur 80/20-Regel.' : 'Für 80/20 wären es rund 80 %: die lockeren Läufe sind oft zu schnell.'}</span>
