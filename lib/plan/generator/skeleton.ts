@@ -8,6 +8,7 @@ import type { Distance, Methodology } from '../methodology/schema'
 import type { Phase, PlanLike } from '../methodology/describe'
 import { SAFETY } from '../methodology/safety'
 import type { Experience } from '../athlete-profile'
+import { isNovice } from '../novice'
 
 export interface SkeletonInput {
   template: Methodology
@@ -43,6 +44,7 @@ export interface Skeleton {
   ok: true
   weeks: SkeletonWeek[]
   peakKm: number
+  baseKm: number                   // B as planned from: days.ts derives isNovice() from it, never re-estimates it
   peak: { recommendedKm: number; binding: Binding; why: string[] }
   phases: Record<Phase, number>
   runs: LoadRun[]
@@ -53,7 +55,7 @@ export type SkeletonResult = Skeleton | { ok: false; error: string }
 const STEP = 0.5                   // km are planned in 0,5-km steps
 const RISING = 1.03                // load-cycles.md: a rising week is ≥ +3 % on the week before
 const MIN_TOTAL: Record<Distance, number> = { marathon: 12, half: 8, '10k': 6 }   // shorter → warning "kurzer Aufbau"
-const NOVICE = { km: 20, overBase: 1.25, growth: 0.04 }                          // research peak-and-recovery.md 1.3
+const NOVICE = { overBase: 1.25, growth: 0.04 }                          // research peak-and-recovery.md 1.3
 const MASTERS = { age: 50, every: 3 }                                             // research peak-and-recovery.md 2.2
 const MAX_START_SHARE = 0.9
 const BUILD_PHASES = ['base', 'build', 'peak'] as const
@@ -108,7 +110,7 @@ function peakFor(input: SkeletonInput, Wg: number) {
   const v = input.template.volume
   const B = input.currentKm
   const P = Math.max(input.provenKm ?? B, B)
-  const novice = input.experience === 'novice' || B < NOVICE.km
+  const novice = isNovice({ experience: input.experience }, B)
   const g = novice ? Math.min(v.peak.over_base, NOVICE.overBase) : v.peak.over_base
   const n = novice ? Math.min(v.growth, NOVICE.growth) : v.growth
   const nR = novice ? Math.min(v.growth_return, NOVICE.growth) : v.growth_return
@@ -225,7 +227,7 @@ export function buildSkeleton(input: SkeletonInput): SkeletonResult {
   const starts = Array.from({ length: W }, (_, i) => ymd(addDays(parseISO(first), 7 * i)))
   const tune = new Set((input.tuneUps ?? []).map((d) => starts.indexOf(monday(d))).filter((i) => i >= 0 && i < N))
   const every = input.age != null && input.age >= MASTERS.age ? Math.min(t.volume.recovery_week.every, MASTERS.every) : t.volume.recovery_week.every
-  const kind = placeWeeks(N, input.experience === 'novice' ? Math.min(every, MASTERS.every) : every, tune, warnings)
+  const kind = placeWeeks(N, isNovice({ experience: input.experience }, B) ? Math.min(every, MASTERS.every) : every, tune, warnings)
 
   // Shares: the template's highest share is the peak week; the curve starts at s0 and keeps the template's shape.
   const v = t.volume
@@ -287,7 +289,7 @@ export function buildSkeleton(input: SkeletonInput): SkeletonResult {
   }
 
   const phases = { ...counts, taper: T }
-  return { ok: true, weeks, peakKm: K, peak: { recommendedKm: rec.K, binding: rec.binding, why: explain(input, rec, Wg, rec.K, K) }, phases, runs, warnings }
+  return { ok: true, weeks, peakKm: K, baseKm: B, peak: { recommendedKm: rec.K, binding: rec.binding, why: explain(input, rec, Wg, rec.K, K) }, phases, runs, warnings }
 }
 
 // One placeholder session per week (Monday), so describePlan() / compareToTemplate() can measure a skeleton.

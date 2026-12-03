@@ -9,6 +9,7 @@ import { SAFETY } from '../methodology/safety'
 import type { AthleteProfile, Weekday } from '../athlete-profile'
 import type { PlanSession, PlanWeek } from '../types'
 import type { Skeleton } from './skeleton'
+import { isNovice } from '../novice'
 
 export interface DaysInput {
   template: Methodology
@@ -79,7 +80,7 @@ export function buildDays(sk: Skeleton, input: DaysInput): DaysResult {
   const profile = input.profile ?? R.defaultProfile
   const A = availableRunDays(input.profile)
   if (A.length < 2) return { ok: false, error: 'Zu wenige Lauftage: mindestens 2 pro Woche (Longrun und ein lockerer Lauf).' }
-  const novice = input.profile?.experience === 'novice'
+  const novice = isNovice(input.profile, sk.baseKm)
   const longDay: Weekday = profile.longRunDay && A.includes(profile.longRunDay as Weekday) ? profile.longRunDay as Weekday
     : A.includes(6) ? 6 : A.includes(7) ? 7 : A[A.length - 1]
   if (longDay !== profile.longRunDay) warnings.push(`Longrun-Tag nicht verfügbar: Longrun am ${['', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'][longDay]}.`)

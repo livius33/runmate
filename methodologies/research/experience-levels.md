@@ -89,3 +89,21 @@ workouts-and-intensity.md); none newly verified for this note.
 
 Strong: low-intensity share for all; taper by distance. Moderate: volume floor, spike rule, higher novice risk.
 Weak/convention: key-session counts, recovery cadence by level, weekly ramp % by level, number of levels.
+
+## 6. Decision
+
+Option A (2026-12-03): keep the four labels in onboarding and storage (no data migration), but derive **one** internal
+flag, `isNovice(profile, baseKm)` in `lib/plan/novice.ts`: label "novice" OR base volume (4-week mean) < 20 km/week.
+The peak limit (over-base ≤ 1.25, growth ≤ 4 %), the recovery rhythm (every 3rd week) and the runs-per-week cap with its
+key-session cap all read this flag and nothing else; no other code reads the label. `intermediate`, `advanced` and
+`elite` produce identical plans on purpose.
+
+Why: §3 — the evidence supports two regimes at most, so a four-step ladder would be convention dressed as science. Before
+this change a runner below 20 km/week got the tighter peak but still the normal run count and recovery rhythm (half a
+safeguard); a self-reported "Fortgeschritten" at 15 km/week now gets the same protection the data would apply (§3.1:
+a label may only tighten).
+
+Rejected: (B) a real ladder with per-level differences — no evidence for the steps; (C) deleting the question — loses
+the self-report that can still tighten limits, and would need a migration of stored profiles; (D) deriving the level
+fully from data (12-week mean, longest run, years running) — sound, but a larger change that needs inputs the generator
+does not receive yet; revisit with the scaling work.
