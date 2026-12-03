@@ -44,7 +44,7 @@ export function CalendarCard() {
           </p>
           <p className="text-xs text-muted-foreground">
             <b className="font-medium text-foreground">Änderungen kommen nicht an?</b> runmate liefert jede Änderung sofort; Apple holt abonnierte
-            Kalender aber nur nach eigenem Takt ab. Mac: Rechtsklick auf „Runmate Training“ → Informationen → Automatisch aktualisieren: alle 5 Minuten.
+            Kalender aber nur nach eigenem Takt ab. Mac: Rechtsklick auf „runmate Training“ → Informationen → Automatisch aktualisieren: alle 5 Minuten.
             iPhone: Einstellungen → Apps → Kalender → Accounts → Datenabgleich → alle 15 Minuten.
           </p>
           {confirm ? (
