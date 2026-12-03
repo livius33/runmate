@@ -8,7 +8,7 @@ import { TYPE_LABEL } from '@/components/plan/ui'
 import { sessionTargets } from '@/lib/insights/today'
 import { describeStructure, sessionStructure } from '@/lib/plan/structure'
 
-const PRODID = '-//Runmate//Trainingsplan//DE'
+const PRODID = '-//runmate//Trainingsplan//DE'
 
 // Escape text values and fold lines at 75 octets (continuation lines start with a space).
 // Older plan history (stored in the DB) can carry session types the labels do not know.
@@ -59,7 +59,7 @@ export function buildIcs(sessions: PlanSession[], now = new Date(), versions: Re
   const stamp = now.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')
   const lines = [
     'BEGIN:VCALENDAR', 'VERSION:2.0', `PRODID:${PRODID}`, 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
-    'X-WR-CALNAME:Runmate Training', `X-WR-TIMEZONE:${tz}`,
+    'X-WR-CALNAME:runmate Training', `X-WR-TIMEZONE:${tz}`,
     'REFRESH-INTERVAL;VALUE=DURATION:PT1H', 'X-PUBLISHED-TTL:PT1H',
   ]
   for (const s of [...sessions].sort((a, b) => a.date.localeCompare(b.date))) {

@@ -8,11 +8,7 @@ const BAD = /RunMate|Runmate|RUNMATE/
 const EXTENSIONS = /\.(tsx?|mts|mjs|md|json|css|svg)$/
 
 // Justified exceptions: "file:line-substring" pairs that must keep the old spelling.
-const ALLOWED: { file: string; contains: string; why: string }[] = [
-  { file: 'lib/calendar/ics.ts', contains: 'PRODID', why: 'calendar identifier, changing it would alter the feed' },
-  { file: 'lib/calendar/ics.ts', contains: 'X-WR-CALNAME', why: 'feed name users have subscribed to' },
-  { file: 'components/settings/CalendarCard.tsx', contains: 'Runmate Training', why: 'refers to the subscribed feed name' },
-]
+const ALLOWED: { file: string; contains: string; why: string }[] = []
 
 function walk(path: string, out: string[]) {
   const st = statSync(path)
