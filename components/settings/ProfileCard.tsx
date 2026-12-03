@@ -7,9 +7,10 @@ import { useRouter } from 'next/navigation'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { UserRound } from 'lucide-react'
 import type { HrZone } from '@/lib/analytics/hr'
-import { LTHR_ZONES_ENABLED, type ProfileField, type ResolvedProfile, type UserProfile } from '@/lib/profile'
+import { HrMaxNotice, type HrMaxHints } from '@/components/plan/HrMaxNotice'
+import { LTHR_ZONES_ENABLED, HRMAX_TEST_NOTE, describeHrMax, type ProfileField, type ResolvedProfile, type UserProfile } from '@/lib/profile'
 
-type View = { stored: UserProfile | null; resolved: ResolvedProfile; zones: HrZone[]; raceHr: Record<'marathon' | 'half' | 'tenK', { cap: number; hard: number }> }
+type View = Pick<HrMaxHints, 'hrMaxSuggestion' | 'hrMaxNotice'> & { stored: UserProfile | null; resolved: ResolvedProfile; zones: HrZone[]; raceHr: Record<'marathon' | 'half' | 'tenK', { cap: number; hard: number }> }
 
 // The LTHR field and the zone-model choice stay hidden until the LTHR model is researched (LTHR_ZONES_ENABLED).
 const ALL_FIELDS: { key: ProfileField; label: string; hint?: string; type?: 'number' | 'text' }[] = [
@@ -50,7 +51,7 @@ export function ProfileCard() {
   if (!data) return null
   const isDefault = (k: ProfileField) => data.resolved.defaults.includes(k)
   // An HFmax estimated from the age is not an "example value" (it is flagged at the field itself).
-  const exampleFields = ALL_FIELDS.filter((f) => isDefault(f.key) && !(f.key === 'hrMax' && data.resolved.hrMaxSource === 'age'))
+  const exampleFields = ALL_FIELDS.filter((f) => isDefault(f.key) && !(f.key === 'hrMax' && ['age', 'runs'].includes(data.resolved.hrMaxSource)))
   return (
     <div className="rounded-2xl border border-border bg-card p-5">
       <h2 className="flex items-center gap-2 text-[15px] font-semibold"><UserRound className="h-4 w-4 text-brand" /> Mein Profil</h2>
@@ -58,6 +59,7 @@ export function ProfileCard() {
         Pulszonen, Renn-Pulsgrenzen, Belastung (TRIMP) und „heute“ richten sich nach diesen Werten. Leere Felder nutzen
         Beispielwerte (markiert) – bitte durch die eigenen ersetzen.
       </p>
+      <div className="mt-3 empty:hidden"><HrMaxNotice /></div>
       <form className="mt-4 grid gap-3 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); save.mutate() }}>
         {FIELDS.map((f) => (
           <label key={f.key} className="text-xs">
@@ -66,12 +68,17 @@ export function ProfileCard() {
               className="mt-1 w-full rounded-md border border-border bg-background px-2 py-1.5 text-sm"
               inputMode={f.type === 'number' ? 'decimal' : undefined}
               value={form[f.key] ?? ''}
-              placeholder={isDefault(f.key) ? `${f.key === 'hrMax' && data.resolved.hrMaxSource === 'age' ? 'Geschätzt' : 'Beispielwert'}: ${data.resolved[f.key] ?? ''}` : undefined}
+              placeholder={isDefault(f.key) ? `${f.key === 'hrMax' && ['age', 'runs'].includes(data.resolved.hrMaxSource) ? 'Geschätzt' : 'Beispielwert'}: ${data.resolved[f.key] ?? ''}` : undefined}
               onChange={(e) => setForm({ ...form, [f.key]: e.target.value })}
             />
             {f.key === 'hrMax' && data.resolved.hrMaxSource === 'age' && !form.hrMax?.trim() && (
               <span className="mt-0.5 block text-[11px] text-amber-400">
                 Geschätzt aus dem Alter (208 − 0,7 × Alter): {data.resolved.hrMax} (±10 Schläge). Ein eigener Wert aus einem Feldtest oder einem harten Rennen ist besser.
+              </span>
+            )}
+            {f.key === 'hrMax' && data.resolved.hrMaxSource === 'runs' && !form.hrMax?.trim() && (
+              <span className="mt-0.5 block text-[11px] text-amber-400">
+                {data.resolved.hrMax}: {describeHrMax(data.resolved).source}. Eine Untergrenze deiner echten HFmax. {HRMAX_TEST_NOTE}
               </span>
             )}
             {f.key === 'hrMax' && data.resolved.hrMaxSource === 'default' && !form.hrMax?.trim() && (
@@ -101,7 +108,7 @@ export function ProfileCard() {
         {data.zones.map((z) => `${z.name} ${z.min}–${z.max === 999 ? '…' : z.max}`).join(' · ')}
         {' · '}Marathon-Block unter {data.raceHr.marathon.cap}
         {exampleFields.length > 0 && <span className="block">Noch Beispielwerte, bis du sie einträgst: {exampleFields.map((f) => f.label).join(', ')}</span>}
-        {data.resolved.hrMaxSource === 'age' && <span className="block">HFmax {data.resolved.hrMax} ist aus dem Alter geschätzt (±10 Schläge), nicht gemessen.</span>}
+        <span className="block">HFmax {data.resolved.hrMax}: {describeHrMax(data.resolved).source}.{describeHrMax(data.resolved).note ? ` ${describeHrMax(data.resolved).note}` : ''}</span>
       </p>
     </div>
   )
