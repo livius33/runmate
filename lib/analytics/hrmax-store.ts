@@ -7,7 +7,7 @@ import { gte, inArray, isNotNull } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { activities } from '@/lib/db/schema'
 import { own } from '@/lib/db/owned'
-import { getSettingJson, setSettingJson } from '@/lib/db/settings'
+import { getSettingJson, mergeSettingJson, setSettingJson } from '@/lib/db/settings'
 import { todayLocal } from '@/lib/dates'
 import { currentScope, scopeUserId } from '@/lib/scope'
 import { resolveProfile } from '@/lib/profile'
@@ -32,7 +32,11 @@ export async function refreshHrMaxObservation(): Promise<HrMaxObservation | null
   const eff = resolveProfile(stored, age, obs)
   const without = resolveProfile(stored, age, null).hrMax
   const next = nextState(state, { value: eff.hrMax, source: eff.hrMaxSource }, without, today)
-  if (JSON.stringify(next) !== JSON.stringify(state)) await setSettingJson(HRMAX_STATE_KEY, next)
+  // Only the fields this refresh decides, merged in one statement: a "dismiss" the runner clicks meanwhile survives.
+  const patch: Partial<HrMaxState> = {}
+  if (JSON.stringify(next.reported) !== JSON.stringify(state.reported)) patch.reported = next.reported
+  if (JSON.stringify(next.notice) !== JSON.stringify(state.notice)) patch.notice = next.notice
+  if (Object.keys(patch).length) await mergeSettingJson(HRMAX_STATE_KEY, patch)
   currentScope().profile = eff
   return obs
 }

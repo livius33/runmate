@@ -77,6 +77,10 @@ describe('Löschen (Art. 17)', () => {
   it('Gesundheitsdaten löschen: Aktivitäten, Streams, Apple-Health-Werte, Nächte – nichts sonst', async () => {
     await asUser(deleteHealthData)
     expect(deletes().map((q) => tableOf(q.sql))).toEqual(['activity_streams', 'activities', 'health_days', 'health_workouts', 'wellness_days', 'settings'])
+    // The derived HFmax keys only (never the rest of the settings), for this user.
+    const s = deletes().find((q) => tableOf(q.sql) === 'settings')!
+    expect(s.sql).toMatch(/"key" in \(\$2, \$3\)/)
+    expect(s.params).toEqual([USER, 'hrmax_observed', 'hrmax_state'])
   })
 })
 

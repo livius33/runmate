@@ -103,9 +103,18 @@ describe('notice on change', () => {
     const prev = nextState(null, { value: 192, source: 'runs' }, 183, at)
     expect(nextState({ ...prev, notice: null }, { value: 192, source: 'runs' }, 183, at).notice).toBeNull()
   })
-  it('a later change while on runs, and falling back from runs, are reported', () => {
-    const prev = nextState(null, { value: 192, source: 'runs' }, 183, at)
-    expect(nextState(prev, { value: 194, source: 'runs' }, 183, '2026-12-10').notice).toEqual({ from: 192, to: 194, at: '2026-12-10' })
-    expect(nextState(prev, { value: 183, source: 'age' }, 183, '2026-12-10').notice).toEqual({ from: 192, to: 183, at: '2026-12-10' })
+  it('after the note was read, the next change starts from the last reported value', () => {
+    const read = { ...nextState(null, { value: 192, source: 'runs' }, 183, at), notice: null }
+    expect(nextState(read, { value: 194, source: 'runs' }, 183, '2026-12-10').notice).toEqual({ from: 192, to: 194, at: '2026-12-10' })
+    expect(nextState(read, { value: 183, source: 'age' }, 183, '2026-12-10').notice).toEqual({ from: 192, to: 183, at: '2026-12-10' })
+  })
+  it('an unread note keeps its "from" over consecutive changes (180 → 185 → 192 reads 180 → 192)', () => {
+    const first = nextState(null, { value: 185, source: 'runs' }, 180, '2026-12-05')
+    expect(first.notice).toEqual({ from: 180, to: 185, at: '2026-12-05' })
+    expect(nextState(first, { value: 192, source: 'runs' }, 180, '2026-12-10').notice).toEqual({ from: 180, to: 192, at: '2026-12-10' })
+  })
+  it('back at the value the unread note started from: no note', () => {
+    const first = nextState(null, { value: 185, source: 'runs' }, 180, '2026-12-05')
+    expect(nextState(first, { value: 180, source: 'age' }, 180, '2026-12-10').notice).toBeNull()
   })
 })

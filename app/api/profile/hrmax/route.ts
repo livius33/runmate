@@ -2,8 +2,8 @@ import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { hrZones, raceHr } from '@/lib/analytics/hr'
 import { suggestHrMax } from '@/lib/analytics/hrmax-observed'
-import { HRMAX_STATE_KEY, loadHrMaxState, refreshHrMaxSafe } from '@/lib/analytics/hrmax-store'
-import { setSettingJson } from '@/lib/db/settings'
+import { HRMAX_STATE_KEY, loadHrMaxState } from '@/lib/analytics/hrmax-store'
+import { mergeSettingJson } from '@/lib/db/settings'
 import { HEALTH_PROFILE_FIELDS, resolveProfile, validateProfile } from '@/lib/profile'
 import { loadHrMaxInputs, loadOwnProfile, saveUserProfile } from '@/lib/profile-store'
 import { consentBlocked, newHealthData } from '@/lib/legal/intake'
@@ -25,19 +25,20 @@ export const POST = withUser(async (req: Request) => {
   const [stored, { age, observed }, state] = await Promise.all([loadOwnProfile(), loadHrMaxInputs(scopeUserId()), loadHrMaxState()])
   const { action } = parsed.data
   if (action === 'dismiss-notice') {
-    await setSettingJson(HRMAX_STATE_KEY, { ...state, notice: null })
+    await mergeSettingJson(HRMAX_STATE_KEY, { notice: null })
   } else {
     const hint = suggestHrMax(stored?.hrMax, observed, state.suggestionDismissed)
     if (!hint) return NextResponse.json({ error: 'Es gibt keinen Vorschlag mehr.' }, { status: 409 })
     if (action === 'dismiss-suggestion') {
-      await setSettingJson(HRMAX_STATE_KEY, { ...state, suggestionDismissed: hint.value })
+      await mergeSettingJson(HRMAX_STATE_KEY, { suggestionDismissed: hint.value })
     } else {
       const next = validateProfile({ ...stored, hrMax: hint.value }, age, observed)
       if (!next.ok) return NextResponse.json({ error: next.error }, { status: 400 })
       const blocked = await consentBlocked(newHealthData({ ...next.profile }, stored as Record<string, unknown> | null, HEALTH_PROFILE_FIELDS))
       if (blocked) return blocked
       await saveUserProfile(next.profile)
-      await refreshHrMaxSafe()          // reported value follows; an own value clears the note
+      // The new own value is the new baseline: no note, and the next ingest reports from it.
+      await mergeSettingJson(HRMAX_STATE_KEY, { reported: { value: next.profile.hrMax, source: 'own' }, notice: null })
     }
   }
   const [profile, inputs, after] = [await loadOwnProfile(), await loadHrMaxInputs(scopeUserId()), await loadHrMaxState()]

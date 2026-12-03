@@ -87,6 +87,10 @@ export function nextState(prev: HrMaxState | null, eff: { value: number; source:
   const before = base.reported ?? { value: without, source: 'fallback' }
   let notice = base.notice
   if (eff.source === 'own') notice = null
-  else if (eff.value !== before.value && (eff.source === 'runs' || before.source === 'runs')) notice = { from: before.value, to: eff.value, at }
+  else if (eff.value !== before.value && (eff.source === 'runs' || before.source === 'runs')) {
+    // An unread note keeps its "from": two changes in a row read "180 → 192", not "185 → 192". Back at the old value: no note.
+    const from = base.notice?.from ?? before.value
+    notice = from === eff.value ? null : { from, to: eff.value, at }
+  }
   return { ...base, reported: { value: eff.value, source: eff.source }, notice }
 }

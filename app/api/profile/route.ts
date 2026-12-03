@@ -2,8 +2,9 @@ import { NextResponse } from 'next/server'
 import { hrZones, raceHr } from '@/lib/analytics/hr'
 import { HEALTH_PROFILE_FIELDS, resolveProfile, validateProfile } from '@/lib/profile'
 import { loadHrMaxInputs, loadOwnProfile, saveUserProfile } from '@/lib/profile-store'
-import { loadHrMaxState } from '@/lib/analytics/hrmax-store'
+import { HRMAX_STATE_KEY, loadHrMaxState } from '@/lib/analytics/hrmax-store'
 import { suggestHrMax } from '@/lib/analytics/hrmax-observed'
+import { mergeSettingJson } from '@/lib/db/settings'
 import { scopeUserId } from '@/lib/scope'
 import { withUser } from '@/lib/server/scope'
 import { consentBlocked, newHealthData } from '@/lib/legal/intake'
@@ -31,5 +32,8 @@ export const PUT = withUser(async (req: Request) => {
   const blocked = await consentBlocked(newHealthData({ ...parsed.profile }, await loadOwnProfile() as Record<string, unknown> | null, HEALTH_PROFILE_FIELDS))
   if (blocked) return blocked
   await saveUserProfile(parsed.profile)
+  // The new effective value is the new baseline, without a note: the next ingest must not report "before <old own value>".
+  const now = resolveProfile(parsed.profile, age, observed)
+  await mergeSettingJson(HRMAX_STATE_KEY, { reported: { value: now.hrMax, source: now.hrMaxSource }, notice: null })
   return NextResponse.json(await view(parsed.profile))
 })
