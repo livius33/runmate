@@ -9,8 +9,8 @@ Thanks for helping. Runmate is pre-release, so please open an issue before a lar
    - `npx tsc --noEmit`
    - `npm test` (Vitest; pure plan/analytics logic, no database or network)
 
-   `npm run check` runs both plus a gitleaks scan of your branch. GitHub CI runs once a maintainer labels the pull
-   request as ready to merge; until then its checks show as skipped.
+   `npm run check` runs both plus a gitleaks scan of your branch (`--build` adds `next build`). There is no
+   GitHub CI; this local check is the only gate before a merge.
 3. One topic per pull request, against `main`, with a short description of what changes for the runner.
 
 ## Ground rules

@@ -2,7 +2,7 @@
 // column, and only lib/sources/ingest.ts (plus manual entries) writes activities.
 import { describe, expect, it } from 'vitest'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, sep } from 'node:path'
 import { getTableColumns } from 'drizzle-orm'
 import { activities, activityStreams } from '@/lib/db/schema'
 
@@ -13,7 +13,7 @@ function files(dir: string): string[] {
     return statSync(p).isDirectory() ? files(p) : /\.(ts|tsx|mts|mjs)$/.test(p) ? [p] : []
   })
 }
-const sources = ROOTS.flatMap(files).map((f) => [f, readFileSync(f, 'utf8')] as const)
+const sources = ROOTS.flatMap(files).map((f) => [f.split(sep).join('/'), readFileSync(f, 'utf8')] as const)
 
 describe('Neutrale Quell-IDs', () => {
   it('Schema: source + source_activity_id, keine Garmin-/Strava-Spalten', () => {

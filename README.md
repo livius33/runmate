@@ -6,7 +6,6 @@
 
 **An adaptive marathon and half-marathon training plan that reads your real runs and adjusts itself,<br>built on published training methods.**
 
-[![CI](https://github.com/livius33/runmate/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/livius33/runmate/actions/workflows/ci.yml)
 [![Licence: AGPL v3](https://img.shields.io/badge/licence-AGPL--3.0-E5484D.svg)](LICENSE)
 [![Self-host: Docker Compose](https://img.shields.io/badge/self--host-Docker%20Compose-2496ED.svg)](docs/SELF-HOST.md)
 
