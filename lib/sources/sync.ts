@@ -166,6 +166,6 @@ export async function syncHistoryPage(src: ActivitySource, page: number, pageSiz
     else if (u.result === 'rejected') rejected++          // impossible values (ingest.ts PLAUSIBLE): not stored
     else updated++
   }
-  await refreshHrMaxSafe()
+  if (!hasMore) await refreshHrMaxSafe()          // once, after the last page of the history
   return { inserted, updated, duplicates, rejected, hasMore }
 }

@@ -1,5 +1,5 @@
 // The per-user key/value store (settings table, keyed by user and key). The only module that reads or writes it.
-import { inArray } from 'drizzle-orm'
+import { inArray, sql } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { settings } from '@/lib/db/schema'
 import { mine, own } from '@/lib/db/owned'
@@ -37,4 +37,14 @@ export async function compareAndSetSetting(key: string, expected: string | null,
     ? await db.insert(settings).values(mine({ key, value })).onConflictDoNothing().returning({ key: settings.key })
     : await db.update(settings).set({ value }).where(own(settings, eq(settings.key, key), eq(settings.value, expected))).returning({ key: settings.key })
   return rows.length > 0
+}
+
+// Atomic read-modify-write of a JSON object: ONE statement merges `patch` into the stored object (jsonb `||`), so only
+// the patched fields are written and two requests touching different fields never overwrite each other. Chosen over an
+// advisory lock because neon-http has no interactive transactions (lib/db/index.ts), so a lock held across statements
+// would not work on every configured driver. The stored value must be a JSON object (or missing).
+export async function mergeSettingJson(key: string, patch: Record<string, unknown>) {
+  const json = JSON.stringify(patch)
+  await db.insert(settings).values(mine({ key, value: json }))
+    .onConflictDoUpdate({ target: [settings.userId, settings.key], set: { value: sql`("settings"."value"::jsonb || ${json}::jsonb)::text` } })
 }
