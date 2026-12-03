@@ -47,7 +47,7 @@ with a neutral `source` + `source_activity_id` on activities; `parseDetailStream
   DKB calendar event), legacy tables (portfolios, holdings, habits, widgets), `api/debug/db`, personal docs (`.paul/`,
   `running_plan.md`, masterplan, seeds, `query_runs.mjs`).
 - Porto 2026 becomes `examples/porto-2026` (sample block); no `'porto-2026'` special cases in code.
-- LICENSE (AGPL-3.0), README, `.env.example` (no real values), neutral CLAUDE.md, CLA, gitleaks in CI.
+- LICENSE (AGPL-3.0), README, `.env.example` (no real values), neutral CLAUDE.md, CLA, gitleaks in the local check.
 - Fix the middleware hole (a session without an email claim passes) — also in the private dashboard.
 
 ### Phase 2 · Multi-user
