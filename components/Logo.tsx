@@ -1,6 +1,6 @@
 import { cn } from '@/lib/utils'
 
-// The Runmate mark: a route that climbs to a finish dot, on the brand red. Same drawing as app/icon.svg.
+// The runmate mark: a route that climbs to a finish dot, on the brand red. Same drawing as app/icon.svg.
 export function LogoMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" aria-hidden="true" className={cn('h-6 w-6 shrink-0', className)}>
@@ -17,7 +17,7 @@ export function Logo({ className, compact }: { className?: string; compact?: boo
   return (
     <span className={cn('inline-flex items-center gap-2', className)}>
       <LogoMark />
-      <span className={cn('text-sm font-semibold tracking-tight text-foreground', compact && 'hidden sm:inline')}>Runmate</span>
+      <span className={cn('text-sm font-semibold tracking-tight text-foreground', compact && 'hidden sm:inline')}>runmate</span>
     </span>
   )
 }

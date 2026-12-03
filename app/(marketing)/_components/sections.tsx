@@ -118,7 +118,7 @@ export function Pricing({ t }: { t: Dict }) {
             <Points items={p.free.points} />
           </div>
           <div className="sm:border-l sm:border-border sm:pl-6">
-            <h3 className="text-lg font-semibold">Runmate {p.plus.name}</h3>
+            <h3 className="text-lg font-semibold">runmate {p.plus.name}</h3>
             <Price month={p.plus.month} year={p.plus.year} />
             <Points items={p.plus.points} />
           </div>
@@ -181,7 +181,7 @@ export function JsonLd({ t }: { t: Dict }) {
   const data = {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
-    name: 'Runmate',
+    name: 'runmate',
     applicationCategory: 'SportsApplication',
     applicationSubCategory: 'Running training plans',
     operatingSystem: 'Web',
@@ -192,9 +192,9 @@ export function JsonLd({ t }: { t: Dict }) {
     ...(repoUrl() ? { codeRepository: repoUrl() } : {}),
     offers: [
       offer(t.pricing.selfHost.name, '0'),
-      offer('Runmate Free', '0'),
-      offer('Runmate Plus', '9', per('P1M')),
-      offer('Runmate Plus', '79', per('P1Y')),
+      offer('runmate Free', '0'),
+      offer('runmate Plus', '9', per('P1M')),
+      offer('runmate Plus', '79', per('P1Y')),
     ],
   }
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, '\\u003c') }} />

@@ -15,7 +15,7 @@ module state now reads the scope, with unchanged synchronous call sites:
 
 - block registry (`blocks()`, `activeBlock()`, `rulesFor()`, …): plan files stay global (code), live blocks per scope;
 - HR model: `hrZones()`, `hrMax()`, `hrRest()`, `raceHr()` from the profile (`lib/analytics/hr.ts`), zone models
-  `hrmax` (the shares Runmate always used) and `lthr` (Friel's shares of LTHR; falls back to `hrmax` without an LTHR);
+  `hrmax` (the shares runmate always used) and `lthr` (Friel's shares of LTHR; falls back to `hrmax` without an LTHR);
 - athlete facts: `athlete()` (PB, VO2max, zone 2, easy pace, race cap, weight) from the profile (`lib/athlete.ts`);
 - "today": `todayLocal()` / `localDate()` in the profile's time zone (replaces `todayInHamburg`/`hamburgDate`),
   also the ICS `X-WR-TIMEZONE`, the Apple Health card and the onboarding's "Verbindungen" step.

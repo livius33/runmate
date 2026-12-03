@@ -5,7 +5,7 @@ database yet, so schema changes need no data migration (one clean baseline migra
 
 ## Objective
 
-Runmate serves several people from one deployment without any of them seeing another's data, plan, zones or time zone:
+runmate serves several people from one deployment without any of them seeing another's data, plan, zones or time zone:
 
 - **2a · Data scoped per user:** every user-owned row carries the Clerk user id; every query goes through one helper;
   the secret calendar/Apple Health links resolve to a user; the daily cron syncs every user who has Garmin set up;

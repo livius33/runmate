@@ -1,4 +1,4 @@
-// Runmate service worker (09-01): last-known data on weak or no signal. Only GET requests of this origin are handled:
+// runmate service worker (09-01): last-known data on weak or no signal. Only GET requests of this origin are handled:
 // pages network-first (fallback: the cached page, else the cached start page), build files cache-first, the plan APIs
 // network-first with a 4-s timeout (fallback: cache). Writes, sign-in and other hosts are never touched.
 const VERSION = new URL(self.location.href).searchParams.get('v') || 'dev'

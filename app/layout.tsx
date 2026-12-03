@@ -5,9 +5,9 @@ import './globals.css'
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  title: 'Runmate',
+  title: 'runmate',
   description: 'Trainingsplan, Läufe und Analyse',
-  appleWebApp: { capable: true, title: 'Runmate', statusBarStyle: 'default' },
+  appleWebApp: { capable: true, title: 'runmate', statusBarStyle: 'default' },
   icons: { apple: '/icons/apple-touch-icon.png' },
 }
 

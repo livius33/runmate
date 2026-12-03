@@ -78,7 +78,7 @@ describe('Spitze erklärt (AC-5)', () => {
   it('Doppeltes begrenzt: lange Vorbereitung, P weit über 2 × B → 2 × B', () => {
     const sk = build(half({ currentKm: 30, provenKm: 120, start: '2026-08-03' }))
     expect(sk.peak).toMatchObject({ recommendedKm: 60, binding: 'absolute' })
-    expect(sk.peak.why.join(' ')).toContain('Mehr als das Doppelte deines aktuellen Umfangs plant Runmate nie')
+    expect(sk.peak.why.join(' ')).toContain('Mehr als das Doppelte deines aktuellen Umfangs plant runmate nie')
   })
   it('Vorlage begrenzt: volume.peak.max_km', () => {
     const t = template('pfitzinger-half')
@@ -145,7 +145,7 @@ describe('Fehler', () => {
   })
   it('Distanz nicht in der Vorlage', () => {
     const r = buildSkeleton(porto({ distance: 'half' }))
-    expect(r).toEqual({ ok: false, error: 'Die Vorlage „Runmate / Porto 2026“ hat keinen Plan für einen Halbmarathon.' })
+    expect(r).toEqual({ ok: false, error: 'Die Vorlage „runmate / Porto 2026“ hat keinen Plan für einen Halbmarathon.' })
   })
   it('kurzer Aufbau: Warnung unter 12 Wochen Marathon', () => {
     const r = buildSkeleton(porto({ start: '2026-09-14' }))

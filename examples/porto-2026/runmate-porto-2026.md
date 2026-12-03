@@ -1,6 +1,6 @@
 ---
 id: runmate-porto-2026
-name: Runmate / Porto 2026
+name: runmate / Porto 2026
 version: 1
 distances: [marathon]
 summary: >-

@@ -39,7 +39,7 @@ export function CancelForm({ signedIn, contract }: { signedIn: boolean; contract
       <p className="text-base font-semibold">Kündigung eingegangen</p>
       <p>Eingang: {fmt(done.at, true)} Uhr · Art: {kind === 'ordentlich' ? 'ordentliche Kündigung zum nächstmöglichen Zeitpunkt' : 'außerordentliche Kündigung'}</p>
       {signedIn && done.kind === 'subscription' && <p>Dein Abo endet am <b>{done.endsAt ? fmt(done.endsAt) : 'Ende des bezahlten Zeitraums'}</b>. Bis dahin bleibt alles nutzbar; danach wird nichts mehr abgebucht und dein Konto läuft kostenlos weiter.</p>}
-      {signedIn && done.kind === 'trial' && <p>Du bist in der kostenlosen Testphase ohne Zahlungsdaten. Sie endet am {done.endsAt ? fmt(done.endsAt) : '–'} von selbst; es entsteht kein Abo. Danach nutzt du Runmate kostenlos weiter.</p>}
+      {signedIn && done.kind === 'trial' && <p>Du bist in der kostenlosen Testphase ohne Zahlungsdaten. Sie endet am {done.endsAt ? fmt(done.endsAt) : '–'} von selbst; es entsteht kein Abo. Danach nutzt du runmate kostenlos weiter.</p>}
       {signedIn && done.kind === 'none' && <p>Zu deinem Konto besteht kein laufendes Abo. Es wird nichts abgebucht.</p>}
       {!signedIn && <p>Besteht zu dieser E-Mail-Adresse ein Abo, ist es zum Ende des bezahlten Zeitraums gekündigt.</p>}
       {kind === 'ausserordentlich' && <p>Die außerordentliche Kündigung prüfen wir und melden uns; das Abo endet spätestens zum Ende des bezahlten Zeitraums.</p>}
@@ -52,13 +52,13 @@ export function CancelForm({ signedIn, contract }: { signedIn: boolean; contract
     <form onSubmit={submit} className="grid gap-4 rounded-2xl border border-border bg-card p-5 text-sm">
       <div>
         <p className="font-medium">Vertrag</p>
-        <p className="text-muted-foreground">{contract ?? 'Dein Runmate-Abo (über die E-Mail-Adresse deines Kontos zugeordnet)'}</p>
+        <p className="text-muted-foreground">{contract ?? 'Dein runmate-Abo (über die E-Mail-Adresse deines Kontos zugeordnet)'}</p>
       </div>
       {!signedIn && (
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="grid gap-1"><span className="text-xs text-muted-foreground">Vor- und Nachname</span>
             <input required value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" className="rounded-lg border border-border bg-background px-3 py-2" /></label>
-          <label className="grid gap-1"><span className="text-xs text-muted-foreground">E-Mail-Adresse deines Runmate-Kontos</span>
+          <label className="grid gap-1"><span className="text-xs text-muted-foreground">E-Mail-Adresse deines runmate-Kontos</span>
             <input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" className="rounded-lg border border-border bg-background px-3 py-2" /></label>
         </div>
       )}

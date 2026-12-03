@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Vendored from garmin-connect 1.6.2 (Copyright (c) 2020 Oskar Bernberg, MIT: see LICENSE in this folder), file
-// src/garmin/UrlClass.ts — only the URLs Runmate's Garmin source uses.
+// src/garmin/UrlClass.ts — only the URLs runmate's Garmin source uses.
 
 export class UrlClass {
   readonly GC_MODERN: string

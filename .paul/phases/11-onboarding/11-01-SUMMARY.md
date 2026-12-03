@@ -2,9 +2,9 @@
 phase: 11-onboarding
 plan: 01
 completed: 2026-11-18
-description: "Onboarding for a runner Runmate knows nothing about"
+description: "Onboarding for a runner runmate knows nothing about"
 type: Summary
-about: "Runmate"
+about: "runmate"
 ---
 
 

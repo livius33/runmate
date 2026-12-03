@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Vendored from garmin-connect 1.6.2 (Copyright (c) 2020 Oskar Bernberg, MIT: see LICENSE in this folder), file
-// src/common/HttpClient.ts, ported from the published build to TypeScript and reduced to what Runmate's Garmin source
-// uses (login, token export/import and refresh, GET). Runmate changes are marked "Runmate:"; README.md lists them.
+// src/common/HttpClient.ts, ported from the published build to TypeScript and reduced to what runmate's Garmin source
+// uses (login, token export/import and refresh, GET). runmate changes are marked "runmate:"; README.md lists them.
 import axios, { type AxiosInstance, type AxiosRequestConfig, type AxiosResponse } from 'axios'
 import FormData from 'form-data'
 import OAuth from 'oauth-1.0a'
@@ -35,7 +35,7 @@ const USER_AGENT_CONNECTMOBILE = 'com.garmin.android.apps.connectmobile'
 const USER_AGENT_BROWSER = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/117.0.0.0 Safari/537.36'
 const OAUTH_CONSUMER_URL = 'https://thegarth.s3.amazonaws.com/oauth_consumer.json'
 
-// Runmate: URLSearchParams instead of `qs` (same output for these flat string/boolean params).
+// runmate: URLSearchParams instead of `qs` (same output for these flat string/boolean params).
 const stringify = (params: Record<string, string | boolean>) =>
   new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)])).toString()
 
@@ -48,7 +48,7 @@ export class HttpClient {
   oauth1Token: IOauth1Token | undefined
   oauth2Token: IOauth2Token | undefined
   OAUTH_CONSUMER: IOauth1Consumer | undefined
-  // Runmate: per client, not module state as upstream (there one user's refresh could hand its token to another
+  // runmate: per client, not module state as upstream (there one user's refresh could hand its token to another
   // user's waiting request, and a failed refresh left every later 401 waiting forever).
   private isRefreshing = false
   private refreshSubscribers: Waiter[] = []
@@ -68,7 +68,7 @@ export class HttpClient {
               originalRequest!.headers.Authorization = `Bearer ${token}`
               return this.client(originalRequest!)
             } catch (err) {
-              // Runmate: upstream console.log'ed the raw error here (its request config holds the bearer token).
+              // runmate: upstream console.log'ed the raw error here (its request config holds the bearer token).
               logSafe('waiting for token refresh failed', err, this.secrets())
               return Promise.reject(safeError(err, this.secrets()))
             }
@@ -79,7 +79,7 @@ export class HttpClient {
           try {
             await this.refreshOauth2Token()
           } catch (err) {
-            // Runmate: reset the flag, fail the waiting requests, log and rethrow only a scrubbed error.
+            // runmate: reset the flag, fail the waiting requests, log and rethrow only a scrubbed error.
             const secrets = [...before, ...this.secrets()]
             const safe = safeError(err, secrets)
             this.isRefreshing = false
@@ -106,7 +106,7 @@ export class HttpClient {
     })
   }
 
-  // Runmate: the values a log line or error message must never contain.
+  // runmate: the values a log line or error message must never contain.
   private secrets() {
     return [
       this.oauth2Token?.access_token, this.oauth2Token?.refresh_token,
@@ -134,7 +134,7 @@ export class HttpClient {
     this.handleHttpError(response)
   }
 
-  // Runmate: upstream console.error'ed and threw "ERROR: (status), statusText, <response body>"; the body is gone.
+  // runmate: upstream console.error'ed and threw "ERROR: (status), statusText, <response body>"; the body is gone.
   // lib/sources/garmin-login/client.ts replaces this with its own GarminHttpError.
   handleHttpError(response: AxiosResponse): never {
     const { status, statusText } = response
@@ -201,7 +201,7 @@ export class HttpClient {
   // TODO: Handle MFA (lib/sources/garmin-login/client.ts replaces this with an MFA-page check)
   handleMFA(_htmlStr: string): void {}
 
-  // Runmate: no longer logs the page title.
+  // runmate: no longer logs the page title.
   handlePageTitle(htmlStr: string) {
     const pageTitleRegResult = PAGE_TITLE_RE.exec(htmlStr)
     if (pageTitleRegResult && pageTitleRegResult[1].includes('Update Phone Number')) {
@@ -210,7 +210,7 @@ export class HttpClient {
     }
   }
 
-  // Runmate: no longer logs the account status.
+  // runmate: no longer logs the account status.
   handleAccountLocked(htmlStr: string) {
     if (ACCOUNT_LOCKED_RE.exec(htmlStr)) throw new Error('login failed (AccountLocked), please open connect web page to unlock your account')
   }
@@ -257,7 +257,7 @@ export class HttpClient {
     this.oauth2Token = this.setOauth2TokenExpiresAt(response)
   }
 
-  // Runmate: Date instead of luxon; the two human-readable dates are ISO strings in UTC (nothing reads them).
+  // runmate: Date instead of luxon; the two human-readable dates are ISO strings in UTC (nothing reads them).
   private setOauth2TokenExpiresAt(token: IOauth2Token): IOauth2Token {
     const now = Date.now() / 1000
     token.last_update_date = new Date(now * 1000).toISOString()

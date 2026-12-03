@@ -8,7 +8,7 @@ import { withUser } from '@/lib/server/scope'
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
-// { profile: saved or null, prefill: from Runmate's data (for the onboarding) }
+// { profile: saved or null, prefill: from runmate's data (for the onboarding) }
 export const GET = withUser(async () => {
   await ensureLiveBlocks()
   const today = todayLocal()

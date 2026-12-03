@@ -80,7 +80,7 @@ method, race-day tools. 30-day trial without a card. Billing is off unless `BILL
   weight), processors Vercel, Neon (Frankfurt), Clerk (auth data only), Paddle (merchant of record), Garmin / Apple
   Health / files as user-initiated sources, retention, rights, complaint authority. AGB: subscription, trial,
   renewal, 14-day withdrawal right with Muster-Widerrufsformular, cancellation.
-- `components/legal/Disclaimer.tsx` ("Runmate ist ein Trainings- und Freizeitwerkzeug … kein Medizinprodukt …"),
+- `components/legal/Disclaimer.tsx` ("runmate ist ein Trainings- und Freizeitwerkzeug … kein Medizinprodukt …"),
   shown on the legal pages, the sign-in page and Settings; a footer with the three links.
 
 ### Art. 9 consent (`lib/legal/consent.ts`)

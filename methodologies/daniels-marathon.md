@@ -126,14 +126,14 @@ Daniels' Idealsaison hat 24 Wochen, vier Phasen à sechs Wochen. Die Vorlage bil
   schreibt Daniels nicht vor; die 2Q-Pläne schwanken aber zwischen 70 und 100 % der Spitze. Jede vierte Woche um 15 %
   leichter bildet das näherungsweise ab.
 - Hat ein Plan weniger als 24 Wochen, kürzt Daniels zuerst die mittleren Phasen; Grundlage und Phase IV haben Vorrang
-  (Runmate teilt die Wochen bisher anteilig auf; diese Priorität ist noch nicht einstellbar).
+  (runmate teilt die Wochen bisher anteilig auf; diese Priorität ist noch nicht einstellbar).
 
 ## Anpassung
 
 Daniels' Grundsatz: Verpasstes wird nicht nachgeholt, schon gar nicht doppelt. Verpasste Kilometer verfallen daher
 (`drop`). Eine verpasste Qualitätseinheit darf höchstens drei Tage später kommen, sonst entfällt sie. Bei Ermüdung
 (TSB unter −25 oder ACWR über 1,4) wird die nächste Q-Einheit zum lockeren Lauf (70 % der km); bei hoher ACWR schiebt
-Runmate eine Erholungswoche ein. Liegt der Umfang vier Wochen lang mehr als 15 % unter dem Plan, wird zuerst das
+runmate eine Erholungswoche ein. Liegt der Umfang vier Wochen lang mehr als 15 % unter dem Plan, wird zuerst das
 Ziel (VDOT) geprüft – Daniels passt Tempi nur nach einem neuen Wettkampf oder nach mehreren Wochen problemlosen
 Trainings an, nie aus einem einzelnen Lauf.
 
@@ -149,7 +149,7 @@ Trainings an, nie aus einem einzelnen Lauf.
 
 VDOT-Tempi sind Rechenwerte: Bei Hitze, Hügeln oder schlechtem Tag gilt die Anstrengung, nicht die Uhr. Die Tempi
 passen nur, wenn das Wettkampfergebnis aktuell und echt ist. Phase III ist hart – wer Verletzungen neigt, sollte die
-I-Einheiten kürzen statt verschieben. Die Grenzen pro Einheitenart werden von Runmate noch nicht geprüft (Lücke).
+I-Einheiten kürzen statt verschieben. Die Grenzen pro Einheitenart werden von runmate noch nicht geprüft (Lücke).
 
 ## Quellen
 

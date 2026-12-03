@@ -4,7 +4,7 @@ plan: 02
 completed: 2026-11-18
 description: "Rebuild model: preview, reasons, data check, apply, undo"
 type: Summary
-about: "Runmate"
+about: "runmate"
 ---
 
 

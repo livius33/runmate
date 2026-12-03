@@ -80,7 +80,7 @@ strength training (coach surveys report deloads about every 5–6 weeks lasting 
 | Lydiard (`lydiard-marathon`) | None in the conditioning phase; hard/easy days, then phase changes (hills, anaerobic ≤ 4 weeks) alter the load type | 10–12 weeks of conditioning | `every: 6 @ 0.85` [D/S] | Secondary; Lydiard's own books not checked |
 | Fitzgerald, *80/20 Running* (`polarized-80-20-half`) | Regular recovery weeks in the plans | ~2–3 | `every: 3 @ 0.80` [D] | Cadence not verified |
 | Norwegian threshold model (`norwegian-threshold-half`) | Elite practice: steady weeks, easy weeks around races; no fixed cadence described (Casado et al. 2023) | n/a | `every: 4 @ 0.85` [D] | Model description, no plan tables |
-| Runmate / Porto 2026 (`runmate-porto-2026`) | Weeks 4 and 8 lighter (−25 to −28 %), then 126 km in week 11, illness in KW38 | 3 (weeks 9–11, rising 88 → 105 → 126) | `every: 4 @ 0.72` | Our own plan |
+| runmate / Porto 2026 (`runmate-porto-2026`) | Weeks 4 and 8 lighter (−25 to −28 %), then 126 km in week 11, illness in KW38 | 3 (weeks 9–11, rising 88 → 105 → 126) | `every: 4 @ 0.72` | Our own plan |
 | runmate-webapp (reference repo) | Every 4th week at 70 % | 3 | n/a | Code |
 
 **What this says.** The methods split into two camps. Volume-and-threshold methods (Pfitzinger, Daniels, Porto,
@@ -183,7 +183,7 @@ than 3 weeks: the generator then inserts a hold week, which is the Daniels step 
 
 ```text
 Leichte Woche ({km} km, {rv×100} % der Vorwoche).
-Du hattest {n} Belastungswochen hintereinander{, davon {r} mit steigendem Umfang}. Runmate plant nach
+Du hattest {n} Belastungswochen hintereinander{, davon {r} mit steigendem Umfang}. runmate plant nach
 höchstens {e−1} Belastungswochen eine leichte Woche ein{ und hält nach drei steigenden Wochen eine Woche den Umfang}.
 Warum? Studien an trainierten Ausdauersportlern zeigen: Nach etwa drei Wochen mit steigender Belastung ist rund die
 Hälfte „funktionell übertrainiert“ – sie gewinnt im Taper weniger und wird häufiger krank. Für die genaue Zahl

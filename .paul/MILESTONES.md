@@ -1,7 +1,7 @@
 ---
-description: "Runmate — completed milestones"
+description: "runmate — completed milestones"
 type: Milestones
-about: "Runmate"
+about: "runmate"
 ---
 
 # Milestones

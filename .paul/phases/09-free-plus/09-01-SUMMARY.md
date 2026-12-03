@@ -4,7 +4,7 @@ plan: 01
 completed: 2026-11-18
 description: "Free + Plus instead of Basic and Plus"
 type: Summary
-about: "Runmate"
+about: "runmate"
 ---
 
 

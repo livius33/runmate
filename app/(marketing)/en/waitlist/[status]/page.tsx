@@ -6,7 +6,7 @@ import { WAITLIST_STATUSES, WaitlistStatus, type WaitlistStatusKey } from '../..
 export const dynamic = 'force-static'
 export const dynamicParams = false
 export const generateStaticParams = () => WAITLIST_STATUSES.map((status) => ({ status }))
-export const metadata: Metadata = { title: 'Waitlist – Runmate', robots: { index: false } }
+export const metadata: Metadata = { title: 'Waitlist – runmate', robots: { index: false } }
 
 export default async function Page({ params }: { params: Promise<{ status: string }> }) {
   const { status } = await params

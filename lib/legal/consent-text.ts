@@ -3,7 +3,7 @@
 export const HEALTH_CONSENT_VERSION = '2026-11-02'
 
 export const HEALTH_CONSENT_TEXT = [
-  'Ich willige ausdrücklich ein, dass Runmate meine Gesundheitsdaten verarbeitet: Herzfrequenz (auch in Läufen), Herzfrequenzvariabilität (HRV), Ruhepuls, Schlaf und Körpergewicht, soweit ich sie über eine Datenquelle oder einen Datei-Import bereitstelle.',
+  'Ich willige ausdrücklich ein, dass runmate meine Gesundheitsdaten verarbeitet: Herzfrequenz (auch in Läufen), Herzfrequenzvariabilität (HRV), Ruhepuls, Schlaf und Körpergewicht, soweit ich sie über eine Datenquelle oder einen Datei-Import bereitstelle.',
   'Zweck ist allein, meine Trainingsbelastung auszuwerten und meinen Trainingsplan darauf abzustimmen (Art. 9 Abs. 2 lit. a DSGVO). Die Daten werden nicht verkauft, nicht für Werbung genutzt und nicht an Dritte weitergegeben, außer an die in der Datenschutzerklärung genannten Auftragsverarbeiter.',
   'Die Einwilligung ist freiwillig. Ich kann sie jederzeit in den Einstellungen widerrufen; ab dann werden keine neuen Daten mehr verarbeitet, und ich kann die gespeicherten Daten löschen. Der Widerruf berührt nicht die Rechtmäßigkeit der Verarbeitung bis dahin.',
 ]

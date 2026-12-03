@@ -5,7 +5,7 @@ import { SourceError, type SourceErrorCode } from '@/lib/sources/types'
 export const GARMIN_MESSAGES: Record<SourceErrorCode, string> = {
   'not-connected': 'Kein Garmin-Konto verbunden (Einstellungen → Datenquellen).',
   auth: 'Garmin hat die Anmeldung abgelehnt: E-Mail oder Passwort stimmen nicht.',
-  mfa: 'Dein Garmin-Konto verlangt einen Bestätigungscode (Zwei-Faktor-Anmeldung). Den kann die Garmin-Anmeldung in Runmate noch nicht eingeben – bis dahin bitte den Datei-Import nutzen.',
+  mfa: 'Dein Garmin-Konto verlangt einen Bestätigungscode (Zwei-Faktor-Anmeldung). Den kann die Garmin-Anmeldung in runmate noch nicht eingeben – bis dahin bitte den Datei-Import nutzen.',
   locked: 'Garmin verlangt eine Aktion in deinem Konto (z. B. gesperrt nach zu vielen Versuchen oder Telefonnummer bestätigen). Melde dich einmal auf connect.garmin.com an und versuche es dann erneut.',
   'rate-limited': 'Garmin bremst gerade zu viele Anfragen. Bitte in ein paar Stunden erneut versuchen.',
   'login-changed': 'Garmin hat seine Anmeldung geändert, der inoffizielle Zugang funktioniert gerade nicht. Bis zu einem Update hilft der Datei-Import.',

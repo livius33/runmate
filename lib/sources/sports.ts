@@ -1,4 +1,4 @@
-// Sport keys (Garmin's names; the other sources map onto them) → the activity types Runmate stores. Pure.
+// Sport keys (Garmin's names; the other sources map onto them) → the activity types runmate stores. Pure.
 import { crossTypeForKey } from '@/lib/analytics/cross-training'
 
 const RUN_KEYS = ['running', 'trail_running', 'street_running', 'track_running', 'treadmill_running', 'virtual_run', 'indoor_running']

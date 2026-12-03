@@ -109,7 +109,7 @@ export async function undoWorkshop(entryId: string, today: string) {
   return { changedSince }
 }
 
-// ─── Profile prefill from Runmate's data ─────────────────────────────────────
+// ─── Profile prefill from runmate's data ─────────────────────────────────────
 
 const mostCommon = (days: Weekday[], n: number) => {
   const c = new Map<Weekday, number>()

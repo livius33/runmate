@@ -121,7 +121,7 @@ anaerob), **Spitze 17 %** (Koordination).
 - **Spitze:** Umfang weiter leicht sinkend (80–85 %), Zeitläufe und Testrennen, Renntempo.
 - **Taper (2 Wochen):** 75 → 45 % der Spitze; kurze, frische Läufe, Steigerungen.
 - **Erholungswochen:** Lydiard plante keine festen leichten Wochen, sondern harte und leichte Tage. Jede sechste
-  Woche 15 % leichter ist ein Kompromiss für Runmate. `ramp_max` 10 %.
+  Woche 15 % leichter ist ein Kompromiss für runmate. `ramp_max` 10 %.
 
 - **Lange Läufe aerob:** Lydiard läuft lange Läufe gleichmäßig im aeroben Bereich, ohne Renntempo-Blöcke
   (`long_run.race_pace: false`).

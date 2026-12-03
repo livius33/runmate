@@ -1,7 +1,7 @@
 'use client'
 
 // Training profile onboarding: the 7 steps of runmate-webapp's onboarding (Profil, Ziel, Laufhistorie, Zeitplan, Fitness,
-// Verbindungen, Loslegen), adapted to one athlete and prefilled from Runmate's data. The consent step is dropped.
+// Verbindungen, Loslegen), adapted to one athlete and prefilled from runmate's data. The consent step is dropped.
 // Once saved, ProfileOverview shows every answer; "Ändern" opens just that step (`only`) instead of the whole flow.
 import { useState, type ReactNode } from 'react'
 import Link from 'next/link'
@@ -21,7 +21,7 @@ const STEPS = [
   { title: 'Laufhistorie', subtitle: 'Deine bisherige Erfahrung' },
   { title: 'Zeitplan', subtitle: 'Wann du trainieren kannst' },
   { title: 'Fitness', subtitle: 'Dein aktuelles Niveau' },
-  { title: 'Verbindungen', subtitle: 'Woher Runmate seine Daten hat' },
+  { title: 'Verbindungen', subtitle: 'Woher runmate seine Daten hat' },
   { title: 'Loslegen', subtitle: 'So entscheidet „Plan anpassen“' },
 ] as const
 
@@ -85,7 +85,7 @@ export function Onboarding({ initial, events, connections, onSave, saving, error
             <Num field="weightKg" label="Gewicht" unit="kg" value={p.weightKg} onChange={(v) => set('weightKg', v)} decimals={1} />
             <Num field="heightCm" label="Größe" unit="cm" value={p.heightCm} onChange={(v) => set('heightCm', v)} />
             <p className="text-xs text-muted-foreground sm:col-span-3">
-              HFmax {athlete().hrMax} und die Pulszonen kommen aus Runmates Pulsmodell und bleiben dort. Das Gewicht nutzt Runmate für die Kohlenhydrat-Mengen.
+              HFmax {athlete().hrMax} und die Pulszonen kommen aus runmates Pulsmodell und bleiben dort. Das Gewicht nutzt runmate für die Kohlenhydrat-Mengen.
             </p>
           </div>
         )}
@@ -114,7 +114,7 @@ export function Onboarding({ initial, events, connections, onSave, saving, error
             <Num field="weeklyKm" label="Wochenkilometer zuletzt" unit="km/Woche" value={p.weeklyKm} onChange={(v) => set('weeklyKm', v)}
               hint="Aus deinen Läufen der letzten 4 Wochen vorausgefüllt, sobald welche da sind." />
             <Num field="longestRunKm" label="Längster Lauf der letzten 4 Wochen (optional)" unit="km" value={p.longestRunKm ?? null} onChange={(v) => set('longestRunKm', v)}
-              hint="Zählt nur, solange Runmate noch keinen Lauf von dir kennt: von dort wächst dein Longrun." />
+              hint="Zählt nur, solange runmate noch keinen Lauf von dir kennt: von dort wächst dein Longrun." />
           </div>
         )}
 

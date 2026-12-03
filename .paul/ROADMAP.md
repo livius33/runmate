@@ -1,10 +1,10 @@
 ---
-description: "Runmate — milestone and phase structure"
+description: "runmate — milestone and phase structure"
 type: Roadmap
-about: "Runmate"
+about: "runmate"
 ---
 
-# Roadmap: Runmate
+# Roadmap: runmate
 
 ## Overview
 

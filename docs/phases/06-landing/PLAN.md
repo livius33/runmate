@@ -31,7 +31,7 @@ methodology template, SEO plumbing and a waitlist with double opt-in, while the 
 - **AC-4 content.** Given the German page, then it has the sections hero, built in the open, how it works, methods,
   adaptive engine, insights, race day, pricing (self-host 0 € · Basic 6 €/59 € · Plus 10 €/99 € · 30 days without a
   card), FAQ, final CTA and footer; the FAQ states the Garmin login is unofficial and experimental, data is EU-hosted
-  with export/deletion, and Runmate is no medical device.
+  with export/deletion, and runmate is no medical device.
 - **AC-5 i18n.** Given `lib/i18n/de.ts` and `en.ts`, then both have exactly the same keys (type-checked and tested);
   `/en` renders the English dictionary with `lang="en"`.
 - **AC-6 methodologies.** Given `methodologies/*.md`, then every valid template (not README, not `own/`, not

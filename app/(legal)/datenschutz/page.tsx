@@ -3,17 +3,17 @@ import Link from 'next/link'
 import { LegalPage, Ph } from '@/components/legal/Template'
 import { HEALTH_CONSENT_VERSION } from '@/lib/legal/consent-text'
 
-export const metadata: Metadata = { title: 'Datenschutzerklärung – Runmate' }
+export const metadata: Metadata = { title: 'Datenschutzerklärung – runmate' }
 
-// Template (Phase 4): information under Art. 13 GDPR for the hosted Runmate. Processors and regions as planned in
+// Template (Phase 4): information under Art. 13 GDPR for the hosted runmate. Processors and regions as planned in
 // docs/LAUNCH-PLAN.md (Vercel fra1, Neon aws-eu-central-1, Clerk auth only, Paddle merchant of record). Transfer bases
 // and retention periods are placeholders until the DPAs are signed.
 export default function DatenschutzPage() {
   return (
     <LegalPage title="Datenschutzerklärung" updated="02.11.2026">
       <p>
-        Diese Erklärung beschreibt, welche personenbezogenen Daten Runmate verarbeitet, wofür, auf welcher Rechtsgrundlage und
-        welche Rechte du hast. Sie gilt für die gehostete Version von Runmate. Wer Runmate selbst betreibt, ist für die
+        Diese Erklärung beschreibt, welche personenbezogenen Daten runmate verarbeitet, wofür, auf welcher Rechtsgrundlage und
+        welche Rechte du hast. Sie gilt für die gehostete Version von runmate. Wer runmate selbst betreibt, ist für die
         eigene Installation selbst verantwortlich.
       </p>
 
@@ -58,7 +58,7 @@ export default function DatenschutzPage() {
         und Aktivitätsdaten löschen. Der Widerruf berührt nicht die Rechtmäßigkeit der Verarbeitung bis dahin.
       </p>
       <p>
-        Runmate ist kein Medizinprodukt: Die Auswertung dient der Trainingssteuerung, nicht der Diagnose.
+        runmate ist kein Medizinprodukt: Die Auswertung dient der Trainingssteuerung, nicht der Diagnose.
       </p>
 
       <h3>2.5 Datenquellen, die du selbst verbindest</h3>

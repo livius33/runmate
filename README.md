@@ -2,7 +2,7 @@
 
 <img src="app/icon.svg" width="72" height="72" alt="">
 
-# Runmate
+# runmate
 
 **An adaptive marathon and half-marathon training plan that reads your real runs and adjusts itself,<br>built on published training methods.**
 
@@ -11,18 +11,18 @@
 
 [Website](https://runmate.dev) · [Features](#features) · [Screenshots](#screenshots) · [Quick start](#quick-start) · [Data sources](#data-sources) · [Contributing](CONTRIBUTING.md)
 
-<img src="docs/screenshots/overview.webp" width="880" alt="Runmate overview: today's session with paces and heart-rate range, the week's plan and race readiness for a half marathon">
+<img src="docs/screenshots/overview.webp" width="880" alt="runmate overview: today's session with paces and heart-rate range, the week's plan and race readiness for a half marathon">
 
 </div>
 
-## Why Runmate
+## Why runmate
 
-Most training plans are a fixed PDF, and most adaptive ones are a black box. Runmate starts from a published method
+Most training plans are a fixed PDF, and most adaptive ones are a black box. runmate starts from a published method
 (Daniels, Pfitzinger, Hansons and others), syncs the runs you actually did, and adjusts the plan when life gets in the
 way, telling you **why** each session changed and letting you undo it. It is open source and runs on your own server,
 so your training and health data stay yours.
 
-> **Early release.** Runmate works today for several users per instance (Garmin, Apple Health and file import). A
+> **Early release.** runmate works today for several users per instance (Garmin, Apple Health and file import). A
 > hosted version is coming at **[runmate.dev](https://runmate.dev)**. The interface is in **German** for now;
 > code and docs are English.
 
@@ -88,7 +88,7 @@ You are responsible for using each source within its terms. Every source impleme
 
 ## Disclaimer
 
-Runmate is **not a medical device** and gives no medical advice. Plans, insights and predictions are training
+runmate is **not a medical device** and gives no medical advice. Plans, insights and predictions are training
 suggestions derived from published methods and your data; they do not diagnose anything or promise any health or
 performance outcome. Stop and see a doctor when something hurts or feels wrong.
 
@@ -96,7 +96,7 @@ performance outcome. Stop and see a doctor when something hurts or feels wrong.
 
 Copyright © 2026 Livius de Graaf and contributors.
 
-Runmate is free software under the [GNU Affero General Public License v3.0](LICENSE): you may use, change and share it,
-and if you run a modified version as a network service, you must offer its source to its users. "Runmate" is a
+runmate is free software under the [GNU Affero General Public License v3.0](LICENSE): you may use, change and share it,
+and if you run a modified version as a network service, you must offer its source to its users. "runmate" is a
 trademark of the project; the licence does not grant rights to the name or logo. Contributions need a CLA, see
 [CONTRIBUTING.md](CONTRIBUTING.md).

@@ -22,7 +22,7 @@ export function Header({ t }: { t: Dict }) {
   return (
     <header className="sticky top-0 z-50 border-b border-border/70 bg-background/90 backdrop-blur-sm">
       <div className="mx-auto flex h-14 max-w-[1200px] items-center gap-6 px-4 sm:px-6">
-        <Link href={h} aria-label="Runmate" className="shrink-0"><Logo /></Link>
+        <Link href={h} aria-label="runmate" className="shrink-0"><Logo /></Link>
         <nav className="hidden items-center gap-5 text-sm text-muted-foreground md:flex">
           {nav.map((n) => <Link key={n.href} href={n.href} className="hover:text-foreground">{n.label}</Link>)}
           {repo && <a href={repo} data-track="github_click" className="hover:text-foreground">{t.nav.github}</a>}

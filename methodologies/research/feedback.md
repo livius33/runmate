@@ -26,7 +26,7 @@ Written 2026-11-01.
   because subjective flags are advisory (modifiers.md §4.2 rule 4, HRV analogue: remove hard sessions, lose nothing).
 - **Pain:** the consensus definition of a running-related injury is pain that restricts or stops running (Yamato 2015).
   Pain-monitoring models in tendinopathy allow continued training with pain ≤ 5/10 that settles by the next morning
-  (Silbernagel 2007; Thomeé 1997). Runmate uses two levels only: **light** (continue, watch; three in 14 days = hint)
+  (Silbernagel 2007; Thomeé 1997). runmate uses two levels only: **light** (continue, watch; three in 14 days = hint)
   and **stop** (pain that made the runner stop or change their stride → hint to enter a Pause, which the existing Krank/Pause
   layer turns into a graded return, adaptation.md §4). No automatic rest day from a tap.
 - **Low RPE at goal pace:** a note only. The goal changes from tests and races (paces.md §3.3, asymmetric), never from
@@ -108,7 +108,7 @@ set `EASY_RPE_HIGH` and `SIGNALS_NEEDED`.
 ```text
 Lockere Läufe zu anstrengend: {n} lockere Läufe in 7 Tagen mit RPE ≥ 6 (Longrun ≥ 7) oder Gefühl ≤ 2
   [· Wochenfeedback: Müdigkeit {f}/5]. Vorschlag: {Einheit} am {Tag} locker laufen ({km} km statt {km} km).
-Schmerzen beim letzten Lauf ({Tag}): besser Pause als durchlaufen. Trag Krank/Pause ein – Runmate plant den Wiedereinstieg.
+Schmerzen beim letzten Lauf ({Tag}): besser Pause als durchlaufen. Trag Krank/Pause ein – runmate plant den Wiedereinstieg.
 Leichte Schmerzen bei {n} Läufen in zwei Wochen: beobachten. Wenn sie den Schritt verändern, beim nächsten Mal „Stopp“.
 Renntempo fühlt sich leicht an ({n} Einheiten mit RPE ≤ 4 im Ziel): gutes Zeichen. Das Tempo bleibt, der nächste Test entscheidet.
 ```

@@ -70,7 +70,7 @@ export function PauseControl({ today, compact = false, rebuildLink = true }: { t
           {PAUSE_LABEL[current.kind]} seit {dm(current.from)}{current.to ? ` bis ${dm(current.to)}` : ' (noch offen)'}
         </div>
         {!running || current.to ? <p className="mt-1.5 leading-snug">{returnText(window)}</p>
-          : <p className="mt-1.5 leading-snug">Alle Einheiten bis heute fallen aus. Sag Bescheid, ab wann du wieder läufst – dann plant Runmate den Wiedereinstieg.</p>}
+          : <p className="mt-1.5 leading-snug">Alle Einheiten bis heute fallen aus. Sag Bescheid, ab wann du wieder läufst – dann plant runmate den Wiedereinstieg.</p>}
         {window.replan && generated && rebuildLink && (
           <Link href="/plan/anpassen" className="mt-1.5 inline-block font-medium underline underline-offset-2">Plan neu aufbauen →</Link>
         )}

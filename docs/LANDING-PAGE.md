@@ -1,4 +1,4 @@
-# Landing page plan: Runmate (runmate.dev)
+# Landing page plan: runmate (runmate.dev)
 
 Updated 2026-11-18 with the decisions: AGPL-3.0, Paddle, Free + Plus (9 €/month, 79 €/year), 30-day Plus trial without a card, Garmin (official API) + Apple Health first.
 
@@ -9,8 +9,8 @@ Updated 2026-11-18 with the decisions: AGPL-3.0, Paddle, Free + Plus (9 €/mont
 
 **Three differentiators**
 
-1. **Real methods, open rules, no black box.** Runna and Garmin Coach generate plans you can't see into. Runmate builds plans from Daniels, Pfitzinger, Hansons, Lydiard, 80/20, Norwegian or its own method, and every engine change shows the rule behind it (the existing "Plan-Anpassungen" card already says "automatisch, nach festen Regeln").
-2. **It adapts, and it doesn't just analyse.** intervals.icu and TrainingPeaks show CTL, ATL and TSB but leave the plan to you. Runmate acts on them: missed key sessions get moved, a fatigue guard (TSB/ACWR) kicks in, sickness or a pause leads to a graded return, and unrun km are redistributed under a daily cap.
+1. **Real methods, open rules, no black box.** Runna and Garmin Coach generate plans you can't see into. runmate builds plans from Daniels, Pfitzinger, Hansons, Lydiard, 80/20, Norwegian or its own method, and every engine change shows the rule behind it (the existing "Plan-Anpassungen" card already says "automatisch, nach festen Regeln").
+2. **It adapts, and it doesn't just analyse.** intervals.icu and TrainingPeaks show CTL, ATL and TSB but leave the plan to you. runmate acts on them: missed key sessions get moved, a fatigue guard (TSB/ACWR) kicks in, sickness or a pause leads to a graded return, and unrun km are redistributed under a daily cap.
 3. **Open source and yours.** You can self-host for free with Garmin data, or use the hosted version for a few euros. Your data stays exportable, and it is German first and GDPR-native.
 
 ## 2. Page structure
@@ -24,8 +24,8 @@ Updated 2026-11-18 with the decisions: AGPL-3.0, Paddle, Free + Plus (9 €/mont
 | 5 | Adaptive engine | „Verpasst? Krank? Müde? Der Plan reagiert – und sagt dir warum." | `PlanChanges` log (before → after, rule, undo), `PauseControl`, the fatigue-guard notice |
 | 6 | Insights | „Sieh, ob dein Block wirkt." | `ProgressSection` panels (Blockfortschritt, Longrun-Aufbau, Tempo in Zone 2, Renntempo-Blöcke), `WeekReview`, `LoadBySport` |
 | 7 | Race week & race day | „Bis zur Startlinie geplant." | `RaceWeekCard` (carb grams), `RaceStrategy` splits, Plan A/B |
-| 8 | Pricing | „Selbst hosten oder loslegen." Two columns: **Self-host** 0 € (AGPL-3.0, your Neon/Vercel or Docker, docs) · **Runmate** Free 0 € · Plus 9 €/month (79 €/year) · 30-day Plus trial without a card, then Free | Plain table; a feature checkmark row shared by both columns |
-| 9 | FAQ | Wie kommen meine Garmin-Daten rein? · Ist das offiziell von Garmin? (official Garmin Connect API; Apple Health via the Runmate shortcut, later the iOS app) · Wo liegen meine Daten? (EU region, export, deletion) · Ersetzt das einen Coach? · Halbmarathon? · Kündigung? | Text only |
+| 8 | Pricing | „Selbst hosten oder loslegen." Two columns: **Self-host** 0 € (AGPL-3.0, your Neon/Vercel or Docker, docs) · **runmate** Free 0 € · Plus 9 €/month (79 €/year) · 30-day Plus trial without a card, then Free | Plain table; a feature checkmark row shared by both columns |
+| 9 | FAQ | Wie kommen meine Garmin-Daten rein? · Ist das offiziell von Garmin? (official Garmin Connect API; Apple Health via the runmate shortcut, later the iOS app) · Wo liegen meine Daten? (EU region, export, deletion) · Ersetzt das einen Coach? · Halbmarathon? · Kündigung? | Text only |
 | 10 | Final CTA | „Dein nächster Block beginnt Montag." | Week strip filling with teal "done" bars |
 | 11 | Footer | Impressum · Datenschutz · GitHub · Methoden · Changelog · DE/EN | — |
 
@@ -67,7 +67,7 @@ Updated 2026-11-18 with the decisions: AGPL-3.0, Paddle, Free + Plus (9 €/mont
 
 ```
 ┌──────────────────────────────────────────────────────────────────────┐
-│ ● Runmate      Methoden  Engine  Preise  FAQ   GitHub ★   [Testen →]│
+│ ● runmate      Methoden  Engine  Preise  FAQ   GitHub ★   [Testen →]│
 ├──────────────────────────────────────────────────────────────────────┤
 │ Lauf nach Plan.                    ┌─────────────┐                   │
 │ Der Plan läuft mit.                │ HEUTE        │┌───────────────┐ │
@@ -80,7 +80,7 @@ Updated 2026-11-18 with the decisions: AGPL-3.0, Paddle, Free + Plus (9 €/mont
 │ ① Garmin verbinden   ② Methode & Ziel   ③ Jeden Tag wissen, was ansteht│
 ├──────────────────────────────────────────────────────────────────────┤
 │ Sieben Methoden. Keine Blackbox.                                      │
-│ [Daniels][Pfitzinger][Hansons][Lydiard][80/20][Norwegian][Runmate]   │
+│ [Daniels][Pfitzinger][Hansons][Lydiard][80/20][Norwegian][runmate]   │
 │ Text + Quelle          │  generated week strip of that method        │
 ├──────────────────────────────────────────────────────────────────────┤
 │ Verpasst? Krank? Müde?  │ Plan-Anpassungen log  │ Pause / Rückkehr   │
@@ -91,7 +91,7 @@ Updated 2026-11-18 with the decisions: AGPL-3.0, Paddle, Free + Plus (9 €/mont
 ├──────────────────────────────────────────────────────────────────────┤
 │ Bis zur Startlinie geplant. │ Rennwoche (Carbs g) │ Splits Plan A/B  │
 ├──────────────────────────────────────────────────────────────────────┤
-│        Selbst hosten  0 €        │   Runmate  Free 0 € · Plus 9 €/Mon. │
+│        Selbst hosten  0 €        │   runmate  Free 0 € · Plus 9 €/Mon. │
 │        AGPL-3.0, eigene DB            │   gehostet, Sync, Updates [Testen]│
 ├──────────────────────────────────────────────────────────────────────┤
 │ FAQ ▸ Garmin-Daten ▸ Datenschutz ▸ Coach? ▸ Halbmarathon ▸ Kündigung │

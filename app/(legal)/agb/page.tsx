@@ -4,7 +4,7 @@ import { LegalPage, Ph } from '@/components/legal/Template'
 import { DISCLAIMER_TEXT } from '@/components/legal/Disclaimer'
 import { TRIAL_DAYS } from '@/lib/billing/entitlements'
 
-export const metadata: Metadata = { title: 'AGB – Runmate' }
+export const metadata: Metadata = { title: 'AGB – runmate' }
 
 // Template (Phase 4): terms of use for the hosted version (free use and the Plus subscription), trial, withdrawal right (model text of Anlage 1 zu
 // Art. 246a § 1 EGBGB, adapted for a service) with the model withdrawal form (Anlage 2), cancellation. Paddle is the
@@ -14,14 +14,14 @@ export default function AgbPage() {
     <LegalPage title="Allgemeine Geschäftsbedingungen" updated="18.11.2026">
       <h2>§ 1 Geltungsbereich und Anbieter</h2>
       <p>
-        Diese Bedingungen gelten für die Nutzung der gehosteten Version von Runmate (<Ph>Domain</Ph>), angeboten von{' '}
+        Diese Bedingungen gelten für die Nutzung der gehosteten Version von runmate (<Ph>Domain</Ph>), angeboten von{' '}
         <Ph>Name bzw. Firma, Anschrift</Ph> („wir“). Der Kauf eines Abos erfolgt über Paddle.com Market Limited als Händler
         (Merchant of Record); für Bezahlung, Rechnung und Erstattung gelten ergänzend die Käuferbedingungen von Paddle
         (paddle.com/legal/checkout-buyer-terms). Abweichende Bedingungen der Nutzer gelten nicht.
       </p>
 
       <h2>§ 2 Leistungen</h2>
-      <p>Runmate wertet Lauftraining aus und erstellt und pflegt einen Trainingsplan. Die Nutzung ist kostenlos; der
+      <p>runmate wertet Lauftraining aus und erstellt und pflegt einen Trainingsplan. Die Nutzung ist kostenlos; der
         einzige kostenpflichtige Tarif ist Plus:</p>
       <ul>
         <li><b>Kostenlos:</b> Synchronisierung und Import von Aktivitäten, Analyse, Hinweise und ein erstellter Trainingsplan; Planänderungen der Regel-Engine als Vorschläge.</li>
@@ -40,7 +40,7 @@ export default function AgbPage() {
       <p>
         Für die Nutzung ist ein Konto nötig. Mit der ersten Anmeldung beginnt eine kostenlose Testphase von {TRIAL_DAYS} Tagen
         mit allen Funktionen von Plus. Sie braucht keine Zahlungsdaten und endet automatisch; es entsteht kein Abo und keine
-        Zahlungspflicht. Danach nutzt du Runmate kostenlos weiter (§ 2): Daten, Synchronisierung, Analyse und ein
+        Zahlungspflicht. Danach nutzt du runmate kostenlos weiter (§ 2): Daten, Synchronisierung, Analyse und ein
         Trainingsplan bleiben, die Funktionen von Plus gibt es mit einem Abo.
       </p>
 

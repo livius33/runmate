@@ -1,4 +1,4 @@
-// The data-source adapter (Phase 3). Every way activities or wellness data reach Runmate — the Garmin login, the
+// The data-source adapter (Phase 3). Every way activities or wellness data reach runmate — the Garmin login, the
 // Apple Health Shortcut, file uploads, later the official Garmin API or Strava — implements ActivitySource and hands
 // over the normalised shapes below. Only lib/sources/ingest.ts turns them into rows; metrics and the plan read rows.
 
@@ -8,7 +8,7 @@ export interface SourceCapabilities {
   activities: boolean       // delivers activity summaries
   detailStreams: boolean    // delivers laps + per-sample streams
   dailyWellness: boolean    // delivers daily values (sleep, resting HR, HRV, …)
-  // pull: Runmate fetches (Garmin login, Strava). push: the source posts to Runmate (Shortcut, official Garmin API).
+  // pull: runmate fetches (Garmin login, Strava). push: the source posts to runmate (Shortcut, official Garmin API).
   // upload: the user hands over files.
   mode: 'pull' | 'push' | 'upload'
   history: boolean          // can fill the past, not only new activities

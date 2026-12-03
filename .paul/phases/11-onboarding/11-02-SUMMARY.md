@@ -4,7 +4,7 @@ plan: 02
 completed: 2026-11-18
 description: "Week review overlay short and to the point"
 type: Summary
-about: "Runmate"
+about: "runmate"
 ---
 
 

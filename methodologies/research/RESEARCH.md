@@ -38,7 +38,7 @@ Phase split (base/build/peak of pre-taper weeks): Daniels 25/50/25 · Pfitz-M 40
 
 Legend: **[B]** = from the method's book (to the best of my knowledge of the text; secondary reviews consulted where
 possible), **[P]** = peer-reviewed, **[D]** = my default where the source gives a range or nothing, **[S]** = clamped or
-shaped by Runmate's schema/safety limits.
+shaped by runmate's schema/safety limits.
 
 ### 2.1 Daniels (`daniels-marathon`, `daniels-half`)
 
@@ -154,7 +154,7 @@ volume-based aerobic training; Bosquet 2007 for the taper.
   primary peer-reviewed sources; the core idea (progressions expressed in % of race pace, specific long runs at 90–105 %
   of race pace) needs gap G-5 first.
 - **MAF / Maffetone (180 − age):** popular, but the HR formula is not supported by peer-reviewed validation, and it
-  conflicts with Runmate's one HR model (`hr.ts`, HFmax 200). Could be a "base only" template later.
+  conflicts with runmate's one HR model (`hr.ts`, HFmax 200). Could be a "base only" template later.
 - **Hansons Half-Marathon Method** (Humphrey 2014, VeloPress — verified to exist): easy to add as `hansons-half`
   following the same logic; left out to keep the set at 8 and because its plan tables could not be checked.
 

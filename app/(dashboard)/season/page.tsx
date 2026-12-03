@@ -135,7 +135,7 @@ function BaseBlockCard({ onChange }: { onChange: () => void }) {
       <div className="grid gap-3 text-sm">
         <p className="text-muted-foreground">{st.paused
           ? 'Pausiert: zwischen den Blöcken steht kein Plan.'
-          : 'Wo kein Zielblock plant, plant Runmate Grundlage: Umfang der letzten Wochen, höchstens 5 % mehr pro Woche bis zu deinem gehaltenen Umfang, eine Schlüsseleinheit, jede vierte Woche leichter. Immer 4 Wochen voraus.'}</p>
+          : 'Wo kein Zielblock plant, plant runmate Grundlage: Umfang der letzten Wochen, höchstens 5 % mehr pro Woche bis zu deinem gehaltenen Umfang, eine Schlüsseleinheit, jede vierte Woche leichter. Immer 4 Wochen voraus.'}</p>
         {!st.paused && (weeks.length ? (
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {weeks.map((w) => (

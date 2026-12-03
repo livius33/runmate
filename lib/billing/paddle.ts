@@ -1,5 +1,5 @@
 // Paddle Billing over plain fetch (Phase 4; no SDK). Paddle is the merchant of record: it runs the checkout, takes
-// the payment, handles VAT and sends the invoices. Runmate keeps one subscription row per user in sync (webhook.ts).
+// the payment, handles VAT and sends the invoices. runmate keeps one subscription row per user in sync (webhook.ts).
 // Docs: developer.paddle.com — webhooks/signature-verification, api-reference/subscriptions, customer-portal-sessions.
 import { createHmac, timingSafeEqual } from 'node:crypto'
 import { paddleApiBase, paddleEnvValid } from './config'
@@ -58,7 +58,7 @@ async function paddle<T>(path: string, body?: unknown, method: 'GET' | 'POST' | 
   return json.data
 }
 
-// The parts of Paddle's subscription entity Runmate reads.
+// The parts of Paddle's subscription entity runmate reads.
 export interface PaddleSubscription {
   id: string
   status: string                                         // active | trialing | past_due | paused | canceled

@@ -5,14 +5,14 @@ import type { Dict } from './de'
 export const en: Dict = {
   locale: 'en',
   meta: {
-    title: 'Runmate – a marathon plan built on real methodologies that adapts to what you actually ran',
+    title: 'runmate – a marathon plan built on real methodologies that adapts to what you actually ran',
     description:
-      'Training plans after Daniels, Pfitzinger, Hansons, Lydiard, 80/20 or the Norwegian model. Runmate compares plan and run every day and adapts by fixed rules you can read. Open source, self-hostable, data in the EU.',
-    pricingTitle: 'Pricing – Runmate',
+      'Training plans after Daniels, Pfitzinger, Hansons, Lydiard, 80/20 or the Norwegian model. runmate compares plan and run every day and adapts by fixed rules you can read. Open source, self-hostable, data in the EU.',
+    pricingTitle: 'Pricing – runmate',
     pricingDescription: 'Self-host for €0, use the hosted version for free or with Plus for €9 a month. Try Plus for 30 days, no card.',
-    methodsTitle: 'Training methodologies – Runmate',
-    methodsDescription: 'Every template Runmate builds plans from: phases, volume, intensity, adaptation rules and sources.',
-    ogAlt: 'Runmate: run to plan. The plan runs with you.',
+    methodsTitle: 'Training methodologies – runmate',
+    methodsDescription: 'Every template runmate builds plans from: phases, volume, intensity, adaptation rules and sources.',
+    ogAlt: 'runmate: run to plan. The plan runs with you.',
   },
   nav: {
     methods: 'Methods',
@@ -42,7 +42,7 @@ export const en: Dict = {
   },
   open: {
     title: 'Built while training for the 2026 Porto Marathon.',
-    body: 'Runmate grew out of a real marathon block: the plan every morning, the check every evening. What did not help was cut. What stayed is open – the code, the templates and the research notes behind every rule.',
+    body: 'runmate grew out of a real marathon block: the plan every morning, the check every evening. What did not help was cut. What stayed is open – the code, the templates and the research notes behind every rule.',
     templates: 'methodology templates',
     research: 'research notes behind the rules',
     hrModel: 'heart-rate model for every zone',
@@ -53,7 +53,7 @@ export const en: Dict = {
     title: 'Three steps to a plan',
     steps: [
       { title: 'Connect your data', text: 'Garmin login (experimental), Apple Health via a Shortcut, or import files: FIT, GPX, TCX or the Garmin export ZIP.' },
-      { title: 'Pick a method and a goal', text: 'Race, goal time, training days. Runmate measures your current volume and builds the block week by week.' },
+      { title: 'Pick a method and a goal', text: 'Race, goal time, training days. runmate measures your current volume and builds the block week by week.' },
       { title: 'Know what is next, every day', text: 'Today: session, pace, heart rate and why. After the run: plan vs. actual, and the rest of the week adapts.' },
     ],
   },
@@ -70,7 +70,7 @@ export const en: Dict = {
     ownText: 'Or build your own: every value of a template can be changed, the safety limits stay.',
     distances: { marathon: 'Marathon', half: 'Half marathon', '10k': '10K' },
     allTitle: 'All methods',
-    allSub: 'Runmate builds plans from these templates. Each names its sources and says where it simplifies.',
+    allSub: 'runmate builds plans from these templates. Each names its sources and says where it simplifies.',
     back: 'All methods',
     params: 'The template values',
     paramWeeks: 'Taper',
@@ -93,7 +93,7 @@ export const en: Dict = {
   },
   insights: {
     title: 'See whether your block is working.',
-    sub: 'Not just curves: Runmate sums up what is moving – volume against plan, longest run, pace at the same heart rate.',
+    sub: 'Not just curves: runmate sums up what is moving – volume against plan, longest run, pace at the same heart rate.',
   },
   race: {
     title: 'Planned all the way to the start line.',
@@ -137,15 +137,15 @@ export const en: Dict = {
       },
       {
         q: 'Is the Garmin connection official?',
-        a: 'No. Runmate signs in to Garmin Connect with your credentials, the way the Garmin app does. This is not an official API: it can break at any time and may violate Garmin’s terms of use. Your credentials are stored encrypted and never shown. Moving to the official Garmin API is planned; until then, file import always works.',
+        a: 'No. runmate signs in to Garmin Connect with your credentials, the way the Garmin app does. This is not an official API: it can break at any time and may violate Garmin’s terms of use. Your credentials are stored encrypted and never shown. Moving to the official Garmin API is planned; until then, file import always works.',
       },
       {
         q: 'Where is my data stored?',
         a: 'In the hosted version, in the EU (database in Frankfurt). Health data such as heart rate is processed only with your explicit consent, which you can withdraw at any time. You can export everything as a ZIP and delete your account with all its data. No advertising or tracking cookies.',
       },
       {
-        q: 'Does Runmate replace a coach or a doctor?',
-        a: 'No. Runmate is a training tool, not a medical device. Plans follow published methods and your data; they make no diagnosis and promise no outcome. If you have pain or symptoms, stop training and see a doctor.',
+        q: 'Does runmate replace a coach or a doctor?',
+        a: 'No. runmate is a training tool, not a medical device. Plans follow published methods and your data; they make no diagnosis and promise no outcome. If you have pain or symptoms, stop training and see a doctor.',
       },
       {
         q: 'Marathon only?',
@@ -157,13 +157,13 @@ export const en: Dict = {
       },
       {
         q: 'What does open source mean here?',
-        a: 'The code is licensed under the AGPL-3.0. You can run and change Runmate for free. Anyone offering a modified version publicly has to publish their code too.',
+        a: 'The code is licensed under the AGPL-3.0. You can run and change runmate for free. Anyone offering a modified version publicly has to publish their code too.',
       },
     ],
   },
   final: {
     title: 'Your next block starts Monday.',
-    sub: 'Pick a method, enter your race, and Runmate works out the weeks to the start line.',
+    sub: 'Pick a method, enter your race, and runmate works out the weeks to the start line.',
   },
   waitlist: {
     label: 'Email address',

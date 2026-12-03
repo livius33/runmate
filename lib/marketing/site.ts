@@ -38,7 +38,7 @@ export function pageMetadata(o: { title: string; description: string; locale: Lo
     description: o.description,
     alternates: o.alternates,
     openGraph: {
-      type: 'website', siteName: 'Runmate', title: o.title, description: o.description, url: abs(o.path),
+      type: 'website', siteName: 'runmate', title: o.title, description: o.description, url: abs(o.path),
       locale: o.locale === 'de' ? 'de_DE' : 'en_GB', alternateLocale: o.locale === 'de' ? ['en_GB'] : ['de_DE'],
     },
     twitter: { card: 'summary_large_image', title: o.title, description: o.description },

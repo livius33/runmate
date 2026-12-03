@@ -139,16 +139,16 @@ function explain(input: SkeletonInput, p: ReturnType<typeof peakFor>, Wg: number
   if (p.binding === 'history') {
     why.push(`Neu dazukommen dürfen höchstens ${pct(p.g - 1)} (${num(p.B * p.g)} km).`
       + (p.P > p.B ? ` In den letzten 12 Monaten hast du schon ${num(p.P)} km über vier Wochen gehalten – bis dahin darfst du zurück.` : '')
-      + ' Mehr als das plant Runmate nicht, solange du es nicht einmal gehalten hast.')
+      + ' Mehr als das plant runmate nicht, solange du es nicht einmal gehalten hast.')
   }
   if (p.binding === 'time') {
     why.push(`Bis zur Spitzenphase bleiben ${Wg} Wochen. Mit höchstens ${pct(p.nR)} pro Woche, solange du unter deinem bisherigen`
       + ` Umfang bleibst, und ${pct(p.n)} darüber, sind in dieser Zeit ${num(p.K)} km erreichbar.`)
   }
-  if (p.binding === 'absolute') why.push('Mehr als das Doppelte deines aktuellen Umfangs plant Runmate nie.')
+  if (p.binding === 'absolute') why.push('Mehr als das Doppelte deines aktuellen Umfangs plant runmate nie.')
   if (p.binding === 'template') why.push(`Die Vorlage begrenzt die Spitze auf ${num(v.peak.max_km ?? K)} km.`)
   if (p.binding === 'current') why.push('Die Spitze liegt nie unter dem, was du jetzt schon läufst.')
-  if (p.novice) why.push(`Als Einsteiger plant Runmate vorsichtiger: höchstens ${pct(p.g - 1)} neu und ${pct(p.n)} pro Woche.`)
+  if (p.novice) why.push(`Als Einsteiger plant runmate vorsichtiger: höchstens ${pct(p.g - 1)} neu und ${pct(p.n)} pro Woche.`)
   why.push('Warum so? Verletzungen hängen weniger an einer festen 10-%-Regel als daran, wie weit du über das hinausgehst, was dein'
     + ' Körper gewohnt ist. Deshalb richtet sich die Spitze nach deinem jetzigen und deinem schon gehaltenen Umfang, nicht nur nach dem Rennen.')
   return why

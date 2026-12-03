@@ -43,7 +43,7 @@ export function CalendarCard() {
             iPhone: Einstellungen → Kalender → Accounts → Account hinzufügen → Andere → Kalenderabo hinzufügen.
           </p>
           <p className="text-xs text-muted-foreground">
-            <b className="font-medium text-foreground">Änderungen kommen nicht an?</b> Runmate liefert jede Änderung sofort; Apple holt abonnierte
+            <b className="font-medium text-foreground">Änderungen kommen nicht an?</b> runmate liefert jede Änderung sofort; Apple holt abonnierte
             Kalender aber nur nach eigenem Takt ab. Mac: Rechtsklick auf „Runmate Training“ → Informationen → Automatisch aktualisieren: alle 5 Minuten.
             iPhone: Einstellungen → Apps → Kalender → Accounts → Datenabgleich → alle 15 Minuten.
           </p>

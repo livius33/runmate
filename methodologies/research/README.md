@@ -1,6 +1,6 @@
 # Research notes for the plan generator and the adaptation engine
 
-This folder holds the research behind Runmate's deterministic plan generator (Phase 7). **Files here are not
+This folder holds the research behind runmate's deterministic plan generator (Phase 7). **Files here are not
 templates.** `listMethodologies()` in `lib/plan/methodology/load.ts` reads every `*.md` directly in `methodologies/`
 (non-recursively, skipping `README.md`) as a template with a YAML header; anything in this subfolder is ignored by the
 loader and by the app. Write notes here, write templates one level up.

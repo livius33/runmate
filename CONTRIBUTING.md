@@ -1,6 +1,6 @@
-# Contributing to Runmate
+# Contributing to runmate
 
-Thanks for helping. Runmate is pre-release, so please open an issue before a larger change.
+Thanks for helping. runmate is pre-release, so please open an issue before a larger change.
 
 ## Workflow
 
@@ -24,7 +24,7 @@ Thanks for helping. Runmate is pre-release, so please open an issue before a lar
 
 ## Contributor License Agreement (CLA)
 
-Runmate is licensed under the AGPL-3.0, and the project may also offer it under other terms (for example for the hosted
+runmate is licensed under the AGPL-3.0, and the project may also offer it under other terms (for example for the hosted
 version). To keep that possible, every contributor signs a short CLA before the first pull request is merged: you keep
 the copyright in your contribution and grant the project a perpetual, worldwide, non-exclusive licence to use,
 modify, sublicense and relicense it. The CLA text and signing flow will be linked here before the repository is

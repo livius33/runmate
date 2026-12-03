@@ -107,7 +107,7 @@ in mehreren Stufen; die Vorlage zielt auf die mittlere Stufe mit sechs Läufen.
 
 Sechs Läufe, zwei Schlüsseleinheiten (z. B. Dienstag Intervalle, Freitag Renntempo bzw. Hügel), Sonntag langer Lauf
 locker. Die 80/20-Regel gilt bei Seiler und Fitzgerald nach **Zeit** bzw. Einheiten; nach Kilometern ist der lockere
-Anteil etwas kleiner, weil schnelle km kürzer dauern. Die Vorlage gibt Anteile nach km an (Runmate rechnet in km):
+Anteil etwas kleiner, weil schnelle km kürzer dauern. Die Vorlage gibt Anteile nach km an (runmate rechnet in km):
 82/6/12 im Aufbau entspricht nach Zeit etwa 85/15.
 
 ## Phasen
@@ -131,7 +131,7 @@ verpasste harte Einheit wandert höchstens drei Tage, mit zwei Tagen Abstand zur
 
 ## Typische Einheiten
 
-- **Lockerer Lauf:** 40–70 min, Nasenatmung möglich, unter der ersten Schwelle (Herzfrequenz-Zonen aus Runmates
+- **Lockerer Lauf:** 40–70 min, Nasenatmung möglich, unter der ersten Schwelle (Herzfrequenz-Zonen aus runmates
   HR-Modell).
 - **Intervalle:** 5 × 1000 m oder 6 × 3 min deutlich über der zweiten Schwelle, Trabpause gleich lang.
 - **Hügel:** 8 × 60–90 s bergauf, kräftig, Trab zurück.

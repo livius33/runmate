@@ -114,7 +114,7 @@ the sign-in page, in Settings and as AGB §3.
    - prices, domain, Paddle withdrawal flow, liability clause.
 2. **Yearly plan renewal:** under §309 Nr. 9 BGB, after the first year a consumer contract may only continue month to
    month, but Paddle renews yearly. This needs a rule (pro-rata refund) and legal review.
-3. **§312k confirmation in text form (email):** the confirmation is shown on screen; Runmate sends no email. Check
+3. **§312k confirmation in text form (email):** the confirmation is shown on screen; runmate sends no email. Check
    whether Paddle's cancellation email is enough, otherwise add a mailer.
 4. Plus price (10 €/99 € assumed in `lib/billing/config.ts` PRICE_LABEL) and the feature split.
 5. Buying during the trial ends the trial; the remaining days are not carried over. OK?

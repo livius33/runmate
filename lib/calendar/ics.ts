@@ -44,7 +44,7 @@ export function eventDescription(s: PlanSession) {
   const st = sessionStructure(s)
   if (st) lines.push('', ...describeStructure(st))
   if (s.notes) lines.push('', s.notes)
-  lines.push('', 'Runmate: https://runmate.dev')
+  lines.push('', 'runmate: https://runmate.dev')
   return lines.join('\n')
 }
 

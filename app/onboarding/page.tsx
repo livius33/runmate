@@ -55,7 +55,7 @@ export default function OnboardingPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-semibold tracking-tight">Willkommen bei Runmate</h1>
+        <h1 className="text-xl font-semibold tracking-tight">Willkommen bei runmate</h1>
         <p className="mt-1 text-sm text-muted-foreground">Ein paar Schritte, dann steht dein erster Plan. Alles lässt sich später in den Einstellungen ändern.</p>
       </div>
       <ol className="flex flex-wrap gap-2 text-xs" aria-label="Fortschritt">
@@ -96,7 +96,7 @@ function ConsentStep({ onNext }: { onNext: () => void }) {
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground">
-        Runmate arbeitet mit Herzfrequenz, Schlaf und Gewicht – das sind Gesundheitsdaten. Dafür brauchen wir deine
+        runmate arbeitet mit Herzfrequenz, Schlaf und Gewicht – das sind Gesundheitsdaten. Dafür brauchen wir deine
         ausdrückliche Einwilligung, getrennt von den AGB. Du kannst sie jederzeit in den Einstellungen widerrufen.
       </p>
       <HealthConsentCard />
@@ -186,7 +186,7 @@ function ProfileStep({ view, busy, onSave }: { view: View; busy: boolean; onSave
           </label>
           <label className="grid gap-1 text-sm">Längster Lauf der letzten 4 Wochen (optional)
             <input inputMode="decimal" className={box} value={longest} onChange={(e) => setLongest(e.target.value)} placeholder="in km, z. B. 12" />
-            <span className="text-xs text-muted-foreground">Von dort wächst dein Longrun, solange Runmate noch keine Läufe von dir kennt.</span>
+            <span className="text-xs text-muted-foreground">Von dort wächst dein Longrun, solange runmate noch keine Läufe von dir kennt.</span>
           </label>
           <label className="grid gap-1 text-sm">Lauferfahrung
             <select className={box} value={experience} onChange={(e) => setExperience(e.target.value as Experience | '')}>
@@ -231,7 +231,7 @@ function SourceStep({ busy, onNext, onSkip }: { busy: boolean; onNext: () => voi
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground">
         Woher sollen deine Läufe kommen? Verbinde eine Quelle oder lade Dateien hoch (z. B. den Garmin-Export). Mit deinen
-        bisherigen Läufen misst Runmate deinen aktuellen Umfang, statt ihn zu schätzen. Das geht auch später in den Einstellungen.
+        bisherigen Läufen misst runmate deinen aktuellen Umfang, statt ihn zu schätzen. Das geht auch später in den Einstellungen.
       </p>
       {pull.map((s) => <GarminSource key={s.id} source={s} />)}
       <HealthCard otherRunSource={otherRunSource} />
@@ -313,7 +313,7 @@ function GoalStep({ view, busy, onLive, onBase }: { view: View; busy: boolean; o
         <button onClick={() => setMode('race')} aria-pressed={mode === 'race'}
           className={cn('rounded-2xl border p-4 text-left', mode === 'race' ? 'border-brand bg-brand-soft' : 'border-border bg-card')}>
           <span className="block text-sm font-semibold">Auf ein Rennen hin</span>
-          <span className="mt-1 block text-xs text-muted-foreground">Rennen, Zielzeit und Methode wählen; Runmate rechnet den Plan bis zum Renntag.</span>
+          <span className="mt-1 block text-xs text-muted-foreground">Rennen, Zielzeit und Methode wählen; runmate rechnet den Plan bis zum Renntag.</span>
         </button>
         <button onClick={() => setMode('base')} aria-pressed={mode === 'base'}
           className={cn('rounded-2xl border p-4 text-left', mode === 'base' ? 'border-brand bg-brand-soft' : 'border-border bg-card')}>
@@ -325,7 +325,7 @@ function GoalStep({ view, busy, onLive, onBase }: { view: View; busy: boolean; o
       {mode === 'base' && (
         <Card title="Grundlage ohne Ziel">
           <p className="text-sm text-muted-foreground">
-            Ab {longDate(view.nextMonday)} plant Runmate immer vier Wochen voraus: Umfang auf dem Niveau deiner letzten
+            Ab {longDate(view.nextMonday)} plant runmate immer vier Wochen voraus: Umfang auf dem Niveau deiner letzten
             Wochen{view.hasRuns ? '' : ` (bis Läufe da sind: ${view.athlete?.weeklyKm ?? 30} km aus deinem Profil)`}, höchstens 5 % mehr pro Woche.
             Sobald du ein Rennen anlegst und einen Plan übernimmst, löst er die Grundlage ab.
           </p>

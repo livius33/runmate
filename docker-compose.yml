@@ -1,4 +1,4 @@
-# Self-host with Docker Compose: Postgres + Runmate + the daily sync. See docs/SELF-HOST.md.
+# Self-host with Docker Compose: Postgres + runmate + the daily sync. See docs/SELF-HOST.md.
 #   cp .env.example .env   # fill in Clerk keys, ENCRYPTION_KEY, CRON_SECRET, POSTGRES_PASSWORD
 #   docker compose up -d   # http://localhost:3000
 services:

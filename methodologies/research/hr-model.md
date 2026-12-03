@@ -33,7 +33,7 @@ Written 2026-12-02. Closes decision 41 (the note that `LTHR_ZONES_ENABLED` waits
   [0.85, 0.90, 0.95, 1.0] gives exactly Z1–Z4 and merges 5a–c into Z5. **Do not use Friel's bike shares** (81/89/93/99) —
   the code correctly does not. Caveats in 3.3 (race caps stay HFmax-based; threshold work sits on the Z4/Z5 border).
 - **Karvonen (%HRR)** = HRrest + p·(HFmax − HRrest); %HRR tracks %VO2R (Swain & Leutholtz 1997). It is a valid third
-  anchor, but no source defines *running* zone boundaries in %HRR that match Runmate's five zones; ACSM intensity
+  anchor, but no source defines *running* zone boundaries in %HRR that match runmate's five zones; ACSM intensity
   bands (Garber et al. 2011) are the only published %HRR cut-offs. Product decision, see 3.4.
 
 ---
@@ -133,7 +133,7 @@ Not covered by evidence: the 24-month window and the filter thresholds; a true m
 | Z2 | 85–89 | 0.85·L … < 0.90·L | yes (integer % boundaries) |
 | Z3 | 90–94 | 0.90·L … < 0.95·L | yes |
 | Z4 | 95–99 | 0.95·L … < 1.00·L | yes |
-| Z5 | 5a 100–102, 5b 103–106, 5c > 106 | ≥ 1.00·L | yes, sub-zones merged (acceptable: Runmate has five zones) |
+| Z5 | 5a 100–102, 5b 103–106, 5c > 106 | ≥ 1.00·L | yes, sub-zones merged (acceptable: runmate has five zones) |
 
 **Verdict: the implementation matches Friel's running zones.** Rounding `Math.round(L·share)` can move a boundary by
 ≤ 1 bpm, which is inside any source's precision. The code comment should cite the blog/TrainingPeaks guide as well as
@@ -141,7 +141,7 @@ the book.
 
 ### 3.3 Caveats before enabling
 
-1. **Labels.** Friel's Z4 is "sub-threshold", Z5a "super-threshold"; LTHR itself is the bottom of Z5. Runmate's Z4
+1. **Labels.** Friel's Z4 is "sub-threshold", Z5a "super-threshold"; LTHR itself is the bottom of Z5. runmate's Z4
    label "Schwelle" is fine, but `blockHrCap()` uses `hrZones()[3].max` (= LTHR in this model) as the cap of
    threshold work — consistent with Friel (threshold sessions at or just below LTHR), stricter than the HFmax model
    (0.85·HFmax).
@@ -155,7 +155,7 @@ the book.
 ### 3.4 Karvonen as a third model (decision, not implemented)
 
 The same bpm boundaries as the HFmax model, expressed in %HRR for HFmax 190 / rest 60, are [0.49, 0.58, 0.67, 0.78] —
-i.e. Runmate's Z2 top (71 % HFmax) is "moderate" by ACSM in both scales. A `hrr` model would move every boundary up for
+i.e. runmate's Z2 top (71 % HFmax) is "moderate" by ACSM in both scales. A `hrr` model would move every boundary up for
 runners with a low resting HR (rest 40: Z2 top 135 → 140 bpm with the same %HRR). There is no running-specific source for
 five %HRR boundaries; the options are (a) do not add it, (b) add it with the ACSM bands as Z1–Z4 boundaries
 [0.40, 0.60, 0.75, 0.89] — the 0.75 split is **convention**, not ACSM. Recommendation: (a) until resting HR is

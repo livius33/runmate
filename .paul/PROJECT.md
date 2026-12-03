@@ -1,14 +1,14 @@
 ---
 description: "Open-source running-training web app: plan generator, adaptive plan, analysis; self-host free, hosted at runmate.dev"
 type: Project
-about: "Runmate"
+about: "runmate"
 ---
 
-# Runmate
+# runmate
 
 ## What This Is
 
-Runmate is a running-training web app. It imports activities (Garmin, Apple Health, files), builds a training plan
+runmate is a running-training web app. It imports activities (Garmin, Apple Health, files), builds a training plan
 from fixed and documented rules, compares plan and actual runs, and adapts the plan with a reason for every change.
 Two products from one codebase: the public AGPL-3.0 repo to clone and self-host, and the hosted app at runmate.dev
 with a landing page for people who do not want to run a server. The UI is in German.

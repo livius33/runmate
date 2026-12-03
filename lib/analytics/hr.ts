@@ -11,7 +11,7 @@ export const hrMax = (p: HrModel = profile()) => p.hrMax
 export const hrRest = (p: HrModel = profile()) => p.hrRest
 
 const NAMES = [['Z1', 'Regeneration'], ['Z2', 'Grundlage'], ['Z3', 'Aerob'], ['Z4', 'Schwelle'], ['Z5', 'VO2max']] as const
-// Zone limits as shares of the anchor. 'hrmax': the shares Runmate always used (research paces.md §2.1).
+// Zone limits as shares of the anchor. 'hrmax': the shares runmate always used (research paces.md §2.1).
 // 'lthr': Friel's running zones as shares of lactate-threshold HR (Friel 2009, The Triathlete's Training Bible).
 const SHARES = { hrmax: [0.65, 0.71, 0.775, 0.85], lthr: [0.85, 0.90, 0.95, 1.0] } as const
 
