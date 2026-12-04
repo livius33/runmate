@@ -31,6 +31,13 @@ export const userProfile = pgTable('user_profile', {
   easyPace: text('easy_pace'),
   timezone: text('timezone'),
   locale: text('locale'),
+  // Own or Garmin zone limits (lower limits of Z2..Z5, bpm); all null = zones derived from the zone model.
+  zone2Floor: integer('zone2_floor'),
+  zone3Floor: integer('zone3_floor'),
+  zone4Floor: integer('zone4_floor'),
+  zone5Floor: integer('zone5_floor'),
+  zonesSource: text('zones_source'),             // 'own' | 'garmin'
+  zonesAt: integer('zones_at'),                  // unix seconds of the last change
   updatedAt: integer('updated_at').notNull().default(unixNow),
 })
 

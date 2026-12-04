@@ -104,9 +104,7 @@ export function ProfileCard() {
         </div>
       </form>
       <p className="mt-4 text-xs text-muted-foreground">
-        Zonen{data.resolved.zoneModelUsed === 'lthr' ? ' (LTHR)' : ' (HFmax)'}:{' '}
-        {data.zones.map((z) => `${z.name} ${z.min}–${z.max === 999 ? '…' : z.max}`).join(' · ')}
-        {' · '}Marathon-Block unter {data.raceHr.marathon.cap}
+        Marathon-Block unter {data.raceHr.marathon.cap} (Pulszonen: siehe unten)
         {exampleFields.length > 0 && <span className="block">Noch Beispielwerte, bis du sie einträgst: {exampleFields.map((f) => f.label).join(', ')}</span>}
         <span className="block">HFmax {data.resolved.hrMax}: {describeHrMax(data.resolved).source}.{describeHrMax(data.resolved).note ? ` ${describeHrMax(data.resolved).note}` : ''}</span>
       </p>

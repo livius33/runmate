@@ -12,6 +12,7 @@ import type { PlanSession } from '@/lib/plan/types'
 import { todayLocal } from '@/lib/dates'
 import { isMissingTable, loadStoredNights, saveNights } from '@/lib/wellness/store'
 import { wellnessStep } from '@/lib/wellness/sync'
+import { GARMIN_MAX_HR_KEY, saveGarminZones } from '@/lib/profile-store'
 import { storeDetail, upsertSummary } from './ingest'
 import { connectedPullSources } from './registry'
 import { SourceError, type ActivitySource, type LastSync, type SourceErrorCode, type SourceId, type SyncResult } from './types'
@@ -107,6 +108,19 @@ export async function syncSource(src: ActivitySource, { days = 28, enrichLimit =
         today: todayLocal(), nowS: Math.floor(Date.now() / 1000), dayOf: (d: Date) => todayLocal(d), fetchNight,
         load: loadStoredNights, save: (nights) => saveNights(src.meta.id, nights),
       }), isMissingTable, `${src.meta.id} wellness`)
+    }
+    // The runner's zones from the source's profile (kept only while they have no own zones). Never fails the sync.
+    if (src.fetchHrZones) {
+      try {
+        const z = await src.fetchHrZones()
+        if (z) {
+          const done = await saveGarminZones(z.floors, z.factory)
+          r.log.push(`${src.meta.id} zones: ${done === 'save' ? 'stored' : done === 'clear' ? 'factory zones removed' : z.factory ? 'factory zones ignored' : 'own zones kept'}`)
+          await setSettingJson(GARMIN_MAX_HR_KEY, z.maxHr)   // shown next to the zones when it differs from the HFmax
+        }
+      } catch (err) {
+        r.log.push(`${src.meta.id} zones failed (${err instanceof SourceError ? err.code : 'unknown'})`)
+      }
     }
     const { log: _, ...summary } = r
     const gap = lost ? { error: `${lost} ${lost === 1 ? 'Aktivität konnte' : 'Aktivitäten konnten'} nicht gespeichert werden.`, errorCode: 'unknown' as const } : {}

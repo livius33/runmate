@@ -78,6 +78,13 @@
       "when": 1795286365888,
       "tag": "0010_job_state",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796381838850,
+      "tag": "0011_hr-zones-own",
+      "breakpoints": true
     }
   ]
 }

@@ -5,6 +5,7 @@ import type { SourcesResponse } from '@/lib/sources/types'
 import { CalendarCard } from '@/components/settings/CalendarCard'
 import { HealthCard } from '@/components/settings/HealthCard'
 import { ProfileCard } from '@/components/settings/ProfileCard'
+import { ZonesCard } from '@/components/settings/ZonesCard'
 import { GarminSource } from '@/components/settings/GarminSource'
 import { ImportCard } from '@/components/settings/ImportCard'
 import { BillingCard } from '@/components/settings/BillingCard'
@@ -29,6 +30,7 @@ export default function SettingsPage() {
 
       <BillingCard />
       <ProfileCard />
+      <ZonesCard />
       <CalendarCard />
 
       <section id="datenquellen" className="scroll-mt-20 space-y-4">
