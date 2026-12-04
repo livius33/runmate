@@ -87,6 +87,8 @@ export const garminLoginSource: ActivitySource = {
     capabilities: { activities: true, detailStreams: true, dailyWellness: true, mode: 'pull', history: true, runs: true },
   },
 
+  consent: CONSENT_TEXT,
+
   async status(): Promise<SourceStatus> {
     const s = await garminAccountStatus()
     const at = (t: number | null) => (t ? new Date(t * 1000).toISOString() : null)

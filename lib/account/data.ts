@@ -32,6 +32,7 @@ export function userTables(): UserTableEntry[] {
 // Never exported: encrypted credentials and sessions, and the secret link tokens (they would grant access).
 export const SECRET_COLUMNS: Record<string, string[]> = {
   garmin_accounts: ['usernameEnc', 'passwordEnc', 'sessionEnc'],
+  polar_accounts: ['tokenEnc'],
   link_tokens: ['token'],
 }
 

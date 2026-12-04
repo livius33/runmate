@@ -1,8 +1,10 @@
 'use client'
 
-// The Garmin login source: connect with consent, its state (incl. clear error messages), sync and full history.
-// Credentials go to the server once, are stored encrypted and never shown again.
-import { useState } from 'react'
+// A pull source's card (Garmin login, Polar): connect with consent, its state (incl. clear error messages), sync and,
+// where the source has one, the full history. Garmin login: credentials go to the server once, are stored encrypted and
+// never shown again. OAuth sources (Polar): consent here, then the vendor's own page; the callback returns to Settings
+// with ?quelle=<id>&verbunden=1 or &fehler=<message>.
+import { useEffect, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { AlertCircle, CheckCircle, Database, RefreshCw } from 'lucide-react'
 import { formatDistanceToNow } from 'date-fns'
@@ -28,7 +30,48 @@ async function call<T>(url: string, init?: RequestInit): Promise<T> {
   return d as T
 }
 
+function OAuthConnect({ source }: { source: SourceInfo }) {
+  const [consent, setConsent] = useState(false)
+  const start = useMutation({
+    mutationFn: () => call<{ url: string }>(`/api/sources/${source.id}/authorize`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ consent }),
+    }),
+    onSuccess: (d) => { window.location.assign(d.url) },
+  })
+  return (
+    <div className="grid gap-2 rounded-lg border border-border p-3 text-xs">
+      <label className="flex items-start gap-2 text-muted-foreground">
+        <input type="checkbox" className="mt-0.5" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+        <span className="grid gap-1">{(source.consent ?? []).map((t) => <span key={t}>{t}</span>)}</span>
+      </label>
+      <button onClick={() => start.mutate()} disabled={start.isPending || start.isSuccess || !consent} className="w-fit rounded-md bg-brand px-3 py-1.5 text-white disabled:opacity-50">
+        {start.isPending || start.isSuccess ? 'Leite weiter…' : `Mit ${source.label} verbinden`}
+      </button>
+      {start.isError && <p className="text-red-400">{(start.error as Error).message}</p>}
+    </div>
+  )
+}
+
+// The outcome of an OAuth round trip for this source, read once from the URL and then removed from it.
+function useOAuthOutcome(id: string): { ok: boolean; message: string } | null {
+  const [outcome, setOutcome] = useState<{ ok: boolean; message: string } | null>(null)
+  useEffect(() => {
+    const url = new URL(window.location.href)
+    if (url.searchParams.get('quelle') !== id) return
+    const error = url.searchParams.get('fehler')
+    setOutcome(error ? { ok: false, message: error.slice(0, 300) } : { ok: true, message: 'Verbunden. Synchronisiere jetzt, um die letzten Einheiten zu laden.' })
+    for (const k of ['quelle', 'verbunden', 'fehler']) url.searchParams.delete(k)
+    window.history.replaceState(null, '', url.toString())
+  }, [id])
+  return outcome
+}
+
 function ConnectForm({ source, onDone }: { source: SourceInfo; onDone: () => void }) {
+  if (source.auth === 'oauth') return <OAuthConnect source={source} />
+  return <CredentialsForm source={source} onDone={onDone} />
+}
+
+function CredentialsForm({ source, onDone }: { source: SourceInfo; onDone: () => void }) {
   const qc = useQueryClient()
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
@@ -86,6 +129,8 @@ export function GarminSource({ source }: { source: SourceInfo }) {
     onError: (err: Error) => setHistory(err.message),
   })
 
+  const outcome = useOAuthOutcome(source.id)
+  const oauth = source.auth === 'oauth'
   const err = source.status.error
   const last = source.lastSync
   return (
@@ -100,6 +145,7 @@ export function GarminSource({ source }: { source: SourceInfo }) {
         {!connected && <span className="flex items-center gap-1.5 text-xs text-muted-foreground"><AlertCircle className="h-3.5 w-3.5" /> Nicht verbunden</span>}
       </div>
       <p className="text-sm text-muted-foreground">{source.description}</p>
+      {outcome && <p className={`rounded-lg px-3 py-2 text-xs ${outcome.ok ? 'bg-green-500/10 text-green-500' : 'bg-red-500/10 text-red-400'}`}>{outcome.message}</p>}
       {err && <p className="rounded-lg bg-red-500/10 px-3 py-2 text-xs text-red-400">{err.message}</p>}
 
       {!connected || editing ? (
@@ -110,11 +156,13 @@ export function GarminSource({ source }: { source: SourceInfo }) {
             <button onClick={() => sync.mutate()} disabled={sync.isPending} className="flex items-center gap-1.5 rounded-md bg-secondary px-3 py-1.5 hover:bg-secondary/80 disabled:opacity-50">
               <RefreshCw className={`h-3.5 w-3.5 ${sync.isPending ? 'animate-spin' : ''}`} /> Synchronisieren
             </button>
-            <button onClick={() => full.mutate()} disabled={full.isPending} className="flex items-center gap-1.5 rounded-md bg-secondary px-3 py-1.5 hover:bg-secondary/80 disabled:opacity-50">
-              <Database className={`h-3.5 w-3.5 ${full.isPending ? 'animate-pulse' : ''}`} /> Gesamte Historie laden
-            </button>
-            <button onClick={() => setEditing(true)} className="rounded-md px-3 py-1.5 text-muted-foreground hover:bg-secondary/60">Zugangsdaten ändern</button>
-            <button onClick={() => disconnect.mutate()} disabled={disconnect.isPending} className="rounded-md px-3 py-1.5 text-muted-foreground hover:bg-secondary/60">Trennen und Zugangsdaten löschen</button>
+            {source.capabilities.history && (
+              <button onClick={() => full.mutate()} disabled={full.isPending} className="flex items-center gap-1.5 rounded-md bg-secondary px-3 py-1.5 hover:bg-secondary/80 disabled:opacity-50">
+                <Database className={`h-3.5 w-3.5 ${full.isPending ? 'animate-pulse' : ''}`} /> Gesamte Historie laden
+              </button>
+            )}
+            <button onClick={() => setEditing(true)} className="rounded-md px-3 py-1.5 text-muted-foreground hover:bg-secondary/60">{oauth ? 'Neu verbinden' : 'Zugangsdaten ändern'}</button>
+            <button onClick={() => disconnect.mutate()} disabled={disconnect.isPending} className="rounded-md px-3 py-1.5 text-muted-foreground hover:bg-secondary/60">{oauth ? 'Trennen' : 'Trennen und Zugangsdaten löschen'}</button>
           </div>
           {sync.isError && <p className="text-xs text-red-400">{(sync.error as Error).message}</p>}
           {sync.isSuccess && sync.data.remaining > 0 && (

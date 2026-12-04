@@ -106,6 +106,9 @@ Policy §6.6) and to their device's own API (Garmin, Polar, …). Revisit only a
   through the existing parser (`lib/sources/file/`); `fetchNight` maps Nightly Recharge + sleep to `WellnessNight`.
   Fits the contract without changes. Effort: medium (≈ Garmin-login size, minus the login hacks).
 - **Recommendation: priority 2** (first fully self-serve official source with HRV).
+- **Built (Dec 2026):** `lib/sources/polar/` — OAuth via `/api/sources/polar/authorize|callback`, exercises of the last
+  30 days, FIT detail, nights from sleep + Nightly Recharge; no webhook yet (daily cron + manual sync). Offered only
+  when `POLAR_CLIENT_ID`/`POLAR_CLIENT_SECRET` are set. Open: Polar attribution in the activity views (§3.1.5).
 
 ## 3. Garmin Connect Developer Program
 

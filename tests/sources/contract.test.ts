@@ -15,11 +15,17 @@ import { runAsUser } from '@/lib/server/scope'
 import { useFakeDb, rowOf } from '../scope/fake-db'
 import { fitFile, garminExportZip, gpxFile, RUN, tcxFile } from './fixtures'
 import { installFakeGarmin, listActivity, sleepNight } from './garmin-fake'
+import { exercise, installFakePolar, rechargeJson, sleepJson } from './polar-fake'
+
+// Polar is offered only with an AccessLink client; set before the sources are collected below (meta.available).
+process.env.POLAR_CLIENT_ID = 'test-client'
+process.env.POLAR_CLIENT_SECRET = 'test-secret'
 
 const asUser = <T>(fn: () => Promise<T>) => runAsUser('user-a', fn, { profile: null })
 
 let fake: ReturnType<typeof useFakeDb>
 let garmin: ReturnType<typeof installFakeGarmin>
+let polar: ReturnType<typeof installFakePolar>
 beforeAll(() => {
   process.env.ENCRYPTION_KEY = randomBytes(32).toString('base64')
   garmin = installFakeGarmin()
@@ -30,14 +36,24 @@ beforeAll(() => {
   const day = rowOf(healthDays, { userId: 'user-a', date: '2026-05-10', sleepMin: 450, restingHr: 48, hrvMs: 61.5, steps: 9000, activeKcal: 600, weightKg: 70, source: 'apple-health', updatedAt: 0 })
   const night = rowOf(wellnessDays, { userId: 'user-a', date: '2026-05-10', source: 'garmin', sleepS: 27000, hrvAvg: 60, hrvStatus: 'BALANCED', rhr: 48, rhrSource: 'night', fetchedAt: 0 })
   garmin.sleep['2026-05-10'] = sleepNight()
+  polar = installFakePolar()
+  polar.exercises = [
+    exercise(0, '2026-05-01T07:00:00', 'RUNNING', 'ROAD_RUNNING'), exercise(1, '2026-05-02T07:00:00', 'RUNNING', 'TRAIL_RUNNING'),
+    exercise(2, '2026-05-03T07:00:00', 'OTHER', 'STRENGTH_TRAINING'), exercise(3, '2026-05-04T07:00:00', 'WALKING'),
+    exercise(4, '2026-05-05T07:00:00', 'CYCLING', 'ROAD_BIKING'), exercise(5, '2026-05-06T07:00:00', 'RUNNING', 'TREADMILL_RUNNING'),
+  ]
+  polar.sleep['2026-05-10'] = sleepJson()
+  polar.recharge['2026-05-10'] = rechargeJson()
+  const polarAccount = [encrypt('polar-test-token'), '4242']
   fake = useFakeDb((q) => {
+    if (/from "polar_accounts"/.test(q.sql)) return q.sql.startsWith('select "token_enc"') ? [polarAccount] : [[null, 1, null, null, null]]
     if (/from "garmin_accounts"/.test(q.sql)) return q.sql.startsWith('select "user_id", "username_enc"') ? [account] : [[null, null, null, null, null]]
     if (/from "health_days"/.test(q.sql)) return q.params.includes('2026-05-10') ? [day] : []
     if (/from "wellness_days"/.test(q.sql)) return q.params.includes('2026-05-10') ? [night] : []
     return []
   })
 })
-afterAll(() => { fake.restore(); garmin.restore() })
+afterAll(() => { fake.restore(); garmin.restore(); polar.restore() })
 
 // What each source delivers from its fixtures: summaries and details.
 async function deliveries(s: ActivitySource): Promise<{ summaries: ActivitySummary[]; details: ActivityDetail[] }> {

@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server'
 import { SOURCES } from '@/lib/sources/registry'
 import { loadLastSync, safeError, type LastSync } from '@/lib/sources/sync'
-import { CONSENT_TEXT } from '@/lib/sources/garmin-login'
 import { withUser } from '@/lib/server/scope'
 
 export const runtime = 'nodejs'
@@ -15,7 +14,7 @@ export const GET = withUser(async () => {
       s.status().catch((err) => ({ connected: false, lastSyncAt: null, error: { ...pick(safeError(err)), at: null } })),
       pull ? loadLastSync(s.meta.id) : Promise.resolve(null),
     ])
-    return { ...s.meta, status, lastSync, ...(s.meta.auth === 'credentials' ? { consent: CONSENT_TEXT } : {}) }
+    return { ...s.meta, status, lastSync, ...(s.consent ? { consent: s.consent } : {}) }
   }))
   const syncable = sources.filter((s) => s.available && s.capabilities.mode === 'pull' && s.status.connected)
   const lastSync = syncable.map((s) => s.lastSync).filter((l): l is LastSync => !!l).sort((a, b) => b.at.localeCompare(a.at))[0] ?? null

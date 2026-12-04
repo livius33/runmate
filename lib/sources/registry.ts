@@ -2,11 +2,12 @@
 // lib/sources/ and list it here; Settings, sync, cron and import pick it up from its metadata.
 import { garminLoginSource } from './garmin-login'
 import { garminApiSource } from './garmin-api'
+import { polarSource } from './polar'
 import { appleHealthSource } from './apple-health'
 import { fileSource } from './file'
 import type { ActivitySource, SourceId } from './types'
 
-export const SOURCES: ActivitySource[] = [garminLoginSource, garminApiSource, appleHealthSource, fileSource]
+export const SOURCES: ActivitySource[] = [garminLoginSource, polarSource, garminApiSource, appleHealthSource, fileSource]
 
 export function source(id: SourceId): ActivitySource | null {
   return SOURCES.find((s) => s.meta.id === id) ?? null

@@ -13,6 +13,7 @@ import { billingEnabled } from '@/lib/billing/config'
 import { loadSubscription } from '@/lib/billing/access'
 import { cancelCurrent, type CancelResult } from '@/lib/billing/cancel'
 import { deleteUserData } from './data'
+import { revokePolar } from '@/lib/sources/polar'
 
 export interface DeleteOptions {
   deleteClerkUser: boolean        // false when Clerk sent user.deleted
@@ -57,6 +58,8 @@ export async function deleteAccount(opts: DeleteOptions): Promise<{ ok: true; ta
       paddleSubscriptionIds: sql`(select array_agg(distinct x) from unnest(coalesce(${deletedUsers.paddleSubscriptionIds}, '{}'::text[]) || coalesce(excluded.paddle_subscription_ids, '{}'::text[])) as x)`,
     },
   })
+  // Polar API agreement §3.3: de-register at Polar (revokes the token) before the row goes; never blocks the deletion.
+  await revokePolar()
   const tables = await deleteUserData()
   if (opts.deleteClerkUser) {
     const { clerkClient } = await import('@clerk/nextjs/server')

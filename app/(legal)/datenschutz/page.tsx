@@ -70,6 +70,14 @@ export default function DatenschutzPage() {
           Datenschutzerklärung. Es handelt sich nicht um eine offizielle Garmin-Schnittstelle.
         </li>
         <li>
+          <b>Polar Flow (offizielle Schnittstelle AccessLink):</b> Wenn du Polar verbindest, erhalten wir von der Polar
+          Electro Oy nach deiner Freigabe auf der Polar-Seite einen Zugangsschlüssel (verschlüsselt gespeichert, AES-256-GCM)
+          und rufen damit deine Trainingseinheiten samt FIT-Dateien sowie Schlaf- und Nightly-Recharge-Werte (HRV,
+          Herzfrequenz in der Nacht) ab. Wir speichern diese Daten dauerhaft in deinem Konto, bis du sie oder dein Konto
+          löschst. Beim Trennen melden wir dich bei Polar ab, der Schlüssel wird ungültig und gelöscht. Polar ist nicht unser
+          Auftragsverarbeiter; für die Daten bei Polar gilt Polars Datenschutzerklärung.
+        </li>
+        <li>
           <b>Apple Health:</b> Ein iOS-Kurzbefehl auf deinem Gerät sendet Tageswerte und Trainings an deinen privaten Link.
           Apple erhält dabei nichts von uns.
         </li>
