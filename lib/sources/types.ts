@@ -2,7 +2,7 @@
 // Apple Health Shortcut, file uploads, later the official Garmin API or Strava — implements ActivitySource and hands
 // over the normalised shapes below. Only lib/sources/ingest.ts turns them into rows; metrics and the plan read rows.
 
-export type SourceId = 'garmin' | 'garmin-api' | 'apple-health' | 'file' | (string & {})
+export type SourceId = 'garmin' | 'garmin-api' | 'polar' | 'apple-health' | 'file' | (string & {})
 
 export interface SourceCapabilities {
   activities: boolean       // delivers activity summaries
@@ -151,10 +151,12 @@ export type ListQuery = { since: Date } | { page: number; pageSize: number }
 export interface ActivitySource {
   meta: SourceMeta
   status(): Promise<SourceStatus>
-  // Source-specific input: { username, password, consent } for credentials, { code } for an OAuth callback.
+  // Source-specific input: { username, password, consent } for credentials, { code, redirectUri, consent } for an OAuth callback.
   connect?(input: unknown): Promise<SourceStatus>
-  // OAuth sources: where to send the user; `state` comes back with the callback.
-  authorizeUrl?(state: string): string
+  // OAuth sources: where to send the user; `state` comes back with the callback, which must use the same redirectUri.
+  authorizeUrl?(state: string, redirectUri: string): string
+  // German consent text shown in Settings before connecting (credentials and OAuth sources).
+  consent?: string[]
   disconnect(): Promise<void>
   // Newest first. `since` = everything started at or after it; `page` = one page of the full history.
   listActivities?(q: ListQuery): Promise<{ items: ActivitySummary[]; hasMore: boolean }>

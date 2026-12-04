@@ -2,7 +2,7 @@
 
 **Name:** The product is always written `runmate` — lowercase, one word, also at the start of a sentence and in titles. Never RunMate/Runmate/RUNMATE (enforced by `tests/naming.test.ts`).
 
-Adaptive running-plan app: activity data in (Garmin login, Apple Health, file import — all behind one adapter), a training plan generated from methodology templates and adapted
+Adaptive running-plan app: activity data in (Garmin login, Polar, Apple Health, file import — all behind one adapter), a training plan generated from methodology templates and adapted
 by a rule engine out. UI is German; code, comments and docs are English.
 
 - **Stack:** Next.js 15 App Router, TypeScript, Tailwind CSS, Drizzle ORM, Neon Postgres, Clerk auth, Vercel hosting.
@@ -24,7 +24,9 @@ lib/billing/              — entitlements (pure), access (server checks), Paddl
 lib/legal/, lib/account/  — Art. 9 consent + intake gate; export / deletion over every user table, Svix verification
 lib/sources/              — data sources: types.ts (ActivitySource contract), registry.ts, ingest.ts (the only writer of
                            source activities; dedupe.ts), sync.ts; garmin-login/ (unofficial, per user, encrypted),
-                           garmin-api.ts (placeholder), apple-health.ts, file/ (FIT/GPX/TCX/ZIP parsers, browser batching)
+                           garmin-api.ts (placeholder), polar/ (AccessLink OAuth, only with POLAR_CLIENT_ID/SECRET),
+                           oauth.ts (redirect URI + state cookie for /api/sources/[id]/authorize|callback), apple-health.ts,
+                           file/ (FIT/GPX/TCX/ZIP parsers, browser batching)
 lib/wellness/            — nights (sleep, HRV, resting HR): store.ts (wellness_days + Apple sleep fallback), sync.ts
                            (the wellness step of a pull source's sync, via ActivitySource.fetchNight)
 lib/vendor/garmin-connect/ — fork of the unmaintained garmin-connect 1.6.2 (MIT, own LICENSE; never logs tokens)

@@ -67,6 +67,22 @@ export const garminAccounts = pgTable('garmin_accounts', {
   updatedAt: integer('updated_at').notNull().default(unixNow),
 })
 
+// ─── Polar AccessLink source (per user; the access token AES-256-GCM encrypted, lib/crypto.ts) ─────────────
+
+// One row per connected Polar account: the user's AccessLink token (does not expire unless revoked) and Polar's user
+// id (needed to de-register on disconnect). Created by the OAuth callback (lib/sources/polar/index.ts connect).
+export const polarAccounts = pgTable('polar_accounts', {
+  userId: userId().primaryKey(),
+  polarUserId: text('polar_user_id').notNull(),
+  tokenEnc: text('token_enc').notNull(),
+  tokenExpiresAt: integer('token_expires_at'),   // unix seconds from expires_in, null = unknown
+  syncedAt: integer('synced_at'),                // last sync attempt (the cron starts with the oldest)
+  consentedAt: integer('consented_at'),          // when the user agreed to the consent text in Settings
+  errorCode: text('error_code'),                 // last sync error (SourceErrorCode), null = ok
+  errorAt: integer('error_at'),
+  updatedAt: integer('updated_at').notNull().default(unixNow),
+})
+
 // ─── Activities ───────────────────────────────────────────────────────────────
 
 export const activities = pgTable('activities', {
