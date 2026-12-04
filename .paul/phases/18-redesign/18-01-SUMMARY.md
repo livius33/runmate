@@ -15,3 +15,13 @@ about: "runmate"
 - Desktop sidebar is Astryx `SideNav`.
 - Checks: tsc, vitest (141 files, 1463 tests), `astryx doctor` (0 failures). Open: checkpoint with Livius (AC-4).
 - `app/not-found.tsx` (Astryx EmptyState): Next's default 404 was unreadable in dark mode under the light theme.
+
+## Step 1b: token bridge and theme preview (Livius: "mache 1 & 2")
+
+- `tailwind.config.ts`: every colour and radius reads an Astryx token (`ax()` with color-mix for opacity); 14 files
+  with `hsl(var(--…))` moved to the tokens; the HSL sets in `globals.css` are gone. Body font = theme font.
+- runmate theme pins the brand red `#E5484D` and teal (light/dark tuples).
+- Marketing pages follow the system's dark mode through Astryx (`mode="system"`), the app stays light.
+- Theme preview (temporary): `NEXT_PUBLIC_THEME_PREVIEW=1` shows a picker (runmate + 7 Astryx themes, light/dark),
+  also as `?theme=matcha&mode=dark`. Theme packages are devDependencies; both go once Livius has chosen.
+- Checks: tsc, vitest (1463, landing test rewritten for the new dark mechanism).

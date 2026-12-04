@@ -7,6 +7,14 @@ import { neutralTheme } from '@astryxdesign/theme-neutral'
 export const runmateTheme = defineTheme({
   name: 'runmate',
   extends: neutralTheme,
+  // runmate's brand red (#E5484D, also the PWA status bar) and teal, as they were before Astryx; [light, dark].
+  // Tailwind's `brand`/`teal` read these (tailwind.config.ts).
+  tokens: {
+    '--color-icon-red': ['#E5484D', '#EC5D62'],
+    '--color-background-red': ['#FDEBEC', '#3B1F21'],
+    '--color-icon-teal': ['#1A9E92', '#24B0A2'],
+    '--color-background-teal': ['#E4F6F3', '#163A36'],
+  },
   // Inter from next/font (app/layout.tsx puts its variable on <html>) instead of neutral's Figtree; scale as neutral.
   // `typography` replaces the base config whole, so every role is listed.
   typography: {

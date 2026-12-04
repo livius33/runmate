@@ -240,9 +240,9 @@
     --color-skeleton: light-dark(#d4d4d4, #525252);
     --color-shadow: light-dark(#0000001A, #0000004D);
     --color-tint-hover: light-dark(#000000, #ffffff);
-    --color-background-red: light-dark(#ffc4be, #5b2b28);
+    --color-background-red: light-dark(#FDEBEC, #3B1F21);
     --color-border-red: light-dark(#ffaea7, #fa6762);
-    --color-icon-red: light-dark(#76000c, #ff9890);
+    --color-icon-red: light-dark(#E5484D, #EC5D62);
     --color-text-red: light-dark(#76000c, #ffaea7);
     --color-background-orange: light-dark(#ffc7a1, #503424);
     --color-border-orange: light-dark(#ffc7a1, #df843f);
@@ -256,9 +256,9 @@
     --color-border-green: light-dark(#aad4a9, #6ab26b);
     --color-icon-green: light-dark(#00490b, #90ca90);
     --color-text-green: light-dark(#00490b, #90ca90);
-    --color-background-teal: light-dark(#a9e2d6, #28413c);
+    --color-background-teal: light-dark(#E4F6F3, #163A36);
     --color-border-teal: light-dark(#90d7c8, #4fb1a0);
-    --color-icon-teal: light-dark(#00463d, #81c9bb);
+    --color-icon-teal: light-dark(#1A9E92, #24B0A2);
     --color-text-teal: light-dark(#00463d, #90d7c8);
     --color-background-cyan: light-dark(#9ae2f4, #274046);
     --color-border-cyan: light-dark(#85d5e9, #49adc4);

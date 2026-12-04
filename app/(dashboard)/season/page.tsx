@@ -313,7 +313,7 @@ function GoalForm({ goal, onCancel, onSave, onDelete, busy, error, today }: Form
           placeholder={backyard ? 'z. B. 24' : isShort(kind) ? 'z. B. 38:30' : 'z. B. 1:24:30'} value={target} onChange={(e) => setTarget(e.target.value)} />
       </label>
       <label className="flex items-center gap-2 self-end pb-2 text-sm">
-        <input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} className="h-4 w-4 accent-[hsl(var(--brand))]" />
+        <input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} className="h-4 w-4 accent-[var(--color-icon-red)]" />
         Gebucht (bestätigt)
       </label>
       {block && (

@@ -24,8 +24,8 @@ export const viewport: Viewport = { themeColor: '#E5484D', viewportFit: 'cover' 
 // the public pages (landing, methods, Impressum, Datenschutz, AGB, Kündigung) load neither.
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="de" className={inter.variable}>
-      <body className={inter.className}>
+    <html lang="de" className={inter.variable} data-theme="light" data-astryx-theme="runmate">
+      <body>
         <AstryxRoot>{children}</AstryxRoot>
       </body>
     </html>

@@ -87,23 +87,23 @@ export function Comparison({ runId, runType, km, similar }: { runId: string; run
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label={`${M.label} vergleichbarer Läufe über die Zeit`}>
         {[p5, (p5 + p95) / 2, p95].map((v) => (
           <g key={v}>
-            <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="hsl(var(--border))" />
+            <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="var(--color-border)" />
             <text x={L - 6} y={y(v) + 4} textAnchor="end" className="fill-muted-foreground text-[11px]">{M.fmt(v)}</text>
           </g>
         ))}
         {yearTicks.map((yr) => { const t = new Date(yr, 0, 1).getTime(); return t > t0 && t < t1 && (
           <g key={yr}>
-            <line x1={x(t)} x2={x(t)} y1={T} y2={H - B} stroke="hsl(var(--border))" strokeDasharray="2 4" />
+            <line x1={x(t)} x2={x(t)} y1={T} y2={H - B} stroke="var(--color-border)" strokeDasharray="2 4" />
             <text x={x(t) + 4} y={H - 8} className="fill-muted-foreground text-[11px]">{yr}</text>
           </g>
         ) })}
-        <line x1={x(trStart)} y1={y(trendAt(trStart))} x2={x(trEnd)} y2={y(trendAt(trEnd))} stroke="hsl(var(--teal))" strokeWidth={2} />
+        <line x1={x(trStart)} y1={y(trendAt(trStart))} x2={x(trEnd)} y2={y(trendAt(trEnd))} stroke="var(--color-icon-teal)" strokeWidth={2} />
         {pts.map((p) => p.id !== runId && (
-          <circle key={p.id} cx={x(p.t)} cy={y(p.v)} r={hover?.id === p.id ? 6.5 : 5} fill="hsl(var(--muted-foreground) / 0.4)"
-            stroke="hsl(var(--card))" strokeWidth={1.5} className="cursor-pointer"
+          <circle key={p.id} cx={x(p.t)} cy={y(p.v)} r={hover?.id === p.id ? 6.5 : 5} fill="color-mix(in srgb, var(--color-text-secondary) 40%, transparent)"
+            stroke="var(--color-background-card)" strokeWidth={1.5} className="cursor-pointer"
             onPointerEnter={() => setHover(p)} onPointerLeave={() => setHover(null)} onClick={() => router.push(href(`/running/activities/${p.id}`))} />
         ))}
-        <circle cx={x(me.t)} cy={y(me.v)} r={7.5} fill="hsl(var(--brand))" stroke="hsl(var(--card))" strokeWidth={2}
+        <circle cx={x(me.t)} cy={y(me.v)} r={7.5} fill="var(--color-icon-red)" stroke="var(--color-background-card)" strokeWidth={2}
           onPointerEnter={() => setHover(me)} onPointerLeave={() => setHover(null)} />
       </svg>
 

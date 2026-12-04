@@ -155,7 +155,7 @@ export function CourseLine({ className }: { className?: string }) {
   return (
     <svg viewBox={`-8 -8 ${c.width + 16} ${c.height + 16}`} className={className} aria-hidden preserveAspectRatio="xMidYMid meet">
       <path d={c.d} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-      <circle cx={c.finish[0]} cy={c.finish[1]} r="5" fill="hsl(var(--brand))" />
+      <circle cx={c.finish[0]} cy={c.finish[1]} r="5" fill="var(--color-icon-red)" />
     </svg>
   )
 }

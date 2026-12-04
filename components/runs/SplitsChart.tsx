@@ -32,13 +32,13 @@ export function SplitsChart({ splits }: { splits: Split[] }) {
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label="Pace je Kilometer" onPointerLeave={() => setHover(null)}>
         {tickPaces.map((p) => (
           <g key={p}>
-            <line x1={L} x2={W - R} y1={y(p)} y2={y(p)} stroke="hsl(var(--border))" />
+            <line x1={L} x2={W - R} y1={y(p)} y2={y(p)} stroke="var(--color-border)" />
             <text x={L - 6} y={y(p) + 4} textAnchor="end" className="fill-muted-foreground text-[10px]">{fmtPace(p)}</text>
           </g>
         ))}
         {splits.map((s, i) => {
           const x0 = L + i * bw + 1.5, top = y(Math.min(s.paceS, slowest + 20)), base = H - B
-          const fill = s.paceS === fastest ? 'hsl(var(--teal))' : s.paceS === slowest && s.distM >= 900 ? 'hsl(var(--muted-foreground) / 0.45)' : 'hsl(var(--brand))'
+          const fill = s.paceS === fastest ? 'var(--color-icon-teal)' : s.paceS === slowest && s.distM >= 900 ? 'color-mix(in srgb, var(--color-text-secondary) 45%, transparent)' : 'var(--color-icon-red)'
           const w = Math.max(2, bw - 3), r = Math.min(4, w / 2)
           return (
             <g key={s.km} onPointerEnter={() => setHover(i)}>
@@ -51,7 +51,7 @@ export function SplitsChart({ splits }: { splits: Split[] }) {
             </g>
           )
         })}
-        <line x1={L} x2={W - R} y1={y(avg)} y2={y(avg)} stroke="hsl(var(--foreground))" strokeDasharray="4 3" />
+        <line x1={L} x2={W - R} y1={y(avg)} y2={y(avg)} stroke="var(--color-text-primary)" strokeDasharray="4 3" />
       </svg>
       <button onClick={() => setTable(!table)} className="self-start text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground">
         {table ? 'Tabelle ausblenden' : 'Als Tabelle anzeigen'}

@@ -35,10 +35,10 @@ export function VolumeCard({ today, actuals }: { today: string; actuals: Map<str
       <div className="h-[240px]">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} barGap={-18} margin={{ top: 8, right: 4, bottom: 0, left: -18 }}>
-            <CartesianGrid vertical={false} stroke="hsl(var(--border))" />
-            <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} />
-            <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} />
-            <Tooltip cursor={{ fill: 'hsl(var(--secondary))' }} content={<VolumeTooltip />} />
+            <CartesianGrid vertical={false} stroke="var(--color-border)" />
+            <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: 'var(--color-text-secondary)' }} />
+            <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: 'var(--color-text-secondary)' }} />
+            <Tooltip cursor={{ fill: 'var(--color-background-muted)' }} content={<VolumeTooltip />} />
             <Bar dataKey="plan" barSize={18} fill="transparent" stroke={PLAN} strokeWidth={1.5} radius={[4, 4, 0, 0]} isAnimationActive={false} />
             <Bar dataKey="ist" barSize={18} fill={BRAND} radius={[4, 4, 0, 0]} isAnimationActive={false} />
           </BarChart>
