@@ -97,6 +97,9 @@ describe('Funktionen je Status', () => {
       const e = entitlements(s, NOW, billing)
       seen.add(e.state)
       expect(e.features.export && e.features.delete).toBe(true)
+      const c = entitlements(s, NOW, billing, { email: 'a@example.com', list: 'a@example.com' })
+      seen.add(c.state)
+      expect(c.features.export && c.features.delete).toBe(true)
     }
     expect([...seen].sort()).toEqual(Object.keys(STATE_LABEL).sort())
   })

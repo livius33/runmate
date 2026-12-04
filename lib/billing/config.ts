@@ -8,6 +8,10 @@ export function billingEnabled(): boolean {
   return v === '1' || v === 'true' || v === 'yes'
 }
 
+// COMP_EMAILS: raw comma-separated list of accounts with free Plus (isCompEmail in lib/billing/entitlements.ts). Read on
+// every request, so a change takes effect with the next one.
+export const compEmailsRaw = () => process.env.COMP_EMAILS ?? ''
+
 // Art. 9 consent is asked on hosted instances (billing on) or when a self-hoster serving others turns it on.
 export function healthConsentRequired(): boolean {
   const v = (process.env.REQUIRE_HEALTH_CONSENT ?? '').trim().toLowerCase()

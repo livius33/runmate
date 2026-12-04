@@ -5,8 +5,9 @@ import { db } from '@/lib/db'
 import { subscription } from '@/lib/db/schema'
 import { mine, own } from '@/lib/db/owned'
 import { currentScope } from '@/lib/scope'
-import { billingEnabled } from './config'
-import { SELF_HOST, TRIAL_DAYS, entitlements, upsellText, type Entitlements, type Feature } from './entitlements'
+import { billingEnabled, compEmailsRaw } from './config'
+import { verifiedEmail } from './comp-email'
+import { SELF_HOST, TRIAL_DAYS, entitlements, isCompEmail, upsellText, type Entitlements, type Feature } from './entitlements'
 
 export type SubscriptionRow = typeof subscription.$inferSelect
 
@@ -32,6 +33,7 @@ async function touchLastSeen(row: SubscriptionRow): Promise<SubscriptionRow> {
 export async function ensureSubscription(): Promise<SubscriptionRow | null> {
   if (!billingEnabled()) return null
   const existing = await loadSubscription()
+  if (!existing && (await isCompAccount())) return null      // a complimentary account never starts the trial clock
   if (existing) return touchLastSeen(existing)
   const t = nowS()
   const [row] = await db.insert(subscription)
@@ -41,12 +43,24 @@ export async function ensureSubscription(): Promise<SubscriptionRow | null> {
   return row ?? (await loadSubscription())
 }
 
+// The verified email of the signed-in user (Clerk, cached) fed to the pure rule in entitlements.ts. Only looked up when
+// COMP_EMAILS is set; any failure reads as "not comp".
+async function compInput() {
+  const list = compEmailsRaw()
+  const userId = currentScope().userId
+  return { list, email: list.trim() && userId ? await verifiedEmail(userId) : null }
+}
+
+export async function isCompAccount(): Promise<boolean> {
+  return billingEnabled() && !currentScope().demo && isCompEmail(await compInput())
+}
+
 export async function currentEntitlements(): Promise<Entitlements> {
   if (!billingEnabled() || currentScope().demo) return SELF_HOST      // the demo shows every feature, never prices
   const cache = currentScope().cache
   const hit = cache.get(CACHE_KEY) as Entitlements | undefined
   if (hit) return hit
-  const e = entitlements(await loadSubscription(), nowS(), true)
+  const e = entitlements(await loadSubscription(), nowS(), true, await compInput())
   cache.set(CACHE_KEY, e)
   return e
 }

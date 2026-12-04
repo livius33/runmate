@@ -4,10 +4,11 @@
 // Free = sync, analysis, insights, one live plan edited by hand, the engine's changes as suggestions. Plus = the engine
 // applies its changes, whole-plan rebuild, several plans, own method, race-day tools, sleep and HRV feeding the plan.
 // The 30-day trial and a self-hosted install (no BILLING_ENABLED) get Plus; after the trial an account continues as Free.
+// A complimentary account (verified email on COMP_EMAILS) has Plus for good, whatever its subscription row says.
 
 export type Tier = 'plus'
 export type Interval = 'month' | 'year'
-export type PlanState = 'self-host' | 'trial' | 'free' | 'plus' | 'past_due'
+export type PlanState = 'self-host' | 'trial' | 'free' | 'plus' | 'past_due' | 'comp'
 
 export type Feature =
   | 'sync'        // data comes in: sources, file import, Apple Health
@@ -51,8 +52,19 @@ export interface Entitlements {
 // Plus is the only paid tier. A stored 'basic' (the tier sold before Free + Plus) is not paid: the account is free.
 const asTier = (t: string | null | undefined): Tier | null => (t === 'plus' ? t : null)
 
-export function planState(sub: SubscriptionLike | null, nowS: number, billingEnabled: boolean): PlanState {
+// Who is on the complimentary list: `list` is the raw COMP_EMAILS value (comma-separated, case-insensitive, spaces
+// tolerated), `email` the user's VERIFIED address (null/empty when there is none or it is not verified: never comp).
+export interface CompInput { email: string | null | undefined; list: string | null | undefined }
+
+export function isCompEmail({ email, list }: CompInput): boolean {
+  const e = (email ?? '').trim().toLowerCase()
+  if (!e) return false
+  return (list ?? '').split(',').some((x) => x.trim().toLowerCase() === e)
+}
+
+export function planState(sub: SubscriptionLike | null, nowS: number, billingEnabled: boolean, comp?: CompInput): PlanState {
   if (!billingEnabled) return 'self-host'
+  if (comp && isCompEmail(comp)) return 'comp'
   if (sub) {
     const tier = asTier(sub.tier)
     // Paddle keeps a cancelled-at-period-end subscription 'active' until then and sends 'canceled' afterwards. If that
@@ -69,8 +81,8 @@ function featuresOf(list: Feature[]): Record<Feature, boolean> {
   return Object.fromEntries(ALL_FEATURES.map((f) => [f, list.includes(f) || ALWAYS.includes(f)])) as Record<Feature, boolean>
 }
 
-export function entitlements(sub: SubscriptionLike | null, nowS: number, billingEnabled: boolean): Entitlements {
-  const state = planState(sub, nowS, billingEnabled)
+export function entitlements(sub: SubscriptionLike | null, nowS: number, billingEnabled: boolean, comp?: CompInput): Entitlements {
+  const state = planState(sub, nowS, billingEnabled, comp)
   const tier = state === 'plus' || state === 'past_due' ? asTier(sub?.tier) : null
   // past_due keeps Plus until Paddle cancels; only a free account is without the Plus features.
   const features = featuresOf(state === 'free' ? FREE_FEATURES : ALL_FEATURES)
@@ -80,9 +92,9 @@ export function entitlements(sub: SubscriptionLike | null, nowS: number, billing
     features,
     maxLivePlans: features.multiPlan ? Infinity : features.plan ? 1 : 0,
     billing: billingEnabled,
-    trialEndsAt: billingEnabled ? sub?.trialEndsAt ?? null : null,
-    periodEnd: billingEnabled ? sub?.currentPeriodEnd ?? null : null,
-    cancelAtPeriodEnd: billingEnabled ? !!sub?.cancelAtPeriodEnd : false,
+    trialEndsAt: billingEnabled && state !== 'comp' ? sub?.trialEndsAt ?? null : null,
+    periodEnd: billingEnabled && state !== 'comp' ? sub?.currentPeriodEnd ?? null : null,
+    cancelAtPeriodEnd: billingEnabled && state !== 'comp' ? !!sub?.cancelAtPeriodEnd : false,
   }
 }
 
@@ -115,6 +127,7 @@ export const STATE_LABEL: Record<PlanState, string> = {
   free: 'Kostenlos',
   plus: 'Plus',
   past_due: 'Zahlung offen',
+  comp: 'Kostenloser Zugang (Plus)',
 }
 
 // Why a gated action did not run (402 body and the upsell box). Only Plus features are ever gated.
@@ -137,6 +150,7 @@ export function stateNotice(e: Entitlements, nowS: number): string | null {
     case 'trial': return `Testphase: noch ${days(e.trialEndsAt)} ${days(e.trialEndsAt) === 1 ? 'Tag' : 'Tage'} alle Plus-Funktionen, ohne Zahlungsdaten. Danach geht es kostenlos weiter.`
     case 'past_due': return 'Die letzte Zahlung ist nicht durchgegangen. Bitte die Zahlungsart im Kundenportal prüfen; bis dahin läuft alles weiter.'
     case 'free': return null
+    case 'comp': return null
     default: return e.cancelAtPeriodEnd ? 'Gekündigt – läuft bis zum Ende des bezahlten Zeitraums. Danach geht es kostenlos weiter.' : null
   }
 }
