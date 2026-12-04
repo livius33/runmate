@@ -10,18 +10,59 @@ about: "runmate"
 
 v1.0 "Launch" (phases 1–7, docs/LAUNCH-PLAN.md) turned the private dashboard into a multi-user product in its own
 repo. v1.1 "Shipping-ready" makes that product safe to put in front of strangers: tested, priced, with a plan page
-that changes the whole plan, an onboarding that works for a new runner, and its own deployment.
+that changes the whole plan, an onboarding that works for a new runner, and its own deployment. v1.2 "Data &
+Training" makes the numbers right for any runner and brings official data sources in place of the Garmin login.
 
 ## Milestones
 
 | Version | Name | Phases | Status | Completed |
 |---------|------|--------|--------|-----------|
 | v1.0 | Launch | 1–7 | ✅ Merged (docs/phases/) | 2026-11-04 |
-| v1.1 | Shipping-ready | 8–12 | 🚧 In progress | - |
+| v1.1 | Shipping-ready | 8–13 | ✅ Live on runmate.dev (stage A); 12-02, 12-06, 12-07, 13-01 carried to phase 18 | 2026-12-04 |
+| v1.2 | Data & Training | 14–18 | 🚧 In progress | - |
 
 ## Current Milestone
 
-**v1.1 Shipping-ready** (v1.1.0) — target: live by 2026-11-22
+**v1.2 Data & Training** (v1.2.0)
+
+| Phase | Name | Plans | Status |
+|-------|------|-------|--------|
+| 14 | Training model after the launch | 14-01 | ✅ 2026-12-04 (retroactive: PRs #12–#17, #19, #24, #26) |
+| 15 | Polar | 15-01, 15-02 | 🚧 15-01 built, PR #27 open (migration + merge wait for Livius); 15-02 planned |
+| 16 | Garmin official API | 16-01 | 📋 planned; starts with Livius' application |
+| 17 | intervals.icu | — | 📋 not planned yet |
+| 18 | Operations (carried from v1.1) | 12-06, 12-07, 12-02, 13-01 | 📋 12-06 next; 12-07, 12-02, 13-01 wait for decisions |
+
+**Order:** 15-02 (Polar live) → 12-06 (security advisories) → 16-01 as soon as Garmin approves (the application goes
+out now, in parallel) → 17 → the rest of 18.
+
+### Phase 14: Training model after the launch
+**Goal:** paces, fuelling, HFmax and HR zones follow the runner's own data, with a visible source.
+- 14-01 VDOT paces, fuelling by time, race HR as guard, HFmax (age → runs → own), zones own > Garmin > default
+
+### Phase 15: Polar
+**Goal:** Polar runners connect without a password and get runs, detail, sleep and HRV.
+- 15-01 AccessLink source + generic OAuth round trip (PR #27)
+- 15-02 Live on runmate.dev (client, migration, merge, end-to-end), webhook, Polar attribution
+
+### Phase 16: Garmin official API
+**Goal:** Garmin runners connect through Garmin's developer program; the login becomes a self-host fallback.
+- 16-01 Application (Livius), OAuth + push webhook adapter replacing the placeholder, attribution, migration path
+
+### Phase 17: intervals.icu
+**Goal:** COROS, Suunto and Wahoo runners who use intervals.icu get their data in through one OAuth integration.
+- To plan after 16-01 (docs/research/data-sources-2026.md §9)
+
+### Phase 18: Operations (carried from v1.1)
+**Goal:** what v1.1 left open, in the order the risks suggest.
+- 12-06 drizzle-orm update behind a log helper, bounded bodies, Dependabot config (Dependabot without Actions only)
+- 12-07 Mail and scheduled jobs (checkpoint: provider, deletion schedule)
+- 12-02 Redesign: branch `design/12-02-design-md` (2026-11-22) is far behind `main`: decide rebase or redo
+- 13-01 Instagram: parked until Livius has handle and account
+
+---
+
+## Milestone v1.1 Shipping-ready (complete 2026-12-04)
 
 | Phase | Name | Plans | Status |
 |-------|------|-------|--------|
@@ -29,8 +70,8 @@ that changes the whole plan, an onboarding that works for a new runner, and its 
 | 9 | Free + Plus | 09-01 | ✅ 2026-11-18 |
 | 10 | Plan anpassen | 10-01 … 10-03 | ✅ 2026-11-18 |
 | 11 | Onboarding & Polish | 11-01, 11-02 | ✅ 2026-11-18 (11-02: reading to confirm) |
-| 12 | Launch | 12-01 … 12-07 | 🚧 repo public, PR #4 merged; deployment needs Livius; 12-04 in PR #8, 12-05 in PR #9, 12-06 after their merge, 12-07 waits for decisions; 12-02 (redesign) planned |
-| 13 | Instagram | 13-01 | 🚧 tasks 2–4 (dry run without an account) in APPLY with defaults; handle and account are Livius' part |
+| 12 | Launch | 12-01 … 12-07 | ✅ live 2026-12-04: 12-01 (stage A), 12-03, 12-04 (#8), 12-05 (#9); 12-02, 12-06, 12-07 → phase 18 |
+| 13 | Instagram | 13-01 | ⏸ tasks 2–4 built as a dry run; parked in phase 18 |
 
 ### Phase 8: Test Sweep & Fixes
 **Goal:** every feature does what it says, including the paths nobody clicks every day.
@@ -78,4 +119,5 @@ that changes the whole plan, an onboarding that works for a new runner, and its 
 
 ## Later
 
-Strava source, English UI, native wrapper, Garmin developer program (official API).
+Billing stage B (payment provider decision, docs/billing/STRIPE-CLERK-DESIGN.md), Strava only after a written answer
+from Strava (research §1), English UI, native wrapper, COROS/Suunto partner programmes.

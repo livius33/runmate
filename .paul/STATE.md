@@ -11,23 +11,24 @@ about: "runmate"
 See: .paul/PROJECT.md (updated 2026-11-18)
 
 **Core value:** A runner sees each day what to run and why; the plan can be changed freely and explains itself.
-**Current focus:** v1.1 Shipping-ready — live by 2026-11-22
+**Current focus:** v1.2 Data & Training — official data sources (Polar now, Garmin next) on the live app
 
 ## Current Position
 
-Milestone: v1.1 Shipping-ready (v1.1.0)
-Phase: 12 (Launch)
-Plan: 12-01 in APPLY — repo public (2026-11-19), PR #4 merged (2026-11-20), Vercel project `runmate` prepared; waits for Livius (keys, GitHub access for Vercel, domain). 12-04 built (PR #8, not merged), 12-05 built (PR #9, not merged), 12-06 after their merge, 12-07 waits for decisions; 12-02 (redesign) in APPLY: tasks 1 to 5 built and on the branch `design/12-02-design-md` (rollout over all pages on 2026-11-22 after Livius's "Continue", with the recommended defaults); task 6 (held-back files) waits for PR #8 and #9 on `main`, task 7 (close, pull request) after that; 13-01 tasks 2–4 built locally, tasks 5–8 wait for the account
-Status: Phases 8–11 on `main`; runmate.dev still serves the personal dashboard (404 for visitors)
-Last activity: 2026-11-22 — redesign rollout (12-02 tasks 4 and 5) built, reviewed in the browser, one fix round, branch pushed
+Milestone: v1.2 Data & Training (v1.2.0); v1.1 complete 2026-12-04 (live on runmate.dev, stage A)
+Phase: 15 (Polar)
+Plan: 15-01 built — PR #27 open; waits for the production migration (`0012_polar_accounts`) and Livius' word to merge.
+15-02 planned (needs Livius' AccessLink client and the Vercel env vars). 16-01 planned (Garmin application by Livius).
+Status: runmate.dev live since 2026-12-04; phase 14 (training model) merged; migrations up to 0011 on production
+Last activity: 2026-12-04 — PAUL caught up (12-01 summary, retroactive phase 14), Polar adapter built (15-01)
 Progress:
-- v1.1 Shipping-ready: [████████░░] 80%
+- v1.2 Data & Training: [██░░░░░░░░] 20%
 
 ## Loop Position
 
 ```
 PLAN ──▶ APPLY ──▶ UNIFY
-  ✓        ◉        ○
+  ✓        ✓        ◉      (15-01: summary written, merge pending)
 ```
 
 ## Accumulated Context
@@ -43,15 +44,24 @@ PLAN ──▶ APPLY ──▶ UNIFY
 | Plan anpassen: four areas; every lever has preview, reason with numbers and a data check; past weeks unchanged; nothing changes silently | 10 | New change model in lib/plan |
 | "Feature card" in Livius' note is read as the week review overlay (dashboard PR #120 made it airier; still too large) | 11 | To confirm with Livius |
 | Design reference: `DESIGN.md` (third-party analysis of Vercel's design language) for type, spacing, radius, elevation and component shape; runmate's colours, German UI text and the wide-grid rule stay | 12 | Plan 12-02; the file and tasks 1–2 of the plan are on the branch `design/12-02-design-md` (pushed 2026-11-21, no pull request yet) |
+| v1.1 closed at the launch; its open plans (12-02, 12-06, 12-07, 13-01) move to v1.2 phase 18 instead of holding the milestone open | 14 | One active milestone |
+| Work outside PAUL (2026-12-02 … 12-04) recorded as retroactive phase 14; from now on every change gets a plan in .paul/ | 14 | PAUL is current again |
+| Merge gate: local `npm run check -- --build --pr <nr>`, merge by rebase; no GitHub Actions | 12 | CLAUDE.md |
+| Data sources: Strava not built (API terms 2026); order Polar → Garmin official → intervals.icu | 15 | docs/research/data-sources-2026.md |
+| OAuth sources share one round trip (`/api/sources/[id]/authorize` + `/callback`, state cookie) | 15 | Reused by phases 16, 17 |
 | Instagram defaults until Livius says otherwise: German only, every post approved, pipeline in its own local repository, handle as a config value, no post before runmate.dev and the Impressum are live | 13 | 13-01 tasks 2–4 built on them |
 
 ### Open questions for Livius
 
+- Polar (15-02): create the AccessLink client, put `POLAR_CLIENT_ID`/`POLAR_CLIENT_SECRET` into Vercel; then the
+  migration for #27 and the merge
+- Garmin (16-01): send the developer-program application (links in docs/research/data-sources-2026.md §11)
+- Redesign 12-02: the branch is from 2026-11-22 and far behind `main` — rebase it, redo it, or drop it?
+- `COMP_EMAILS` in production: set now for the own account, or wait for billing?
 - "Feature card" = the week review overlay? (11-02 was built on that reading)
 - Redesign (12-02): the rollout ran on 2026-11-22 with the defaults from the checkpoint, all still open to change: darker text-only tokens for brand red and teal; the overlay without a "Später" button; the active tab in ink; app page titles 24 px (marketing 32/48). Also open: race chip in ink instead of red; header call to action secondary or ink; the "Bestzeit" label and the proper `pb_distance` fix; Garmin disconnect in red without a confirmation step
 - Landing page text: the headline says "Sieben Methoden", the tabs and the facts row show eight method templates. Text change, outside the redesign
 - Two overlapping profiles (Plan anpassen → Alltag and Settings → Mein Profil): merge them? Not part of 12-02
-- Waitlist: wire a mail provider or open sign-up without billing (docs/launch/DEPLOY.md step 8)
 - Rule decisions from the sweep (08-02 SUMMARY): low-volume long-run share, 4-run low weeks, floors and caps
 - ACWR after a pause (08-02 SUMMARY, second pass): suspend ACWR as the only fatigue trigger for 28 days after a marked pause of ≥ 4 days? Needs a line in adaptation.md first
 - Glitch activities stored before the plausibility filter stay in the data: clean them up once, or leave them?
@@ -67,6 +77,7 @@ PLAN ──▶ APPLY ──▶ UNIFY
 
 ### Blockers
 
-- Deployment needs Livius: Vercel's GitHub app needs access to this repo, secrets into the Vercel project `runmate`, then the domain move
-- Dependency updates (#7) and the hardening (#8) must be merged before the first deployment; #9 before stage B
-- Stage B (billing) needs the business registration, Paddle verification and the filled AGB
+- #27 (Polar) needs the production migration before the merge: export and deletion read every user table
+- Polar live (15-02) needs Livius' AccessLink client; Garmin official (16-01) needs Garmin's approval
+- Stage B (billing) needs the business registration and the payment-provider decision
+- `gitleaks` is not installed locally, so `npm run check` reports "fail" even when tsc, tests and build pass

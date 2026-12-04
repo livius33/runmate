@@ -23,9 +23,9 @@ actually run, and can be changed at any time, as far as the data allows, with ev
 | Attribute | Value |
 |-----------|-------|
 | Type | Application (multi-user) |
-| Version | 1.0.0 (not yet public) |
-| Status | Pre-launch: code separated from the private dashboard, deployment not yet |
-| Last Updated | 2026-11-18 |
+| Version | 1.1.0 (public repo, live on runmate.dev) |
+| Status | Live since 2026-12-04, stage A: invite-only sign-up, no billing |
+| Last Updated | 2026-12-04 |
 
 ## Requirements
 
@@ -38,14 +38,19 @@ actually run, and can be changed at any time, as far as the data allows, with ev
 - [x] Demo athlete (read-only), onboarding, landing page, legal pages with placeholders
 - [x] Plan generator from methodology templates, plan engine, kettlebell days, sleep/HRV
 
-### Active (v1.1 "Shipping-ready", phases 8–12)
+### Validated (v1.1 "Shipping-ready", phases 8–13)
 
-- [ ] Every feature tested, including niche paths; known bugs fixed (kettlebell toggle)
-- [ ] Pricing: hosted Free + Plus (9 €/month, 79 €/year), 30-day Plus trial, then Free
-- [ ] "Plan anpassen" changes the whole plan: goal and race, everyday life, interruption, suggestions and history
-- [ ] Onboarding for a new user: sign in → data source → goals and profile → first plan → overview
-- [ ] Deployment separated: own Vercel project, runmate.dev, repo public
-- [ ] Design pass (discussed with Livius before it is built)
+- [x] Every feature tested, including niche paths; known bugs fixed (kettlebell toggle)
+- [x] Pricing modelled: hosted Free + Plus (9 €/month, 79 €/year), 30-day Plus trial, then Free (billing off until stage B)
+- [x] "Plan anpassen" changes the whole plan: goal and race, everyday life, interruption, suggestions and history
+- [x] Onboarding for a new user: sign in → data source → goals and profile → first plan → overview
+- [x] Deployment separated: own Vercel project, runmate.dev, repo public
+
+### Active (v1.2 "Data & Training", phases 14–18)
+
+- [x] Paces, fuelling, HFmax and HR zones from the runner's own data, source visible (phase 14)
+- [ ] Official data sources: Polar (15), Garmin developer program (16), intervals.icu (17)
+- [ ] Carried from v1.1: dependency update and safe logging (12-06), mail and jobs (12-07), design pass (12-02)
 
 ### Out of Scope
 
@@ -59,5 +64,6 @@ actually run, and can be changed at any time, as far as the data allows, with ev
   `npx tsc --noEmit` + `npm test` green, `next build` without a database, UI German, code and docs English
 - Generator and engine rules need a research note in methodologies/research/ first
 - Overview pages use a wide grid or week strip, never a narrow column of stacked cards
-- Branches from `main`, one PR per self-contained change, no stacked PRs; Livius merges
+- Branches from `main`, one PR per self-contained change, no stacked PRs; merge only on Livius' word, by rebase,
+  after a green local `npm run check -- --build --pr <nr>`; no GitHub Actions
 - Planning before v1.1 lives in docs/phases/ and docs/LAUNCH-PLAN.md; from v1.1 on in .paul/
