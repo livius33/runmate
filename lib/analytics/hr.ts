@@ -4,7 +4,7 @@ import { currentScope } from '@/lib/scope'
 import type { ResolvedProfile } from '@/lib/profile'
 
 export interface HrZone { zone: number; name: string; label: string; min: number; max: number }
-type HrModel = Pick<ResolvedProfile, 'hrMax' | 'hrRest' | 'lthr' | 'zoneModelUsed'>
+type HrModel = Pick<ResolvedProfile, 'hrMax' | 'hrRest' | 'lthr' | 'zoneModelUsed'> & Partial<Pick<ResolvedProfile, 'zones'>>
 
 const profile = (): HrModel => currentScope().profile
 export const hrMax = (p: HrModel = profile()) => p.hrMax
@@ -15,10 +15,11 @@ const NAMES = [['Z1', 'Regeneration'], ['Z2', 'Grundlage'], ['Z3', 'Aerob'], ['Z
 // 'lthr': Friel's running zones as shares of lactate-threshold HR (Friel 2009, The Triathlete's Training Bible).
 const SHARES = { hrmax: [0.65, 0.71, 0.775, 0.85], lthr: [0.85, 0.90, 0.95, 1.0] } as const
 
+// Own or Garmin limits (profile.zones: lower limits of Z2..Z5, already validated by resolveProfile) win over the model.
 export function zonesFor(p: HrModel): readonly HrZone[] {
   const model = p.zoneModelUsed
   const anchor = model === 'lthr' ? p.lthr! : p.hrMax
-  const limits = [0, ...SHARES[model].map((s) => Math.round(anchor * s)), 999]
+  const limits = [0, ...(p.zones?.floors ?? SHARES[model].map((s) => Math.round(anchor * s))), 999]
   return NAMES.map(([name, label], i) => ({ zone: i + 1, name, label, min: limits[i], max: limits[i + 1] }))
 }
 

@@ -14,6 +14,7 @@ import {
 } from './account'
 import { loadDaily } from '@/lib/wellness/store'
 import { fetchGarminNight } from './wellness'
+import { fetchGarminZones } from './zones'
 import { parseDetailStreams, toLaps, toSummary, type GarminActivityDetailsResponse, type GarminListActivity, type GarminSplit } from './map'
 
 const CLIENT_KEY = 'garmin.client'
@@ -155,6 +156,11 @@ export const garminLoginSource: ActivitySource = {
   async fetchNight(date: string, requestsLeft: number) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw garminError('unknown')
     return fetchGarminNight((url) => call((gc) => gc.get<unknown>(url)), date, requestsLeft)
+  },
+
+  async fetchHrZones() {
+    const z = await fetchGarminZones((url) => call((gc) => gc.get<unknown>(url)))
+    return z ? { floors: z.floors, maxHr: z.maxHr } : null
   },
 
   connectedUsers: garminUserIds,
