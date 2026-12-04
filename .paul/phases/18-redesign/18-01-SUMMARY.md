@@ -25,3 +25,12 @@ about: "runmate"
 - Theme preview (temporary): `NEXT_PUBLIC_THEME_PREVIEW=1` shows a picker (runmate + 7 Astryx themes, light/dark),
   also as `?theme=matcha&mode=dark`. Theme packages are devDependencies; both go once Livius has chosen.
 - Checks: tsc, vitest (1463, landing test rewritten for the new dark mechanism).
+
+## Step 1c: layout drafts (Livius: stone or neutral; "die ganzen Cards gehen am Ziel der Webapp vorbei")
+
+- `/demo/entwurf/heute | woche | agenda` (only with the preview flag): the Plan page's data (usePlanModel, read-only)
+  in three layouts without the card stack, on Astryx components (List, Table, MetadataList, StatusDot, Grid):
+  - heute: one large answer for today (+ next session on rest days), week list and readiness as two quiet columns
+  - woche: the week as a table is the page, today's row carries the advice; reasons and readiness below
+  - agenda: one column, day by day, today opened inline; phone-first
+- Next: Livius picks theme (stone/neutral) and layout; then the real Plan page gets it, with edits, and the drafts go.
