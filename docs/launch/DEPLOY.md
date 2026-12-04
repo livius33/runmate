@@ -8,7 +8,7 @@ this repo, a chat or an issue.
 
 **Stage A — live without billing.** `BILLING_ENABLED` unset: every account has every feature, no prices are shown
 in the app. Set `REQUIRE_HEALTH_CONSENT=1` (the Art. 9 consent is asked anyway) and, while the circle is small,
-`ALLOWED_EMAILS`. The landing page's button is the waitlist until billing is on; people you invite sign up at
+`ALLOWED_EMAILS`. The landing page's button is the waitlist until billing is on; people you invite sign up at `/sign-up` (open while `ALLOWED_EMAILS` is set; the landing page keeps the waitlist) and sign in at
 `/sign-in`. Needs: steps 1–5, Impressum and Datenschutz filled, **and a decision on the waitlist** (step 8): today it
 promises a confirmation mail that nobody sends.
 
@@ -52,7 +52,7 @@ the daily sync at 06:00 UTC and, with billing on, the reconciliation with Paddle
 | `APP_HOST` | `runmate.dev` (also pins Clerk's authorized parties and refuses cross-site writes to signed-in routes) | A |
 | `NEXT_PUBLIC_SITE_URL` | `https://runmate.dev` | A |
 | `REQUIRE_HEALTH_CONSENT` | `1` | A (not needed in B) |
-| `ALLOWED_EMAILS` | comma-separated, while the instance is invite-only; unset = anyone can sign up | A, optional |
+| `ALLOWED_EMAILS` | comma-separated, while the instance is invite-only; opens `/sign-up` for invited addresses in stage A; unset = waitlist (A) or anyone (B) | A, optional |
 | `NEXT_PUBLIC_REPO_URL` | `https://github.com/livius33/runmate` once the repo is public | with go-public |
 | `NEXT_PUBLIC_VERCEL_ANALYTICS` | `1` for cookieless analytics on the marketing pages | optional |
 | `BILLING_ENABLED` | `1` | B |
@@ -120,7 +120,7 @@ with their transfer basis, Neon's backup retention, the prices in the AGB, the l
 
 - **Waitlist mail.** `lib/waitlist/index.ts` → `pendingMailer` sends nothing in production, while the page says "Wir
   haben dir einen Bestätigungslink geschickt". Before the landing page is public either a mail provider (EU) is wired
-  as `WaitlistMailer`, or sign-up opens without billing (`signUpOpen()` in `lib/marketing/site.ts`, with a note that
+  as `WaitlistMailer`, or sign-up opens without billing (`publicSignUp()` in `lib/marketing/site.ts`, with a note that
   fits a version without prices). Until then keep the landing page off the public domain or go straight to stage B.
 - Retention of idle Free accounts (reminder after 12 months, deletion 30 days later) needs a mailer; until one exists
   the cron is not scheduled and nothing is deleted (`README.md` → Retention).

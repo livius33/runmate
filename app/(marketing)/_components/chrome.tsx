@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { Logo } from '@/components/Logo'
 import { DISCLAIMER_TEXT } from '@/components/legal/Disclaimer'
 import type { Dict } from '@/lib/i18n'
-import { repoUrl, signUpOpen, SIGN_UP_PATH } from '@/lib/marketing/site'
+import { repoUrl, publicSignUp, SIGN_UP_PATH } from '@/lib/marketing/site'
 import { cn } from '@/lib/utils'
 
 const home = (t: Dict) => (t.locale === 'en' ? '/en' : '/')
@@ -41,7 +41,7 @@ const btn = 'inline-flex items-center justify-center rounded-full font-medium tr
 
 // Trial (billing live) or waitlist (until then). The waitlist CTA jumps to the form at the end of the landing page.
 export function PrimaryCta({ t, size = 'md', className }: { t: Dict; size?: 'sm' | 'md'; className?: string }) {
-  const open = signUpOpen()
+  const open = publicSignUp()
   const cls = cn(btn, 'bg-brand text-white hover:bg-brand/90', size === 'sm' ? 'h-9 px-4 text-sm' : 'h-12 px-6 text-[15px]', className)
   return open
     ? <Link href={SIGN_UP_PATH} data-track="cta_trial" className={cls}>{t.cta.trial}</Link>
@@ -56,10 +56,10 @@ export function SecondaryCta({ t, className }: { t: Dict; className?: string }) 
     : <Link href="/methoden" className={cls}>{t.cta.methods}</Link>
 }
 
-export const ctaNote = (t: Dict) => (signUpOpen() ? t.cta.trialNote : t.cta.waitlistNote)
+export const ctaNote = (t: Dict) => (publicSignUp() ? t.cta.trialNote : t.cta.waitlistNote)
 
 export function WaitlistForm({ t, className }: { t: Dict; className?: string }) {
-  if (signUpOpen()) return <div className={className}><PrimaryCta t={t} /></div>
+  if (publicSignUp()) return <div className={className}><PrimaryCta t={t} /></div>
   return (
     <form id="warteliste" action="/api/waitlist" method="post" className={cn('grid max-w-md gap-2 scroll-mt-24', className)}>
       <input type="hidden" name="locale" value={t.locale} />
