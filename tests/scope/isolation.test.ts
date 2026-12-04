@@ -17,8 +17,8 @@ import { useFakeDb } from './fake-db'
 const blockA: TrainingBlock = { ...PORTO_2026, id: 'block-a', handWritten: false, engine: { ...(PORTO_2026.engine ?? {}), tsbRed: -20 } as TrainingBlock['engine'] }
 const blockB: TrainingBlock = { ...PORTO_2026, id: 'block-b', handWritten: false, race: { ...PORTO_2026.race, name: 'B-Marathon' }, engine: { ...(PORTO_2026.engine ?? {}), tsbRed: -35 } as TrainingBlock['engine'] }
 const USERS = {
-  'user-a': { profile: { hrMax: 200, hrRest: 65, weightKg: 60, timezone: 'Pacific/Kiritimati' }, block: blockA, z2max: 160, cap: 170, tsbRed: -20 },
-  'user-b': { profile: { hrMax: 170, hrRest: 50, weightKg: 80, timezone: 'Pacific/Pago_Pago' }, block: blockB, z2max: 136, cap: 145, tsbRed: -35 },
+  'user-a': { profile: { hrMax: 200, hrRest: 65, weightKg: 60, timezone: 'Pacific/Kiritimati' }, block: blockA, z2max: 160, cap: 174, tsbRed: -20 },
+  'user-b': { profile: { hrMax: 170, hrRest: 50, weightKg: 80, timezone: 'Pacific/Pago_Pago' }, block: blockB, z2max: 136, cap: 148, tsbRed: -35 },
 } as const
 type Id = keyof typeof USERS
 

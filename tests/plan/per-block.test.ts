@@ -4,10 +4,10 @@ import { hrMax, raceHr } from '@/lib/analytics/hr'
 import { athlete } from '@/lib/athlete'
 
 describe('Renn-HF je Distanz (paces.md 2.1)', () => {
-  // Shares of HFmax (lib/analytics/hr.ts); at HFmax 200: marathon 170/175, half 178/183, 10 km 185/190.
-  it('Marathon: Z4-Obergrenze, 5 Schläge darüber zu hart', () => {
+  // Shares of HFmax (lib/analytics/hr.ts); at HFmax 200: marathon 174/179, half 178/183, 10 km 185/190.
+  it('Marathon 87 % (Z3/Z4-Grenze), 5 Schläge darüber zu hart', () => {
     expect(raceHr(42.195)).toEqual({ cap: athlete().raceHrCap, hard: athlete().raceHrCap + 5 })
-    expect(raceHr(42.195).cap).toBe(Math.round(hrMax() * 0.85))
+    expect(raceHr(42.195).cap).toBe(Math.round(hrMax() * 0.87))
   })
   it('Halbmarathon 89 %, 10 km 92,5 % von HFmax; immer 5 Schläge Abstand, kürzer = höher', () => {
     expect(raceHr(21.0975)).toEqual({ cap: Math.round(hrMax() * 0.89), hard: Math.round(hrMax() * 0.89) + 5 })

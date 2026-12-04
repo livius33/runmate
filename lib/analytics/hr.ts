@@ -55,9 +55,9 @@ export function capFallbacks(p: HrModel = profile()): { easy: boolean; threshold
 
 // Race-pace block HR per race distance (research paces.md §2.1): below `cap` = on course, from `hard` = too hard.
 // Shares of HFmax in every zone model, independent of the zones (hr-zones-default.md §3.2);
-// marathon 0.85, below the measured race average of 87–90 %. `hard` is always 5 beats above `cap`.
+// marathon 0.87 = the default Z3/Z4 border (Billat measured 87–91 % HFmax over the race, hr-zones-default.md §3.3). `hard` is always 5 beats above `cap`.
 export function raceHr(distanceKm: number, p: HrModel = profile()): { cap: number; hard: number } {
-  const share = distanceKm > 30 ? 0.85 : distanceKm > 15 ? 0.89 : 0.925
+  const share = distanceKm > 30 ? 0.87 : distanceKm > 15 ? 0.89 : 0.925
   const cap = Math.round(p.hrMax * share)
   return { cap, hard: cap + 5 }
 }
