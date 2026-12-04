@@ -2,7 +2,7 @@
 // activities.metrics_json. Pure: no DB access, so it can be tested and re-run freely.
 import { hrZones, zoneIndex } from './hr'
 
-export const METRICS_VERSION = 4   // 4: run type from the swap-aware paired session
+export const METRICS_VERSION = 5   // 5: default HR zone shares 0.70/0.80/0.87/0.92 (zone seconds); 4: run type from the swap-aware paired session
 
 export type RunType = 'Locker' | 'Tempo' | 'Intervalle' | 'Longrun' | 'Regeneration' | 'Laufband' | 'Rennen'
 export const RUN_TYPES: RunType[] = ['Locker', 'Tempo', 'Intervalle', 'Longrun', 'Regeneration', 'Laufband', 'Rennen']

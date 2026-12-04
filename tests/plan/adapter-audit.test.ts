@@ -52,7 +52,7 @@ describe('Audit Plan-Engine', () => {
   // "verschoben auf Mi.". (b) The heart-rate note was written onto the raised days; after the take-back, undoing the
   // note brought the +3 km back.
   const KW40 = [makeRun('2026-09-28', 20, 340, 130, 1), makeRun('2026-09-29', 18, 263, 160, 2), makeRun('2026-09-30', 14, 340, 130, 3),
-    makeRun('2026-10-01', 13, 340, 145, 4), makeRun('2026-10-03', 30, 263, 160, 5), makeRun('2026-10-04', 10, 350, 145, 6)]
+    makeRun('2026-10-01', 13, 340, 158, 4), makeRun('2026-10-03', 30, 263, 160, 5), makeRun('2026-10-04', 10, 350, 158, 6)]
   it('A-04a eine nachgeholte Schlüsseleinheit übersteht die Rücknahme des Ausgleichs darunter', () => {
     const runs = [...KW40.map((r) => ({ ...r, avgHr: 130 })), makeRun('2026-10-05', 7, 340, 130, 7)]
     const tue = runEngine({ today: '2026-10-06', at: 'A', manual: {}, state: EMPTY_ENGINE, runs, fitness: FRESH, syncedThrough: '2026-10-05' })
@@ -70,10 +70,10 @@ describe('Audit Plan-Engine', () => {
     expect(effectiveSessions(manual, undone.overrides).find((s) => s.date === '2026-10-07')).toMatchObject({ type: 'easy', km: 14 })
   })
   it('A-04b ein zurückgenommener Ausgleich kommt nicht über das Zurücknehmen des HF-Hinweises zurück', () => {
-    const first = runEngine({ today: '2026-10-06', at: 'A', manual: {}, state: EMPTY_ENGINE, runs: [...KW40, makeRun('2026-10-05', 7, 340, 145, 7)], fitness: FRESH, syncedThrough: '2026-10-05' })
+    const first = runEngine({ today: '2026-10-06', at: 'A', manual: {}, state: EMPTY_ENGINE, runs: [...KW40, makeRun('2026-10-05', 7, 340, 158, 7)], fitness: FRESH, syncedThrough: '2026-10-05' })
     expect(kmOf(effectiveSessions({}, first.state.overrides), '2026-10-07')).toBe(17)
     // Monday's full run arrives with a later sync: the rebalance is taken back.
-    const late = runEngine({ today: '2026-10-06', at: 'B', manual: {}, state: first.state, runs: [...KW40, makeRun('2026-10-05', 13, 340, 145, 7)], fitness: FRESH, syncedThrough: '2026-10-05' })
+    const late = runEngine({ today: '2026-10-06', at: 'B', manual: {}, state: first.state, runs: [...KW40, makeRun('2026-10-05', 13, 340, 158, 7)], fitness: FRESH, syncedThrough: '2026-10-05' })
     expect(kmOf(effectiveSessions({}, late.state.overrides), '2026-10-07')).toBe(14)
     const undone = undoChange(late.state, late.state.log.find((c) => c.rule === 'hr-cap')!.id) as EngineState
     const plan = effectiveSessions({}, undone.overrides)
@@ -87,7 +87,7 @@ describe('Audit Engine-Vorschläge (ohne automatische Anpassung)', () => {
   // rebalance entry; declining the rebalance afterwards left the km in the plan, and the next run offered 2.5 km more.
   it('A-03 ein einzeln übernommener Hinweis bringt nicht die km eines anderen Vorschlags mit', () => {
     const runs = [makeRun('2026-09-28', 20, 340, 130, 1), makeRun('2026-09-29', 18, 263, 160, 2), makeRun('2026-09-30', 14, 340, 130, 3),
-      makeRun('2026-10-01', 13, 340, 145, 4), makeRun('2026-10-03', 30, 263, 160, 5), makeRun('2026-10-04', 10, 350, 145, 6), makeRun('2026-10-05', 7, 340, 145, 7)]
+      makeRun('2026-10-01', 13, 340, 158, 4), makeRun('2026-10-03', 30, 263, 160, 5), makeRun('2026-10-04', 10, 350, 158, 6), makeRun('2026-10-05', 7, 340, 158, 7)]
     const input = { today: '2026-10-06', at: 'A', manual: {}, state: EMPTY_ENGINE, runs, fitness: FRESH, syncedThrough: '2026-10-05' }
     const r = runEngine(input)
     const { state, suggestions } = withoutSuggestions(r.state, r.added)

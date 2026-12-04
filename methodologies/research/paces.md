@@ -26,7 +26,7 @@ tolerances) is in [vdot-paces.md](vdot-paces.md); race HR vs. duration, HFmax es
   2,303 runners). Rule: predict with Riegel, and for the marathon add a correction or use the two-race model; a goal
   more than 3 % faster than the prediction from current fitness gets a warning, not a refusal.
 - **HR model.** Pace prescribes, HR checks. Easy runs: HR ≤ Z2 max (142; the existing `hr-cap` rule); threshold ≈ Z4
-  (155–170 = 78–85 % HFmax); race-pace blocks: block HR < 170 = on course, ≥ 175 = too hard (the existing
+  (from 2026-12: Z4 = 87–92 % HFmax, see hr-zones-default.md; the numbers below are the old HFmax 200 mapping); race-pace blocks: block HR < 170 = on course, ≥ 175 = too hard (the existing
   `recalibrate` rule). The zone boundaries are runmate's one HR model and are not derived from the templates.
 - **Recalibration.** Asymmetric: evidence that the pace is **too fast** acts immediately (one block with HR ≥ 175 or
   > +10 s/km → fallback pace, existing rule); evidence that it is **too slow** (block clearly under HR cap and ≤ −5 s/km)

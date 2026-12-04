@@ -6,7 +6,7 @@ Written 2026-12-02. Closes decision 41 (the note that `LTHR_ZONES_ENABLED` waits
 
 **Questions**
 
-1. Should the race-HR share (`raceHr`: > 30 km 0.85, > 15 km 0.89, else 0.925 of HFmax) depend on the race **duration**
+1. Should the race-HR share (`raceHr`: > 30 km 0.87, > 15 km 0.89, else 0.925 of HFmax) depend on the race **duration**
    instead of the distance — e.g. a 6-h marathon at ≤ ~80 % HFmax?
 2. How should HFmax be estimated from age (Tanaka, Gulati, Nes), how uncertain is it, and what default fits a profile
    without a sex field?
@@ -62,7 +62,7 @@ multi-hour ultra data are another regime (walking breaks, terrain).
 
 ```text
 raceHr(distanceKm) stays distance-based (paces.md §2.1, unchanged):
-   > 30 km: cap 0.85 · HFmax      > 15 km: 0.89      else 0.925       hard = cap + 5 bpm
+   > 30 km: cap 0.87 · HFmax (was 0.85; hr-zones-default.md §3.3)      > 15 km: 0.89      else 0.925       hard = cap + 5 bpm
 Optional, only for races longer than the marathon (not built today):  > 50 km → cap 0.80, > 100 km → 0.75 (convention,
    anchored on Fornasiero 2018 / Esteve-Lanao 2008 zone shares; weak)
 Never derive the marathon cap from the expected finish time.
@@ -143,8 +143,8 @@ the book.
 
 1. **Labels.** Friel's Z4 is "sub-threshold", Z5a "super-threshold"; LTHR itself is the bottom of Z5. runmate's Z4
    label "Schwelle" is fine, but `blockHrCap()` uses `hrZones()[3].max` (= LTHR in this model) as the cap of
-   threshold work — consistent with Friel (threshold sessions at or just below LTHR), stricter than the HFmax model
-   (0.85·HFmax).
+   threshold work — consistent with Friel (threshold sessions at or just below LTHR). The HFmax model's Z4 top is now
+   0.92·HFmax (hr-zones-default.md), about the same as LTHR for a typical runner.
 2. **Race caps stay HFmax-based.** `raceHr()` uses `hrMax` in both models. A runner who enters LTHR but not HFmax gets
    race caps from the example HFmax 190. Rule: enabling `lthr` requires an own or age-estimated HFmax, or the race
    caps show the "Beispielwert" hint.
@@ -154,18 +154,20 @@ the book.
 
 ### 3.4 Karvonen as a third model (decision, not implemented)
 
-The same bpm boundaries as the HFmax model, expressed in %HRR for HFmax 190 / rest 60, are [0.49, 0.58, 0.67, 0.78] —
-i.e. runmate's Z2 top (71 % HFmax) is "moderate" by ACSM in both scales. A `hrr` model would move every boundary up for
-runners with a low resting HR (rest 40: Z2 top 135 → 140 bpm with the same %HRR). There is no running-specific source for
-five %HRR boundaries; the options are (a) do not add it, (b) add it with the ACSM bands as Z1–Z4 boundaries
-[0.40, 0.60, 0.75, 0.89] — the 0.75 split is **convention**, not ACSM. Recommendation: (a) until resting HR is
-measured (Garmin wellness) rather than typed.
+The same bpm boundaries as the HFmax model (`SHARES.hrmax` [0.70, 0.80, 0.87, 0.92]), expressed in %HRR for HFmax 190 /
+rest 60, are [0.56, 0.71, 0.81, 0.89]. A fixed %HRR share gives boundary = s·HFmax + (1 − s)·rest, so a **lower**
+resting HR **lowers** every boundary (rest 40, HFmax 190, share 0.58: 127 bpm instead of 135). *Erratum: an earlier
+version of this section said a low resting HR moves the boundaries up; the direction was wrong
+(hr-zones-default.md §2.2).* There is no running-specific source for five %HRR boundaries, and population %HRR anchors
+predict VT1/VT2 no better than %HFmax anchors (Turnšek 2026). Recommendation: do not add `hrr` as a default; an opt-in
+model needs an own or measured resting HR (hr-zones-default.md §2.2).
 
 ## 4. Parameters
 
 | Name | Default | Range | Where | Basis |
 |---|---|---|---|---|
-| `raceHr` shares | 0.85 / 0.89 / 0.925 | fixed | code (exists) | Distance table; **moderate** (Esteve-Lanao 2008, Billat 2012/2022 support no duration term) |
+| `SHARES.hrmax` | [0.70, 0.80, 0.87, 0.92] | fixed | code | hr-zones-default.md (was [0.65, 0.71, 0.775, 0.85]). **Moderate** for 0.87/0.92, **weak** for 0.70/0.80 |
+| `raceHr` shares | 0.87 / 0.89 / 0.925 | fixed | code (exists) | Distance table; **moderate** (Esteve-Lanao 2008, Billat 2012/2022 support no duration term) |
 | ultra caps | — (0.80 > 50 km, 0.75 > 100 km) | — | code (future) | **Weak** |
 | `estimateHrMax` | 208 − 0.7·age | — | code (exists) | Tanaka 2001. **Moderate** for the mean, **weak** individually (SEE ≈ 10–11) |
 | `DEFAULT_PROFILE.hrMax` | 190 | — | code (exists) | Example value only |

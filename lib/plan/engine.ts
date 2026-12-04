@@ -4,7 +4,7 @@
 //
 // Layers: base plan → engine changes → manual edits. The engine never writes a manually edited day.
 import { addDays, differenceInCalendarDays, format, getDay, parseISO, startOfWeek } from 'date-fns'
-import { hrZones, raceHr } from '@/lib/analytics/hr'
+import { easyHrCap, raceHr } from '@/lib/analytics/hr'
 import { type PlanSession } from './types'
 import { fmtClock, fmtKm, fmtPace, paceToS, qualityKm } from './format'
 import { athlete } from '@/lib/athlete'
@@ -485,7 +485,7 @@ function rebalance({ today, at, manual, state, runs, fitness, syncedThrough, pau
 
 // Two of the last three easy runs above the Z2 cap → the coming week's easy runs carry a note.
 function hrCap({ today, at, manual, state, runs, pauses }: EngineInput): EngineChange[] {
-  const cap = hrZones()[1].max
+  const cap = easyHrCap()
   const monday = format(startOfWeek(parseISO(today), { weekStartsOn: 1 }), 'yyyy-MM-dd')
   const vetoKey = `hr-cap:${monday}`
   if (state.vetoes.includes(vetoKey)) return []

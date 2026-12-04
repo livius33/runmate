@@ -1,7 +1,7 @@
 // The "Heute" insight: today's session with targets, why it looks like that, yesterday's result
 // and one piece of advice. Pure and rule-based — every sentence comes from fixed priorities.
 import { addDays, differenceInCalendarDays, format, parseISO } from 'date-fns'
-import { hrZones, blockHrCap, isRacePaceWork } from '@/lib/analytics/hr'
+import { hrZones, blockHrCap, isRacePaceWork, thresholdHrCap } from '@/lib/analytics/hr'
 import { racePlan } from '@/lib/plan/race-day'
 import { activeBlock, raceOf, blockPaces } from '@/lib/plan/blocks'
 import { type PlanSession } from '@/lib/plan/types'
@@ -130,7 +130,7 @@ export function todayInsight({ today, sessions, manual, engineLog, runs, tsb, ac
   } else if (state === 'rest') {
     advice = 'Ruhetag: Beine hoch, früh schlafen.'
   } else if (state === 'hard') {
-    const cap = s!.pace ? blockHrCap(paceToS(s!.pace), block.race) : Z4().max
+    const cap = s!.pace ? blockHrCap(paceToS(s!.pace), block.race) : thresholdHrCap()
     advice = `Erholt starten; wenn die HF im Block über ${cap} steigt, Tempo rausnehmen.`
   } else {
     advice = `Wirklich locker: HF unter ${Z2().max}, lieber langsamer als zu schnell.`

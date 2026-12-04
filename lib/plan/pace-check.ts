@@ -1,6 +1,6 @@
 // Plan vs. actual pace for one session. Pure, so the Plan page and later the plan engine
 // can share it.
-import { hrZones } from '@/lib/analytics/hr'
+import { easyHrCap } from '@/lib/analytics/hr'
 import { type PlanSession } from './types'
 import { paceToS, qualityKm } from './format'
 import { blockFor, blockPaces } from './blocks'
@@ -46,7 +46,7 @@ export function checkPace(session: PlanSession, run: PaceRun | null): PaceCheck 
   const targetS = paceToS(session.pace ?? (blockFor(session.date) ? blockPaces(session.date).easy : athlete().easyPace))
   const q = easy ? 0 : qualityKm(session)
   let kind: PaceCheck['kind'] = easy ? 'easy' : q > 0 ? 'quality' : 'whole'
-  const hr = easy ? { avg: run?.avgHr ?? null, cap: hrZones()[1].max } : undefined
+  const hr = easy ? { avg: run?.avgHr ?? null, cap: easyHrCap() } : undefined
 
   if (!run) return { kind, targetS, actualS: null, deltaS: null, verdict: 'kein Lauf', hr }
 

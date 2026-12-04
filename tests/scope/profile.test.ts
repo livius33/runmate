@@ -14,8 +14,8 @@ describe('Profil → Zonen', () => {
     expect(p.hrRest).toBe(60)
     expect(p.timezone).toBe('Europe/Berlin')
     expect(p.defaults).toEqual(expect.arrayContaining(['hrMax', 'hrRest', 'timezone', 'weightKg', 'pbTime']))
-    // The constants hr.ts had before Phase 2 (HFmax 190: 65/71/77.5/85 %).
-    expect(hrZones(p).map((z) => [z.min, z.max])).toEqual([[0, 124], [124, 135], [135, 147], [147, 162], [162, 999]])
+    // The default example values of hr.ts (HFmax 190), the shares since hr-zones-default.md: 70/80/87/92 %.
+    expect(hrZones(p).map((z) => [z.min, z.max])).toEqual([[0, 133], [133, 152], [152, 165], [165, 175], [175, 999]])
     expect(raceHr(42.195, p)).toEqual({ cap: 162, hard: 167 })
   })
 
@@ -31,10 +31,10 @@ describe('Profil → Zonen', () => {
     const p = resolveProfile({ hrMax: 200, hrRest: 65, weightKg: 65.5, pbTime: '3:12' })
     expect(p.defaults).not.toContain('hrMax')
     expect(p.defaults).toContain('vo2max')
-    expect(hrZones(p)[1]).toMatchObject({ min: 130, max: 142 })
+    expect(hrZones(p)[1]).toMatchObject({ min: 140, max: 160 })
     expect(raceHr(42.195, p).cap).toBe(170)
     expect(raceHr(21.0975, p).cap).toBe(178)
-    expect(athlete(p)).toMatchObject({ hrMax: 200, zone2: [130, 142], raceHrCap: 170, weightKg: 65.5, pb: { time: '3:12', hr: 168 } })
+    expect(athlete(p)).toMatchObject({ hrMax: 200, zone2: [140, 160], raceHrCap: 170, weightKg: 65.5, pb: { time: '3:12', hr: 168 } })
   })
 
   it('LTHR-Modell: Zonen als Anteile der LTHR (Friel), ohne LTHR zurück auf HFmax', () => {
