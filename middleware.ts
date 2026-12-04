@@ -16,6 +16,8 @@ const isPublicRoute = createRouteMatcher([
   '/impressum', '/datenschutz', '/agb', '/kuendigen',
   '/', '/en(.*)', '/preise', '/methoden(.*)', '/warteliste(.*)', '/api/waitlist(.*)',
   '/sitemap.xml', '/robots.txt', '/opengraph-image(.*)', '/demo(.*)',
+  // Astryx page templates (18-01, temporary): 404 unless NEXT_PUBLIC_THEME_PREVIEW=1 (app/vorlagen/layout.tsx)
+  '/vorlagen(.*)',
 ])
 
 export default clerkMiddleware(async (auth, req) => {

@@ -60,6 +60,7 @@
     "@astryxdesign/theme-matcha": "0.7.18",
     "@astryxdesign/theme-stone": "0.7.18",
     "@astryxdesign/theme-y2k": "0.7.18",
+    "@heroicons/react": "2.2.0",
     "@types/leaflet": "^1.9.12",
     "@types/node": "^22.0.0",
     "@types/pg": "^8.23.1",
