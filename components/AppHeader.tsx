@@ -8,8 +8,9 @@ import {
 import { cn } from '@/lib/utils'
 import { HeaderSync } from '@/components/HeaderSync'
 import { HeaderDate } from '@/components/HeaderDate'
-import { Logo } from '@/components/Logo'
+import { Logo, LogoMark } from '@/components/Logo'
 import { useAppBase, useAppHref, useAppPath } from '@/components/AppBase'
+import { SideNav, SideNavHeading, SideNavItem, SideNavSection } from '@astryxdesign/core/SideNav'
 
 type Item = { href: string; label: string; icon: LucideIcon; match: (p: string) => boolean }
 
@@ -32,15 +33,27 @@ function titleOf(path: string) {
   return [...NAV.flatMap((g) => g.items), SETTINGS].find((i) => i.match(path))?.label ?? 'runmate'
 }
 
-// Desktop: a sidebar next to a slim top bar (page title, sync).
+// Desktop: Astryx's SideNav (18-01) next to a slim top bar (page title, sync). Sticky, full height.
 export function AppSidebar() {
   const path = useAppPath()
-  const href = useAppHref()
+  const to = useAppHref()
+  const { readOnly } = useAppBase()
   return (
-    <aside className="sticky top-0 hidden h-screen w-56 shrink-0 flex-col border-r border-border bg-card md:flex">
-      <Link href={href('/plan')} aria-label="runmate" className="flex h-14 items-center px-5"><Logo /></Link>
-      <NavList path={path} />
-      <div className="px-5 pb-4"><HeaderDate className="block" /></div>
+    <aside className="sticky top-0 hidden h-screen shrink-0 md:block">
+      <SideNav
+        header={<SideNavHeading heading="runmate" icon={<LogoMark className="h-5 w-5" />} headingHref={to('/plan')} />}
+        footer={<HeaderDate className="block px-3 pb-2" />}>
+        {NAV.map((g) => (
+          <SideNavSection key={g.area} title={g.label}>
+            {g.items.map((i) => <SideNavItem key={i.href} label={i.label} icon={i.icon} href={to(i.href)} isSelected={i.match(path)} />)}
+          </SideNavSection>
+        ))}
+        {!readOnly && (
+          <SideNavSection title="Konto" isHeaderHidden>
+            <SideNavItem label={SETTINGS.label} icon={SETTINGS.icon} href={to(SETTINGS.href)} isSelected={SETTINGS.match(path)} />
+          </SideNavSection>
+        )}
+      </SideNav>
     </aside>
   )
 }

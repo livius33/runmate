@@ -29,12 +29,12 @@ Training" makes the numbers right for any runner and brings official data source
 |-------|------|-------|--------|
 | 14 | Training model after the launch | 14-01 | ✅ 2026-12-04 (retroactive: PRs #12–#17, #19, #24, #26) |
 | 15 | Polar | 15-01, 15-02 | 🚧 15-01 merged 2026-12-04 (PR #27, migration 0012 on production; hidden until the env vars are set); 15-02 waits for a tester with a Polar watch |
-| 16 | Garmin official API | 16-01 | 📋 next; starts with Livius' application |
+| 16 | Garmin official API | 16-01 | ⏸ blocked: the developer program needs a registered business; Livius has none (2026-12-04). The unofficial login stays |
 | 17 | intervals.icu | — | 📋 not planned yet |
-| 18 | Operations (carried from v1.1) | 12-06, 12-07, 12-02, 13-01 | 🚧 12-06 built (this PR); 12-07, 12-02, 13-01 wait for decisions |
+| 18 | Operations (carried from v1.1) | 12-06, 18-01, 12-07, 13-01 | 🚧 12-06 merged (#28); 18-01 redesign with Astryx started (replaces 12-02); 12-07, 13-01 wait for decisions |
 
-**Order (2026-12-04, Livius has no Polar account and runs with Garmin):** 12-06 (security advisories) → 16-01 as soon
-as Garmin approves (application now) → 15-02 when a tester with a Polar watch is there → 17 → the rest of 18.
+**Order (2026-12-04, updated):** 12-06 ✅ → 18-01 redesign with Astryx, page by page → 17 intervals.icu → 15-02 when a
+tester with a Polar watch is there → 16-01 once there is a registered business → 12-07, 13-01.
 
 ### Phase 14: Training model after the launch
 **Goal:** paces, fuelling, HFmax and HR zones follow the runner's own data, with a visible source.
@@ -57,7 +57,8 @@ as Garmin approves (application now) → 15-02 when a tester with a Polar watch 
 **Goal:** what v1.1 left open, in the order the risks suggest.
 - 12-06 drizzle-orm update behind a log helper, bounded bodies, Dependabot config (Dependabot without Actions only)
 - 12-07 Mail and scheduled jobs (checkpoint: provider, deletion schedule)
-- 12-02 Redesign: branch `design/12-02-design-md` (2026-11-22) is far behind `main`: decide rebase or redo
+- 18-01 Redesign on Astryx (meta/astryx): foundation + shell first, then one page per pull request. Replaces 12-02
+  (branch `design/12-02-design-md` is dropped once 18-01 is through)
 - 13-01 Instagram: parked until Livius has handle and account
 
 ---

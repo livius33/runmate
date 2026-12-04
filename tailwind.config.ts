@@ -2,6 +2,8 @@ import type { Config } from 'tailwindcss'
 
 const config: Config = {
   darkMode: ['class'],
+  // Preflight lives in the `reset` layer of app/globals.css (Astryx, 18-01).
+  corePlugins: { preflight: false },
   content: [
     './pages/**/*.{ts,tsx}',
     './components/**/*.{ts,tsx}',
