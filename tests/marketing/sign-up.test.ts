@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 vi.mock('@clerk/nextjs', () => ({ SignUp: () => null }))
+vi.mock('@clerk/nextjs/server', () => ({ clerkClient: vi.fn() }))
 const nav = vi.hoisted(() => ({ to: null as string | null }))
 vi.mock('next/navigation', () => ({ redirect: (to: string) => { nav.to = to; throw new Error('NEXT_REDIRECT') } }))
 
@@ -22,7 +23,7 @@ function types(node: unknown, out: unknown[] = []): unknown[] {
   return out
 }
 
-afterEach(() => { delete process.env.BILLING_ENABLED; nav.to = null })
+afterEach(() => { delete process.env.BILLING_ENABLED; delete process.env.ALLOWED_EMAILS; nav.to = null })
 
 describe('Registrierung /sign-up', () => {
   it('Billing aus: weiter zur Warteliste, kein Clerk-Formular', () => {

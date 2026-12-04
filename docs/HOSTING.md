@@ -14,8 +14,8 @@ instance running first, follow **[SELF-HOST.md](SELF-HOST.md)**.
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | yes | Clerk publishable key |
 | `CLERK_SECRET_KEY` | yes | Clerk secret key |
 | `NEXT_PUBLIC_CLERK_SIGN_IN_URL` | recommended | `/sign-in` |
-| `NEXT_PUBLIC_CLERK_SIGN_UP_URL` | recommended | `/sign-up` (open only with `BILLING_ENABLED`, otherwise it leads to the waitlist) |
-| `ALLOWED_EMAILS` | no | Comma-separated emails allowed to sign in; empty = any signed-in Clerk user |
+| `NEXT_PUBLIC_CLERK_SIGN_UP_URL` | recommended | `/sign-up` (open with `BILLING_ENABLED` or when `ALLOWED_EMAILS` is set, otherwise it leads to the waitlist) |
+| `ALLOWED_EMAILS` | no | Comma-separated emails allowed to use the app; empty = any signed-in Clerk user. Setting it also opens `/sign-up` without `BILLING_ENABLED` (invite mode, stage A); accounts not on the list see a "not unlocked yet" page |
 | `COMP_EMAILS` | no | With `BILLING_ENABLED`: comma-separated emails with every Plus feature for free and no subscription (operator, testers); case-insensitive, only verified addresses count, a change applies with the next request |
 | `ENCRYPTION_KEY` | for Garmin | 32 random bytes (`openssl rand -base64 32`); encrypts each user's Garmin login and session at rest (AES-256-GCM). Changing it makes stored logins unreadable: users enter them again |
 | `CRON_SECRET` | for the cron | Secret the daily sync route checks (Vercel Cron sends it) |

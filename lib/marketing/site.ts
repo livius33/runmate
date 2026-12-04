@@ -11,8 +11,9 @@ export const siteUrl = () => clean(process.env.NEXT_PUBLIC_SITE_URL) ?? 'https:/
 export const repoUrl = () => clean(process.env.NEXT_PUBLIC_REPO_URL)
 // Cookieless Vercel Web Analytics, only when asked for.
 export const analyticsEnabled = () => ['1', 'true'].includes((process.env.NEXT_PUBLIC_VERCEL_ANALYTICS ?? '').trim().toLowerCase())
-// Until billing is live the CTA is the waitlist; with BILLING_ENABLED it is the Clerk sign-up (trial starts there).
-export const signUpOpen = () => billingEnabled()
+// Marketing CTAs: until billing is live the CTA is the waitlist; with BILLING_ENABLED it is the Clerk sign-up (trial starts there).
+// Invite mode (ALLOWED_EMAILS) opens only the /sign-up page itself (lib/server/invite.ts), never the public CTAs.
+export const publicSignUp = () => billingEnabled()
 export const SIGN_UP_PATH = '/sign-up'
 // The waitlist form at the end of the landing page (/warteliste itself has no page, only its status pages).
 export const WAITLIST_PATH = '/#warteliste'
