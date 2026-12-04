@@ -1,8 +1,10 @@
+'use client'
+
 import { VStack } from '@astryxdesign/core/VStack'
 import { Heading } from '@astryxdesign/core/Heading'
 import { Text } from '@astryxdesign/core/Text'
-import { List, ListItem } from '@astryxdesign/core/List'
-import { Link } from '@astryxdesign/core/Link'
+import { Table, pixel } from '@astryxdesign/core/Table'
+import { Button } from '@astryxdesign/core/Button'
 
 // Overview of the scaffolded Astryx templates (18-01, temporary), each with what it would become in runmate.
 const T: [id: string, name: string, runmate: string][] = [
@@ -18,14 +20,14 @@ const T: [id: string, name: string, runmate: string][] = [
 
 export default function Templates() {
   return (
-    <VStack gap={6} padding={8} maxWidth={900}>
+    <VStack gap={6} padding={8} maxWidth={1100}>
       <VStack gap={1}><Heading level={1}>Astryx-Vorlagen</Heading>
-        <Text color="secondary">Unverändert aus Astryx, mit Beispieldaten. Rechts: was daraus in runmate würde.</Text></VStack>
-      <List hasDividers>
-        {T.map(([id, name, use]) => (
-          <ListItem key={id} label={<Link href={`/vorlagen/${id}?theme=stone`}>{name}</Link>} description={<Text type="supporting" color="secondary">{use}</Text>} />
-        ))}
-      </List>
+        <Text color="secondary">Unverändert aus Astryx, mit englischen Beispieldaten. „Ansehen“ öffnet die Vorlage.</Text></VStack>
+      <Table data={T.map(([id, name, use]) => ({ id, name, use }))} idKey="id" columns={[
+        { key: 'name', header: 'Vorlage', width: pixel(190), renderCell: (r) => <Text weight="semibold">{r.name}</Text> },
+        { key: 'use', header: 'Was daraus in runmate würde', renderCell: (r) => <Text color="secondary">{r.use}</Text> },
+        { key: 'open', header: '', width: pixel(120), align: 'end', renderCell: (r) => <Button label="Ansehen" href={`/vorlagen/${r.id}?theme=stone`} /> },
+      ]} />
     </VStack>
   )
 }
