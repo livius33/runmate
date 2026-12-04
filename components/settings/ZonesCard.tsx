@@ -7,9 +7,14 @@ import { useRouter } from 'next/navigation'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { HeartPulse } from 'lucide-react'
 import type { HrZone } from '@/lib/analytics/hr'
-import { describeZones, type ResolvedProfile } from '@/lib/profile'
+import { describeZones, type ResolvedProfile, type UserProfile } from '@/lib/profile'
 
-type View = { resolved: ResolvedProfile; zones: HrZone[] }
+type View = { stored: UserProfile | null; resolved: ResolvedProfile; zones: HrZone[]; garminMaxHr?: number | null }
+
+// Answers without JSON (a 500 page) must not surface as a SyntaxError.
+async function failure(r: Response, fallback: string): Promise<string> {
+  try { const d = await r.json(); return typeof d?.error === 'string' ? d.error : fallback } catch { return `${fallback} (Serverfehler, bitte später erneut versuchen).` }
+}
 
 const PURPOSE = ['Aufwärmen, Auslaufen', 'lockere Läufe, Grundlage', 'zügige Dauerläufe', 'Schwelle, Tempodauerlauf', 'Intervalle, kurze harte Läufe']
 
@@ -24,17 +29,24 @@ export function ZonesCard() {
   const save = useMutation({
     mutationFn: async () => {
       const r = await fetch('/api/profile/zones', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ floors }) })
-      const d = await r.json()
-      if (!r.ok) throw new Error(d.error ?? 'Speichern fehlgeschlagen')
+      if (!r.ok) throw new Error(await failure(r, 'Speichern fehlgeschlagen'))
     },
     onSuccess: done,
   })
   const reset = useMutation({
-    mutationFn: async () => { const r = await fetch('/api/profile/zones', { method: 'DELETE' }); if (!r.ok) throw new Error('Zurücksetzen fehlgeschlagen') },
+    mutationFn: async () => { const r = await fetch('/api/profile/zones', { method: 'DELETE' }); if (!r.ok) throw new Error(await failure(r, 'Zurücksetzen fehlgeschlagen')) },
+    onSuccess: done,
+  })
+  const reuse = useMutation({
+    mutationFn: async () => { const r = await fetch('/api/profile/zones', { method: 'POST' }); if (!r.ok) throw new Error(await failure(r, 'Aktion fehlgeschlagen')) },
     onSuccess: done,
   })
   if (!data) return null
-  const { resolved, zones } = data
+  const { resolved, zones, stored, garminMaxHr } = data
+  const optOut = stored?.zonesOptOut === true
+  // Stored own/Garmin zones that no longer fit the HFmax (resolveProfile ignores them).
+  const invalid = stored?.zones && !resolved.zones ? stored.zones : null
+  const garminHrDiffers = garminMaxHr != null && Math.abs(garminMaxHr - resolved.hrMax) > 5
   const custom = resolved.zonesSourceUsed === 'own' || resolved.zonesSourceUsed === 'garmin'
   return (
     <div className="rounded-2xl border border-border bg-card p-5">
@@ -60,6 +72,15 @@ export function ZonesCard() {
         </table>
       </div>
       <p className="mt-3 text-xs text-muted-foreground">Quelle: {describeZones(resolved)}.</p>
+      {invalid && (
+        <p className="mt-1 text-xs text-amber-400">
+          {invalid.source === 'own' ? 'Deine eigenen Zonen' : 'Die übernommenen Garmin-Zonen'} passen nicht mehr zur HFmax {resolved.hrMax} – bitte anpassen oder zurücksetzen. Bis dahin gelten die berechneten Zonen.
+        </p>
+      )}
+      {optOut && <p className="mt-1 text-xs text-muted-foreground">Garmin-Zonen werden nicht verwendet.</p>}
+      {garminHrDiffers && (resolved.zonesSourceUsed === 'garmin' || optOut) && (
+        <p className="mt-1 text-xs text-muted-foreground">Garmin rechnet mit HFmax {garminMaxHr}, runmate mit {resolved.hrMax}.</p>
+      )}
       {resolved.zonesSourceUsed === 'garmin' && (
         <p className="mt-1 text-xs text-muted-foreground">Die Garmin-Zonen werden bei der nächsten Synchronisierung aktualisiert, solange du keine eigenen setzt.</p>
       )}
@@ -84,12 +105,18 @@ export function ZonesCard() {
       ) : (
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <button type="button" onClick={() => setEditing(true)} className="rounded-md bg-secondary px-3 py-1.5 text-xs hover:bg-secondary/80">Zonen anpassen</button>
-          {custom && (
+          {optOut && (
+            <button type="button" disabled={reuse.isPending} onClick={() => reuse.mutate()} className="text-xs text-muted-foreground hover:text-foreground disabled:opacity-50">
+              Garmin-Zonen wieder verwenden
+            </button>
+          )}
+          {(custom || invalid) && (
             <button type="button" disabled={reset.isPending} onClick={() => reset.mutate()} className="text-xs text-muted-foreground hover:text-foreground disabled:opacity-50">
               Auf berechnete Zonen zurücksetzen
             </button>
           )}
           {reset.isError && <span className="text-xs text-red-400">{(reset.error as Error).message}</span>}
+          {reuse.isError && <span className="text-xs text-red-400">{(reuse.error as Error).message}</span>}
         </div>
       )}
     </div>

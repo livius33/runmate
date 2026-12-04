@@ -1,10 +1,10 @@
 import { NextResponse } from 'next/server'
 import { hrZones, raceHr } from '@/lib/analytics/hr'
 import { HEALTH_PROFILE_FIELDS, resolveProfile, validateProfile } from '@/lib/profile'
-import { loadHrMaxInputs, loadOwnProfile, saveUserProfile } from '@/lib/profile-store'
+import { GARMIN_MAX_HR_KEY, loadHrMaxInputs, loadOwnProfile, saveUserProfile } from '@/lib/profile-store'
 import { HRMAX_STATE_KEY, loadHrMaxState } from '@/lib/analytics/hrmax-store'
 import { suggestHrMax } from '@/lib/analytics/hrmax-observed'
-import { mergeSettingJson } from '@/lib/db/settings'
+import { getSettingJson, mergeSettingJson } from '@/lib/db/settings'
 import { scopeUserId } from '@/lib/scope'
 import { withUser } from '@/lib/server/scope'
 import { consentBlocked, newHealthData } from '@/lib/legal/intake'
@@ -14,11 +14,11 @@ export const runtime = 'nodejs'
 // What was stored (empty fields = defaults), what applies, and the zones and race caps that follow from it.
 // Without an own HFmax the age from the training profile gives the estimate (resolved.hrMaxSource says which).
 async function view(stored: Awaited<ReturnType<typeof loadOwnProfile>>) {
-  const [{ age, observed }, state] = await Promise.all([loadHrMaxInputs(scopeUserId()), loadHrMaxState()])
+  const [{ age, observed }, state, garminMaxHr] = await Promise.all([loadHrMaxInputs(scopeUserId()), loadHrMaxState(), getSettingJson<number | null>(GARMIN_MAX_HR_KEY)])
   const resolved = resolveProfile(stored, age, observed)
   // hrMaxSuggestion: own value clearly below the runs → offer them (POST /api/profile/hrmax); hrMaxNotice: the effective
   // value changed because of new runs and the runner has not dismissed the note yet.
-  return { stored, resolved, hrMaxSuggestion: suggestHrMax(stored?.hrMax, observed, state.suggestionDismissed), hrMaxNotice: state.notice, zones: hrZones(resolved), raceHr: { marathon: raceHr(42.195, resolved), half: raceHr(21.0975, resolved), tenK: raceHr(10, resolved) } }
+  return { stored, resolved, garminMaxHr: typeof garminMaxHr === 'number' ? garminMaxHr : null, hrMaxSuggestion: suggestHrMax(stored?.hrMax, observed, state.suggestionDismissed), hrMaxNotice: state.notice, zones: hrZones(resolved), raceHr: { marathon: raceHr(42.195, resolved), half: raceHr(21.0975, resolved), tenK: raceHr(10, resolved) } }
 }
 
 // Mein Profil (Phase 2): HFmax, Ruhepuls, LTHR, Zonenmodell, Bestzeit, Gewicht, Zeitzone, Sprache.

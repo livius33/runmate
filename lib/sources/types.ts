@@ -165,7 +165,7 @@ export interface ActivitySource {
   fetchNight?(date: string, requestsLeft: number): Promise<{ night: WellnessNight; requests: number }>
   // Pull sources that know the runner's own heart-rate zones: the lower limits of Z2..Z5 (the sync's zones step stores
   // them via saveGarminZones). null = none available. Throws SourceError only for rate limit / lost login.
-  fetchHrZones?(): Promise<{ floors: [number, number, number, number]; maxHr: number | null } | null>
+  fetchHrZones?(): Promise<{ floors: [number, number, number, number]; maxHr: number | null; factory: boolean } | null>
   // cross-user: the cron's list of whom to sync (pull sources), least recently synced first.
   connectedUsers?(): Promise<string[]>
   // Called after a successful sync (e.g. to clear a stored error state).

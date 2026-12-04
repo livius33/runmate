@@ -4,7 +4,7 @@ import { db } from '@/lib/db'
 import { settings, userProfile } from '@/lib/db/schema'
 import { mine, own } from '@/lib/db/owned'
 import type { HrMaxObservation } from '@/lib/analytics/hrmax-observed'
-import { ZONE_MODELS, ZONE_SOURCES, resolveProfile, type ResolvedProfile, type StoredZones, type UserProfile, type ZoneFloors, type ZoneModel, type ZonesSource } from '@/lib/profile'
+import { ZONE_MODELS, ZONE_SOURCES, ZONES_OPT_OUT, garminZonesDecision, resolveProfile, type ResolvedProfile, type StoredZones, type UserProfile, type ZoneFloors, type ZoneModel, type StoredZonesSource } from '@/lib/profile'
 
 type Row = typeof userProfile.$inferSelect
 
@@ -22,7 +22,7 @@ const fromRow = (r: Row): UserProfile => ({
   hrMax: r.hrMax, hrRest: r.hrRest, lthr: r.lthr,
   zoneModel: ZONE_MODELS.includes(r.zoneModel as ZoneModel) ? r.zoneModel as ZoneModel : null,
   pbTime: r.pbTime, pbRace: r.pbRace, pbHr: r.pbHr, vo2max: r.vo2max, weightKg: r.weightKg, easyPace: r.easyPace,
-  timezone: r.timezone, locale: r.locale, zones: zonesFromRow(r),
+  timezone: r.timezone, locale: r.locale, zones: zonesFromRow(r), zonesOptOut: r.zonesSource === ZONES_OPT_OUT,
 })
 
 // Read before the user's scope exists (lib/server/scope.ts runAsUser), hence the explicit id. Null = no profile yet.
@@ -38,7 +38,7 @@ export async function loadOwnProfile(): Promise<UserProfile | null> {
 
 // `p.zones` undefined = leave the stored zone limits alone; null = clear them.
 export async function saveUserProfile(p: UserProfile) {
-  const { zones, ...rest } = p
+  const { zones, zonesOptOut: _optOut, ...rest } = p
   const set = { ...rest, ...(zones !== undefined ? zoneColumns(zones) : {}), updatedAt: Math.floor(Date.now() / 1000) }
   await db.insert(userProfile).values(mine(set)).onConflictDoUpdate({ target: userProfile.userId, set })
 }
@@ -49,13 +49,36 @@ export async function saveOwnZones(floors: ZoneFloors | null, nowS = Math.floor(
   await db.insert(userProfile).values(mine(set)).onConflictDoUpdate({ target: userProfile.userId, set })
 }
 
-// Zones read from the Garmin profile: stored only while the runner has no own zones. True = stored.
-export async function saveGarminZones(floors: ZoneFloors, nowS = Math.floor(Date.now() / 1000)): Promise<boolean> {
-  const [row] = await db.select({ source: userProfile.zonesSource }).from(userProfile).where(own(userProfile)).limit(1)
-  if ((row?.source as ZonesSource | null | undefined) === 'own') return false
-  const set = { ...zoneColumns({ floors, source: 'garmin', at: nowS }), updatedAt: nowS }
+// "Garmin-Zonen nicht verwenden": zones_source 'model', no floors. saveGarminZones respects it like own zones.
+export async function saveZonesOptOut(nowS = Math.floor(Date.now() / 1000)) {
+  const set = { ...zoneColumns(null), zonesSource: ZONES_OPT_OUT, zonesAt: nowS, updatedAt: nowS }
   await db.insert(userProfile).values(mine(set)).onConflictDoUpdate({ target: userProfile.userId, set })
-  return true
+}
+
+export async function loadZonesSource(): Promise<string | null> {
+  const [row] = await db.select({ source: userProfile.zonesSource }).from(userProfile).where(own(userProfile)).limit(1)
+  return row?.source ?? null
+}
+
+export const GARMIN_MAX_HR_KEY = 'garmin_max_hr'     // number | null: maxHeartRateUsed of the last Garmin zones read
+
+// Zones read from the Garmin profile (garminZonesDecision): stored while the runner has no own zones and has not opted
+// out, and only when they are not Garmin's factory scale; earlier factory 'garmin' zones are removed. `zonesAt` moves
+// only when the floors changed. Returns the decision taken.
+export async function saveGarminZones(floors: ZoneFloors, factory = false, nowS = Math.floor(Date.now() / 1000)): Promise<'save' | 'skip' | 'clear'> {
+  const [row] = await db.select().from(userProfile).where(own(userProfile)).limit(1)
+  const decision = garminZonesDecision(row?.zonesSource as StoredZonesSource | null | undefined, { factory })
+  if (decision === 'clear') {
+    const set = { ...zoneColumns(null), updatedAt: nowS }
+    await db.update(userProfile).set(set).where(own(userProfile))
+  } else if (decision === 'save') {
+    const same = row?.zonesSource === 'garmin' && row.zonesAt != null && zonesFromRow(row)?.floors.every((f, i) => f === floors[i])
+    if (!same) {
+      const set = { ...zoneColumns({ floors, source: 'garmin', at: nowS }), updatedAt: nowS }
+      await db.insert(userProfile).values(mine(set)).onConflictDoUpdate({ target: userProfile.userId, set })
+    }
+  }
+  return decision
 }
 
 export const HRMAX_OBSERVED_KEY = 'hrmax_observed'      // HrMaxObservation | null (lib/analytics/hrmax-store.ts keeps it)

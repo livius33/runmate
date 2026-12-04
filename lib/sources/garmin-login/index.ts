@@ -160,7 +160,7 @@ export const garminLoginSource: ActivitySource = {
 
   async fetchHrZones() {
     const z = await fetchGarminZones((url) => call((gc) => gc.get<unknown>(url)))
-    return z ? { floors: z.floors, maxHr: z.maxHr } : null
+    return z ? { floors: z.floors, maxHr: z.maxHr, factory: z.factory } : null
   },
 
   connectedUsers: garminUserIds,

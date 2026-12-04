@@ -21,6 +21,26 @@ export type ZonesSource = (typeof ZONE_SOURCES)[number]
 export type ZoneFloors = [number, number, number, number]
 export interface StoredZones { floors: ZoneFloors; source: ZonesSource; at: number }
 export const MIN_ZONE2_FLOOR = 80
+// zones_source = 'model': the runner declined the Garmin zones ("Auf berechnete Zonen zurücksetzen"). No floors are
+// stored; the Garmin sync respects it like 'own' until the runner takes Garmin's zones back (source → null).
+export const ZONES_OPT_OUT = 'model'
+export type StoredZonesSource = ZonesSource | typeof ZONES_OPT_OUT
+
+// Garmin's factory zones: 50/60/70/80/90 % of the max HR they were built for (research hr-zones-default.md §4.1).
+// Floors that match (each ±1 bpm) are Garmin's generic scale, not zones the runner set: never imported.
+export const GARMIN_FACTORY_SHARES = [0.5, 0.6, 0.7, 0.8, 0.9] as const
+export function isGarminFactoryZones(floors: readonly number[], maxHr: number | null | undefined): boolean {
+  if (maxHr == null || floors.length !== GARMIN_FACTORY_SHARES.length) return false
+  return GARMIN_FACTORY_SHARES.every((s, i) => Math.abs(floors[i] - Math.round(maxHr * s)) <= 1)
+}
+
+// What a Garmin sync does with the zones it read: store them, leave the stored state alone, or remove earlier
+// 'garmin' zones (they turn out to be the factory scale). `stored` = zones_source of the row (null = none).
+export function garminZonesDecision(stored: StoredZonesSource | null | undefined, parsed: { factory: boolean }): 'save' | 'skip' | 'clear' {
+  if (stored === 'own' || stored === ZONES_OPT_OUT) return 'skip'
+  if (parsed.factory) return stored === 'garmin' ? 'clear' : 'skip'
+  return 'save'
+}
 
 // As stored: every field may be empty (null = use the default).
 export interface UserProfile {
@@ -39,9 +59,11 @@ export interface UserProfile {
   // Own or Garmin zone limits; null = derived from the zone model. Optional: forms and whole-profile saves that do not
   // mention it leave the stored value alone (saveUserProfile).
   zones?: StoredZones | null
+  // The runner declined the Garmin zones (zones_source 'model'). Read-only here: set by saveZonesOptOut.
+  zonesOptOut?: boolean
 }
 
-export type ProfileField = Exclude<keyof UserProfile, 'zones'>
+export type ProfileField = Exclude<keyof UserProfile, 'zones' | 'zonesOptOut'>
 
 // Health data (Art. 9; consent on hosted instances, 12-04): heart rates, VO2max and weight. Time zone, language, paces
 // and PB times are not.
@@ -88,13 +110,15 @@ export const DEFAULT_PROFILE: Readonly<FilledProfile> = {
   timezone: DEFAULT_TIME_ZONE, locale: 'de',
 }
 
-// Strictly rising, Z2 limit at least MIN_ZONE2_FLOOR, Z5 limit below the HFmax. German error or the floors.
-export function validateZoneFloors(raw: unknown, hrMax: number): { ok: true; floors: ZoneFloors } | { ok: false; error: string } {
+// Strictly rising, Z2 limit at least MIN_ZONE2_FLOOR (and above the resting HR, when known), Z5 limit below the HFmax.
+// German error or the floors.
+export function validateZoneFloors(raw: unknown, hrMax: number, hrRest?: number | null): { ok: true; floors: ZoneFloors } | { ok: false; error: string } {
   if (!Array.isArray(raw) || raw.length !== 4) return { ok: false, error: 'Bitte vier Zonengrenzen angeben (Beginn von Z2 bis Z5).' }
   const f = raw.map((v) => (v === '' || v == null ? NaN : Number(v)))
   if (!f.every((n) => Number.isFinite(n))) return { ok: false, error: 'Zonengrenzen müssen Zahlen sein.' }
   const floors = f.map((n) => Math.round(n)) as ZoneFloors
   if (floors[0] < MIN_ZONE2_FLOOR) return { ok: false, error: `Die Grenze von Z2 muss mindestens ${MIN_ZONE2_FLOOR} bpm betragen.` }
+  if (hrRest != null && floors[0] <= hrRest) return { ok: false, error: `Die Grenze von Z2 muss über deinem Ruhepuls (${hrRest} bpm) liegen.` }
   if (floors.some((n, i) => i > 0 && n <= floors[i - 1])) return { ok: false, error: 'Die Zonengrenzen müssen streng aufsteigend sein (Z2 < Z3 < Z4 < Z5).' }
   if (floors[3] >= hrMax) return { ok: false, error: `Die Grenze von Z5 muss unter der HFmax (${hrMax} bpm) liegen.` }
   return { ok: true, floors }
@@ -120,7 +144,7 @@ export function resolveProfile(p: Partial<UserProfile> | null | undefined, age: 
   const hrMax = p?.hrMax ?? fb.hrMax
   const lthr = p?.lthr ?? null
   const zoneModel = p?.zoneModel ?? DEFAULT_PROFILE.zoneModel
-  const zones = p?.zones && validateZoneFloors(p.zones.floors, hrMax).ok ? p.zones : null
+  const zones = p?.zones && validateZoneFloors(p.zones.floors, hrMax, p.hrRest).ok ? p.zones : null
   const zoneModelUsed: ZoneModel = LTHR_ZONES_ENABLED && zoneModel === 'lthr' && lthr != null ? 'lthr' : 'hrmax'
   const out: ResolvedProfile = {
     hrMax,

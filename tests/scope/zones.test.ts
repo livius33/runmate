@@ -78,7 +78,7 @@ describe('Garmin-Parser', () => {
 
   it('bevorzugt RUNNING vor DEFAULT', () => {
     const r = parseHeartRateZones([profile('DEFAULT', [94, 113, 132, 151, 170]), profile('RUNNING', [100, 120, 138, 156, 172])])
-    expect(r).toEqual({ floors: [120, 138, 156, 172], sport: 'RUNNING', maxHr: 188 })
+    expect(r).toEqual({ floors: [120, 138, 156, 172], sport: 'RUNNING', maxHr: 188, factory: false })
   })
   it('nimmt DEFAULT, wenn es kein RUNNING gibt', () => {
     expect(parseHeartRateZones([profile('CYCLING', [90, 110, 130, 150, 170]), profile('DEFAULT', [94, 113, 132, 151, 170])])?.floors).toEqual([113, 132, 151, 170])
