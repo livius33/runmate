@@ -4,7 +4,7 @@ import { differenceInCalendarDays, parseISO } from 'date-fns'
 import { type PlanSession, type RaceInfo } from './types'
 import { inRaceWindow, raceOf } from './blocks'
 import { todayLocal } from '@/lib/dates'
-import { hrMax, hrZones, raceHr } from '@/lib/analytics/hr'
+import { hrMax, raceHr } from '@/lib/analytics/hr'
 import { fmtClock, fmtKm, fmtPace } from './format'
 import { athlete } from '@/lib/athlete'
 import { dayLabel } from './effective'
@@ -25,7 +25,7 @@ const isHalf = (r: RaceInfo) => r.distanceKm > 20 && r.distanceKm < 22
 
 // The race's own splits, else a plan from its goal pace: slightly slower start, race pace, the rest of the goal time
 // for the last section. HR caps: example marathon values (TODO(Phase 2): from the user's HR profile); shorter races
-// only a start cap (Z4 max).
+// only a start cap (0.85·HFmax, below the HM race cap).
 export function splitsFor(r: RaceInfo): Section[] {
   if (r.splits) return r.splits
   const p = r.goalPaceS
@@ -34,9 +34,9 @@ export function splitsFor(r: RaceInfo): Section[] {
       { from: 21.1, to: 30, d: -1, hrCap: hrAt(0.86), focus: 'Rhythmus halten, verpflegen' }, { from: 30, to: 38, d: 0, hrCap: hrAt(0.88), focus: 'Konzentriert bleiben' },
       { from: 38, to: r.distanceKm, d: NaN, hrCap: null, focus: 'Alles, was da ist' }]
     : isHalf(r)
-      ? [{ from: 0, to: 3, d: 4, hrCap: hrZones()[3].max, focus: 'Ruhig anlaufen, nicht mitreißen lassen' }, { from: 3, to: 15, d: 0, hrCap: null, focus: 'Renntempo, gleichmäßig' },
+      ? [{ from: 0, to: 3, d: 4, hrCap: hrAt(0.85), focus: 'Ruhig anlaufen, nicht mitreißen lassen' }, { from: 3, to: 15, d: 0, hrCap: null, focus: 'Renntempo, gleichmäßig' },
         { from: 15, to: r.distanceKm, d: NaN, hrCap: null, focus: 'Alles, was da ist' }]
-      : [{ from: 0, to: 2, d: 3, hrCap: hrZones()[3].max, focus: 'Ruhig anlaufen' }, { from: 2, to: r.distanceKm, d: NaN, hrCap: null, focus: 'Renntempo, ab km 8 alles' }])
+      : [{ from: 0, to: 2, d: 3, hrCap: hrAt(0.85), focus: 'Ruhig anlaufen' }, { from: 2, to: r.distanceKm, d: NaN, hrCap: null, focus: 'Renntempo, ab km 8 alles' }])
   const out: Section[] = []
   for (const x of shape) {
     if (!Number.isNaN(x.d)) { out.push({ from: x.from, to: x.to, paceS: p + x.d, hrCap: x.hrCap, focus: x.focus }); continue }

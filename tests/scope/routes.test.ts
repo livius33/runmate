@@ -46,7 +46,7 @@ describe('withUser', () => {
   it('mit Sitzung: läuft als dieser Nutzer mit seinem Profil', async () => {
     clerk.userId = 'user-a'
     const res = await handler()
-    expect(await res.json()).toEqual({ user: 'user-a', z2: 142 })   // HFmax 200 from user-a's profile row
+    expect(await res.json()).toEqual({ user: 'user-a', z2: 160 })   // HFmax 200 from user-a's profile row
   })
 })
 

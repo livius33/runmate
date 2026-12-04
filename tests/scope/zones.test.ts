@@ -19,7 +19,7 @@ describe('zonesFor mit eigenen Grenzen', () => {
   it('ohne Zonen: das bisherige Modell, Quelle hrmax', () => {
     const p = resolveProfile({ hrMax: 190 })
     expect(p.zonesSourceUsed).toBe('hrmax')
-    expect(zonesFor(p).map((z) => z.min)).toEqual([0, 124, 135, 147, 162])
+    expect(zonesFor(p).map((z) => z.min)).toEqual([0, 133, 152, 165, 175])
   })
 
   it('Vorrang: eigene > Garmin > Modell (eine passt nicht zur HFmax: nächste Stufe)', () => {

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { hrZones, raceHr } from '@/lib/analytics/hr'
+import { capFallbacks, easyHrCap, hrZones, raceHr, thresholdHrCap } from '@/lib/analytics/hr'
 import { HEALTH_PROFILE_FIELDS, resolveProfile, validateProfile } from '@/lib/profile'
 import { GARMIN_MAX_HR_KEY, loadHrMaxInputs, loadOwnProfile, saveUserProfile } from '@/lib/profile-store'
 import { HRMAX_STATE_KEY, loadHrMaxState } from '@/lib/analytics/hrmax-store'
@@ -18,7 +18,7 @@ async function view(stored: Awaited<ReturnType<typeof loadOwnProfile>>) {
   const resolved = resolveProfile(stored, age, observed)
   // hrMaxSuggestion: own value clearly below the runs → offer them (POST /api/profile/hrmax); hrMaxNotice: the effective
   // value changed because of new runs and the runner has not dismissed the note yet.
-  return { stored, resolved, garminMaxHr: typeof garminMaxHr === 'number' ? garminMaxHr : null, hrMaxSuggestion: suggestHrMax(stored?.hrMax, observed, state.suggestionDismissed), hrMaxNotice: state.notice, zones: hrZones(resolved), raceHr: { marathon: raceHr(42.195, resolved), half: raceHr(21.0975, resolved), tenK: raceHr(10, resolved) } }
+  return { stored, resolved, garminMaxHr: typeof garminMaxHr === 'number' ? garminMaxHr : null, hrMaxSuggestion: suggestHrMax(stored?.hrMax, observed, state.suggestionDismissed), hrMaxNotice: state.notice, zones: hrZones(resolved), caps: { easy: easyHrCap(resolved), threshold: thresholdHrCap(resolved), fallbacks: capFallbacks(resolved) }, raceHr: { marathon: raceHr(42.195, resolved), half: raceHr(21.0975, resolved), tenK: raceHr(10, resolved) } }
 }
 
 // Mein Profil (Phase 2): HFmax, Ruhepuls, LTHR, Zonenmodell, Bestzeit, Gewicht, Zeitzone, Sprache.

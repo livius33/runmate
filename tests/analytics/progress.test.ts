@@ -125,28 +125,28 @@ describe('blockProgress: Umfang-Hinweis', () => {
 
 describe('blockProgress: Tempo in Zone 2', () => {
   it('zählt nur saubere km: ab km 2, flach, Puls in Z2, kein Laufband, kein Rennen', () => {
-    const base = run('2026-12-21', 10, 330, 136)
+    const base = run('2026-12-21', 10, 330, 150)
     expect(z2Splits(base)).toHaveLength(9)                                              // km 1 excluded
     expect(z2Splits({ ...base, type: 'Laufband' })).toHaveLength(0)
     expect(z2Splits({ ...base, type: 'Rennen' })).toHaveLength(0)
-    expect(z2Splits(run('2026-12-21', 10, 330, 136, { gainM: 25 }))).toHaveLength(0)
-    expect(z2Splits(run('2026-12-21', 10, 330, 150))).toHaveLength(0)                   // Z3
-    expect(z2Splits(run('2026-12-21', 10, 330, 129))).toHaveLength(0)                   // Z1
+    expect(z2Splits(run('2026-12-21', 10, 330, 150, { gainM: 25 }))).toHaveLength(0)
+    expect(z2Splits(run('2026-12-21', 10, 330, 165))).toHaveLength(0)                   // Z3
+    expect(z2Splits(run('2026-12-21', 10, 330, 135))).toHaveLength(0)                   // Z1
     expect(z2Splits(run('2026-12-21', 10, 330, null))).toHaveLength(0)
     expect(z2Splits({ ...base, splits: base.splits.map((s) => ({ ...s, distM: 900 })) })).toHaveLength(0)
   })
 
   it('eine Woche braucht mindestens 4 saubere km für einen Punkt; Median der km-Tempi', () => {
-    const p = blockProgress({ block: BLOCK, sessions: SESSIONS, runs: [run('2026-12-21', 4, 330, 136)], today: '2026-12-27' })
+    const p = blockProgress({ block: BLOCK, sessions: SESSIONS, runs: [run('2026-12-21', 4, 330, 150)], today: '2026-12-27' })
     expect(p.weeks[0].z2Km).toBe(3)
     expect(p.weeks[0].z2PaceS).toBeNull()
-    const q = blockProgress({ block: BLOCK, sessions: SESSIONS, runs: [run('2026-12-21', 6, 330, 136, { splitPaces: [400, 340, 320, 330, 350, 310] })], today: '2026-12-27' })
+    const q = blockProgress({ block: BLOCK, sessions: SESSIONS, runs: [run('2026-12-21', 6, 330, 150, { splitPaces: [400, 340, 320, 330, 350, 310] })], today: '2026-12-27' })
     expect(q.weeks[0].z2Km).toBe(5)
     expect(q.weeks[0].z2PaceS).toBe(330)   // median of 340 320 330 350 310
   })
 
   it('Trend: schneller = aerob fitter, langsamer = Warnung, ±5 s stabil; mit < 2 Punkten kein Trend', () => {
-    const weekly = (paces: number[]) => WEEKS.slice(0, paces.length).map((w, i) => run(day(w.start, 0), 8, paces[i], 136))
+    const weekly = (paces: number[]) => WEEKS.slice(0, paces.length).map((w, i) => run(day(w.start, 0), 8, paces[i], 150))
     const fitter = blockProgress({ block: BLOCK, sessions: SESSIONS, runs: weekly([340, 325]), today: '2027-01-03' })
     expect(fitter.z2).toMatchObject({ tone: 'good', firstPaceS: 340, lastPaceS: 325, deltaS: -15 })
     expect(fitter.z2.text).toBe('Tempo in Zone 2 von 5:40 auf 5:25/km (−15 s/km): aerob fitter.')
