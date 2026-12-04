@@ -56,6 +56,7 @@ the daily sync at 06:00 UTC and, with billing on, the reconciliation with Paddle
 | `NEXT_PUBLIC_REPO_URL` | `https://github.com/livius33/runmate` once the repo is public | with go-public |
 | `NEXT_PUBLIC_VERCEL_ANALYTICS` | `1` for cookieless analytics on the marketing pages | optional |
 | `BILLING_ENABLED` | `1` | B |
+| `COMP_EMAILS` | comma-separated emails that get every Plus feature for free without a Paddle subscription (you, testers); only verified addresses count, a change applies with the next request | B, optional |
 | `PADDLE_ENV` | exactly `sandbox` first, then exactly `production`; any other value keeps the checkout off | B |
 | `PADDLE_API_KEY`, `NEXT_PUBLIC_PADDLE_CLIENT_TOKEN` | Paddle → Developer tools → Authentication | B |
 | `PADDLE_WEBHOOK_SECRET` | from step 6. Also signs the user id a checkout carries: without it no checkout is attached to an account | B |

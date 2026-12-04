@@ -89,6 +89,17 @@ export function BillingCard() {
   const notice = stateNotice(e, now)
   const prices = data.checkout?.prices ?? []
 
+  // Complimentary account (COMP_EMAILS): a calm note, no offer, no cancellation.
+  if (e.state === 'comp') {
+    return (
+      <div id="abo" className="rounded-2xl border border-border bg-card p-5">
+        <h2 className="flex items-center gap-2 text-[15px] font-semibold"><CreditCard className="h-4 w-4 text-brand" /> Abo</h2>
+        <p className="mt-3 text-sm font-medium">{STATE_LABEL.comp}</p>
+        <p className="mt-1 text-xs text-muted-foreground">Dein Konto hat alle Plus-Funktionen, ohne Abo und ohne Zahlung.</p>
+      </div>
+    )
+  }
+
   const blocked = bought || (!grant && !!data.checkoutBlocked)
   const checkout = async (priceId: string) => {
     setError(null)
