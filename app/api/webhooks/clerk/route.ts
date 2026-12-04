@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { verifySvix } from '@/lib/account/svix'
 import { deleteAccount } from '@/lib/account/delete'
 import { runAsUser } from '@/lib/server/scope'
+import { logText } from '@/lib/server/log'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -21,7 +22,7 @@ export async function POST(req: Request) {
     await runAsUser(userId, () => deleteAccount({ deleteClerkUser: false, strictBilling: false }), { profile: null })
     return NextResponse.json({ ok: true, result: 'deleted' })
   } catch (err: any) {
-    console.error('[webhooks/clerk] deletion failed:', err?.message)
+    console.error('[webhooks/clerk] deletion failed:', logText(err))
     return NextResponse.json({ error: 'failed' }, { status: 500 })
   }
 }

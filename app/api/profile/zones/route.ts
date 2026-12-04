@@ -4,12 +4,13 @@ import { loadHrMaxInputs, loadOwnProfile, loadZonesSource, saveOwnZones, saveZon
 import { consentBlocked } from '@/lib/legal/intake'
 import { scopeUserId } from '@/lib/scope'
 import { withUser } from '@/lib/server/scope'
+import { jsonBody } from '@/lib/server/body'
 
 export const runtime = 'nodejs'
 
 // The runner's own zone limits: body { floors: [Z2, Z3, Z4, Z5] } (lower limits, bpm). Own limits win over Garmin's.
 export const PUT = withUser(async (req: Request) => {
-  const body = (await req.json().catch(() => null)) as { floors?: unknown } | null
+  const body = (await jsonBody(req)) as { floors?: unknown } | null
   const [stored, { age, observed }] = await Promise.all([loadOwnProfile(), loadHrMaxInputs(scopeUserId())])
   const hrMax = resolveProfile(stored, age, observed).hrMax
   const parsed = validateZoneFloors(body?.floors, hrMax, stored?.hrRest)

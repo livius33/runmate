@@ -12,6 +12,7 @@ import { ensureLiveBlocks } from '@/lib/plan/live-blocks'
 import { runAsUser } from '@/lib/server/scope'
 import { intakeBlocked } from '@/lib/legal/intake'
 import { HEALTH_BODY_BYTES, readJson, tooLargeResponse } from '@/lib/server/body'
+import { logText } from '@/lib/server/log'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -56,7 +57,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ token: 
         await ensureLiveBlocks()
         await runAndSaveEngine()
       } catch (err) {
-        console.error('[health] plan engine failed:', (err as Error)?.message)
+        console.error('[health] plan engine failed:', logText(err))
       }
     }
     return NextResponse.json({ ok: true, date: r.day.date, values, runs, duplicateRuns, rejectedRuns, skippedWorkouts: r.skipped })

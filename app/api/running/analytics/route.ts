@@ -5,6 +5,7 @@ import { inArray } from 'drizzle-orm'
 import { own } from '@/lib/db/owned'
 import { RUN_ACTIVITY_TYPES, effectiveType, parseMetrics } from '@/lib/analytics/run-view'
 import { withUser } from '@/lib/server/scope'
+import { logText } from '@/lib/server/log'
 
 // Compact row per run for the Analyse page; all aggregation happens client-side so the
 // period switch is instant. ~500 runs ≈ 60 KB.
@@ -30,7 +31,7 @@ export const GET = withUser(async () => {
     out.sort((a, b) => a.date.localeCompare(b.date))
     return NextResponse.json(out)
   } catch (err: any) {
-    console.error('[analytics GET]', err.message)
+    console.error('[analytics GET]', logText(err))
     return NextResponse.json({ error: 'Analyse konnte nicht geladen werden' }, { status: 500 })
   }
 })

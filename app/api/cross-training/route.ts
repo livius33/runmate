@@ -9,6 +9,8 @@ import { crossSummary } from '@/lib/analytics/cross-view'
 import { isCalendarDay, todayLocal } from '@/lib/dates'
 import { withUser } from '@/lib/server/scope'
 import { consentBlocked } from '@/lib/legal/intake'
+import { jsonBody } from '@/lib/server/body'
+import { logText } from '@/lib/server/log'
 
 export const runtime = 'nodejs'
 
@@ -26,14 +28,14 @@ export const GET = withUser(async (req: Request) => {
     const rows = await db.select().from(activities).where(own(activities, ...where)).orderBy(desc(activities.date), desc(activities.startTime))
     return NextResponse.json(rows.map(crossSummary))
   } catch (err: any) {
-    console.error('[cross-training GET]', err.message)
+    console.error('[cross-training GET]', logText(err))
     return NextResponse.json({ error: 'Einheiten konnten nicht geladen werden' }, { status: 500 })
   }
 })
 
 // A session without a watch: { date, sport, minutes, rpe?, name? } → manual activities row (distance 0, no streams).
 export const POST = withUser(async (req: Request) => {
-  const parsed = parseCrossEntry(await req.json().catch(() => null), todayLocal())
+  const parsed = parseCrossEntry(await jsonBody(req), todayLocal())
   if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 })
   // A training session (with its RPE) is health data like an imported activity (Art. 9).
   const blocked = await consentBlocked()
@@ -56,7 +58,7 @@ export const POST = withUser(async (req: Request) => {
     const [saved] = await db.select().from(activities).where(own(activities, inArray(activities.id, [row.id]))).limit(1)
     return NextResponse.json(crossSummary(saved), { status: 201 })
   } catch (err: any) {
-    console.error('[cross-training POST]', err.message)
+    console.error('[cross-training POST]', logText(err))
     return NextResponse.json({ error: 'Einheit konnte nicht gespeichert werden' }, { status: 500 })
   }
 })

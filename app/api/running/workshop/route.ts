@@ -4,6 +4,7 @@ import { applySuggestion, undoWorkshop, workshop } from '@/lib/plan/workshop-sto
 import type { PeriodChoice } from '@/lib/plan/workshop'
 import { ensureLiveBlocks } from '@/lib/plan/live-blocks'
 import { withUser } from '@/lib/server/scope'
+import { jsonBody } from '@/lib/server/body'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -31,7 +32,7 @@ export const GET = withUser(async (req: Request) => {
 // { action: 'apply', p, from?, to?, id } | { action: 'undo', entryId }
 export const POST = withUser(async (req: Request) => {
   await ensureLiveBlocks()
-  const b = await req.json().catch(() => null)
+  const b = await jsonBody(req)
   const today = todayLocal()
   if (b?.action === 'apply' && typeof b.id === 'string') {
     const choice = choiceOf(b.p ?? null, b.from ?? null, b.to ?? null)

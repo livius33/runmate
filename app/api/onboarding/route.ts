@@ -3,6 +3,7 @@ import { withUser } from '@/lib/server/scope'
 import { ensureLiveBlocks } from '@/lib/plan/live-blocks'
 import { applyOnboarding, onboardingView, type OnboardingRequest } from '@/lib/onboarding/store'
 import { ALL_STEPS, type Step } from '@/lib/onboarding/flow'
+import { jsonBody } from '@/lib/server/body'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -16,7 +17,7 @@ export const GET = withUser(async () => {
 // { type: 'complete' | 'skip', step, profile? } | { type: 'back' } | { type: 'finish' } → the next state or a German error.
 export const POST = withUser(async (req: Request) => {
   await ensureLiveBlocks()
-  const b = (await req.json().catch(() => null)) as OnboardingRequest | null
+  const b = (await jsonBody(req)) as OnboardingRequest | null
   const stepOk = (x: unknown): x is Step => (ALL_STEPS as readonly unknown[]).includes(x)
   if (!b || !['complete', 'skip', 'back', 'finish'].includes(b.type) || ((b.type === 'complete' || b.type === 'skip') && !stepOk(b.step))) {
     return NextResponse.json({ error: 'Ungültige Eingabe' }, { status: 400 })

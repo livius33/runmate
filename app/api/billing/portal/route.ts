@@ -3,6 +3,7 @@ import { billingEnabled } from '@/lib/billing/config'
 import { loadSubscription } from '@/lib/billing/access'
 import { portalUrl } from '@/lib/billing/paddle'
 import { withUser } from '@/lib/server/scope'
+import { logText } from '@/lib/server/log'
 
 export const runtime = 'nodejs'
 
@@ -14,7 +15,7 @@ export const POST = withUser(async () => {
   try {
     return NextResponse.json({ url: await portalUrl(row.paddleCustomerId, [row.paddleSubscriptionId, ...(row.otherSubscriptionIds ?? [])].filter((x): x is string => !!x)) })
   } catch (err: any) {
-    console.error('[billing/portal]', err?.message)
+    console.error('[billing/portal]', logText(err))
     return NextResponse.json({ error: 'Das Kundenportal ist gerade nicht erreichbar. Bitte später noch einmal.' }, { status: 502 })
   }
 })

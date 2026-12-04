@@ -8,6 +8,7 @@ import { validProfile, type AthleteProfile } from '@/lib/plan/athlete-profile'
 import { ensureLiveBlocks } from '@/lib/plan/live-blocks'
 import { applyRebuild, previewRebuild, rebuildState, undoRebuild } from '@/lib/plan/rebuild-store'
 import { withUser } from '@/lib/server/scope'
+import { jsonBody } from '@/lib/server/body'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -37,7 +38,7 @@ export const GET = withUser(async (req: Request) => {
 })
 
 export const POST = withUser(async (req: Request) => {
-  const parsed = Body.safeParse(await req.json().catch(() => null))
+  const parsed = Body.safeParse(await jsonBody(req))
   if (!parsed.success) return NextResponse.json({ error: 'Ungültige Eingabe' }, { status: 400 })
   await ensureLiveBlocks()
   const today = todayLocal()

@@ -6,6 +6,7 @@ import { pauseError, type Pause } from '@/lib/plan/pause'
 import { runAndSaveEngine } from '@/lib/plan/engine-store'
 import { todayLocal } from '@/lib/dates'
 import { withUser } from '@/lib/server/scope'
+import { jsonBody } from '@/lib/server/body'
 
 const Day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
 const Create = z.object({ kind: z.enum(['krank', 'pause']), from: Day, to: Day.nullable() })
@@ -27,7 +28,7 @@ async function save(next: Pause[], p: Pause, stored = false) {
 
 export const POST = withUser(async (req: Request) => {
   await ensureLiveBlocks()
-  const parsed = Create.safeParse(await req.json().catch(() => null))
+  const parsed = Create.safeParse(await jsonBody(req))
   if (!parsed.success) return NextResponse.json({ error: 'Ungültige Eingabe.' }, { status: 400 })
   const p: Pause = { id: `p-${Date.now().toString(36)}`, ...parsed.data }
   return save([...(await loadPauses()), p], p)
@@ -35,7 +36,7 @@ export const POST = withUser(async (req: Request) => {
 
 export const PATCH = withUser(async (req: Request) => {
   await ensureLiveBlocks()
-  const parsed = Patch.safeParse(await req.json().catch(() => null))
+  const parsed = Patch.safeParse(await jsonBody(req))
   if (!parsed.success) return NextResponse.json({ error: 'Ungültige Eingabe.' }, { status: 400 })
   const all = await loadPauses()
   const old = all.find((p) => p.id === parsed.data.id)

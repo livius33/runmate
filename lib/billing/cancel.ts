@@ -3,6 +3,7 @@
 import { loadSubscription, clearEntitlementsCache } from './access'
 import { cancelSubscription, getSubscription, type PaddleSubscription } from './paddle'
 import { saveCancelled, stampSeen, updateSubscription } from './webhook'
+import { logText } from '@/lib/server/log'
 
 export type CancelResult =
   | { ok: true; kind: 'subscription'; endsAt: number | null; at: number }
@@ -41,7 +42,7 @@ export async function cancelCurrent(when: 'next_billing_period' | 'immediately' 
       endsAt = when === 'immediately' ? at : next?.currentPeriodEnd ?? row.currentPeriodEnd
     } catch (err: any) {
       failed.push(row.paddleSubscriptionId!)
-      console.error('[billing/cancel] user=%s subscription=%s failed: %s', row.userId, row.paddleSubscriptionId, err?.message)
+      console.error('[billing/cancel] user=%s subscription=%s failed: %s', row.userId, row.paddleSubscriptionId, logText(err))
     }
   }
   if (others.length) {
@@ -51,7 +52,7 @@ export async function cancelCurrent(when: 'next_billing_period' | 'immediately' 
         await cancelAtPaddle(id, when)
       } catch (err: any) {
         left.push(id)
-        console.error('[billing/cancel] user=%s second subscription=%s failed: %s', row.userId, id, err?.message)
+        console.error('[billing/cancel] user=%s second subscription=%s failed: %s', row.userId, id, logText(err))
       }
     }
     failed.push(...left)

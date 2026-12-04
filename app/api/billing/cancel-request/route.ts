@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { billingEnabled } from '@/lib/billing/config'
 import { handleFormRequest, sendCancellationMail, type FormOutcome } from '@/lib/billing/cancel-form'
 import { runAsUser } from '@/lib/server/scope'
+import { JSON_BODY_BYTES, readJson, tooLargeResponse } from '@/lib/server/body'
 
 export const runtime = 'nodejs'
 
@@ -19,7 +20,9 @@ const Body = z.object({
 // probing); only a failure at Paddle or Clerk answers 502. Public in middleware.ts.
 export async function POST(req: Request) {
   if (!billingEnabled()) return new NextResponse('Not found', { status: 404 })
-  const parsed = Body.safeParse(await req.json().catch(() => null))
+  const read = await readJson(req, JSON_BODY_BYTES)
+  if (!read.ok) return tooLargeResponse(JSON_BODY_BYTES)
+  const parsed = Body.safeParse(read.value)
   if (!parsed.success) return NextResponse.json({ error: 'Bitte Name und die E-Mail-Adresse deines runmate-Kontos angeben.' }, { status: 400 })
   const at = Math.floor(Date.now() / 1000)
   let userId: string | undefined

@@ -355,3 +355,24 @@ phase = 16
 plan = "16-01"
 at = "2026-12-04T17:30:00Z"
 note = "Garmin developer program; starts with the application"
+
+[[entry]]
+action = "unify"
+phase = 15
+plan = "15-01"
+at = "2026-12-04T19:00:00Z"
+note = "PR #27 merged by rebase after the production migration; deployed, Polar hidden"
+
+[[entry]]
+action = "apply"
+phase = 18
+plan = "12-06"
+at = "2026-12-04T19:00:00Z"
+note = "branch fix/drizzle-update-safe-logging; plan number 12-06 kept"
+
+[[entry]]
+action = "unify"
+phase = 18
+plan = "12-06"
+at = "2026-12-04T19:00:00Z"
+note = "summary written; only the zod advisory left"

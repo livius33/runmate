@@ -10,6 +10,7 @@ import { ensureLiveBlocks } from '@/lib/plan/live-blocks'
 import { loadPlan } from '@/lib/plan/load'
 import { todayLocal } from '@/lib/dates'
 import { withUser } from '@/lib/server/scope'
+import { logText } from '@/lib/server/log'
 
 export interface ProgressResponse {
   block: { id: string; name: string; shortName: string; planStart: string; end: string; raceDate: string }
@@ -43,7 +44,7 @@ export const GET = withUser(async (req: Request) => {
     }
     return NextResponse.json(out)
   } catch (err: any) {
-    console.error('[progress GET]', err.message)
+    console.error('[progress GET]', logText(err))
     return NextResponse.json({ error: 'Fortschritt konnte nicht geladen werden' }, { status: 500 })
   }
 })

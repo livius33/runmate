@@ -6,6 +6,7 @@ import { own } from '@/lib/db/owned'
 import { fitnessSeries } from '@/lib/analytics/load'
 import { localDate } from '@/lib/dates'
 import { withUser } from '@/lib/server/scope'
+import { logText } from '@/lib/server/log'
 
 // ?days=N limits the returned timeline (default 120); CTL/ATL are always computed from the start.
 export const GET = withUser(async (req: Request) => {
@@ -16,7 +17,7 @@ export const GET = withUser(async (req: Request) => {
     const series = fitnessSeries(await db.select().from(activities).where(own(activities)), today)
     return NextResponse.json(series.filter((p) => p.date >= chartStart))
   } catch (err: any) {
-    console.error('[fitness GET]', err.message)
+    console.error('[fitness GET]', logText(err))
     return NextResponse.json([])
   }
 })

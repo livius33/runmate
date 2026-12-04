@@ -5,6 +5,7 @@ import { NextResponse } from 'next/server'
 
 export const WAITLIST_BODY_BYTES = 8 * 1024                // email, locale, honeypot
 export const HEALTH_BODY_BYTES = 1024 * 1024               // one day of Apple Health values and up to 200 workouts
+export const JSON_BODY_BYTES = 256 * 1024                  // every other JSON body of a signed-in route (12-06)
 
 // The body, or null when it is larger than `maxBytes`.
 export async function readBody(req: Request, maxBytes: number): Promise<Uint8Array | null> {
@@ -50,4 +51,22 @@ export async function readForm(req: Request, maxBytes: number): Promise<Limited<
 export function tooLargeResponse(maxBytes: number) {
   const size = maxBytes >= 1024 * 1024 ? `${Math.round(maxBytes / 1024 / 1024)} MB` : `${Math.round(maxBytes / 1024)} KB`
   return NextResponse.json({ error: `Anfrage zu groß (höchstens ${size}).` }, { status: 413 })
+}
+
+// Thrown by jsonBody when the body is over its limit; withUser (lib/server/scope.ts) answers it with 413.
+export class BodyTooLargeError extends Error {
+  constructor(readonly maxBytes: number) {
+    super('Request body too large')
+    this.name = 'BodyTooLargeError'
+  }
+}
+
+// The JSON body of a signed-in route, at most `maxBytes` (default 256 KB): `fallback` when the body is empty or no
+// JSON (as `req.json().catch(() => fallback)` was); throws BodyTooLargeError past the limit.
+// Typed `any` like `req.json()`, which it replaces: every caller validates the value (zod or its own parser).
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export async function jsonBody(req: Request, fallback: unknown = null, maxBytes = JSON_BODY_BYTES): Promise<any> {
+  const r = await readJson(req, maxBytes)
+  if (!r.ok) throw new BodyTooLargeError(maxBytes)
+  return r.value ?? fallback
 }

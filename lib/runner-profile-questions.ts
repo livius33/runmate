@@ -382,6 +382,8 @@ const EXPECTED: Record<QuestionType, string> = {
 // The answers a request may store, or why not (German, naming the first question that is wrong).
 export function parseAnswers(body: unknown): { ok: true; answers: ProfileAnswers } | { ok: false; error: string } {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return { ok: false, error: 'JSON-Objekt erwartet' }
+  // More keys than questions: refused before zod walks them (12-06, zod 3 memory advisory).
+  if (Object.keys(body).length > PROFILE_QUESTIONS.length * 2) return { ok: false, error: 'Zu viele Antworten.' }
   const p = SavedAnswers.safeParse(body)
   if (p.success) return { ok: true, answers: p.data as ProfileAnswers }
   const q = PROFILE_QUESTIONS.find((x) => x.id === p.error.issues[0].path[0])

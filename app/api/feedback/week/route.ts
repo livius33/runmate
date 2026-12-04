@@ -8,6 +8,7 @@ import { feedbackEntry, weekError, NOTE_MAX, Ymd, type Score } from '@/lib/feedb
 import { loadWeekFeedback, saveWeekFeedback } from '@/lib/feedback/week-store'
 import { withUser } from '@/lib/server/scope'
 import { consentBlocked } from '@/lib/legal/intake'
+import { jsonBody } from '@/lib/server/body'
 
 const score = z.number().int().min(1).max(5)
 const Body = z.object({
@@ -38,7 +39,7 @@ export const GET = withUser(async () => {
 
 export const PUT = withUser(async (req: Request) => {
   await ensureLiveBlocks()
-  const parsed = Body.safeParse(await req.json().catch(() => null))
+  const parsed = Body.safeParse(await jsonBody(req))
   if (!parsed.success) {
     const issue = parsed.error.issues[0]
     const msg = issue?.path[0] === 'note' ? `Die Notiz darf höchstens ${NOTE_MAX} Zeichen haben.`

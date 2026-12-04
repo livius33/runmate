@@ -74,7 +74,8 @@ describe('saveHealth: ein Schreibfehler mittendrin', () => {
   it('die neuen Workouts lassen sich nicht schreiben: die gespeicherten des Tages bleiben, kein „letzter Upload“', async () => {
     const rows = stored()
     fake = fakeWorkouts(rows, failOn(/^insert into "health_workouts"/))
-    await expect(asUser(() => saveHealth(DAY, UPLOAD))).rejects.toThrow('connection lost')
+    await expect(asUser(() => saveHealth(DAY, UPLOAD)))// drizzle ≥ 0.44 wraps the driver error: its message is in `cause` (12-06)
+      .rejects.toMatchObject({ cause: expect.objectContaining({ message: expect.stringContaining('connection lost') }) })
     expect(mineOn(rows, '2026-05-10')).toEqual([['kraft', 45], ['yoga', 30]])       // before: the day was left empty
     expect(lastUploads()).toEqual([])
     // The Shortcut sends again: the day is as sent.
@@ -86,7 +87,8 @@ describe('saveHealth: ein Schreibfehler mittendrin', () => {
   it('das Aufräumen scheitert: nichts fehlt, das Überzählige räumt der nächste Upload weg', async () => {
     const rows = stored()
     fake = fakeWorkouts(rows, failOn(/^delete from "health_workouts"/))
-    await expect(asUser(() => saveHealth(DAY, UPLOAD))).rejects.toThrow('connection lost')
+    await expect(asUser(() => saveHealth(DAY, UPLOAD)))// drizzle ≥ 0.44 wraps the driver error: its message is in `cause` (12-06)
+      .rejects.toMatchObject({ cause: expect.objectContaining({ message: expect.stringContaining('connection lost') }) })
     for (const sent of [['schwimmen', 40], ['yoga', 35]]) expect(mineOn(rows, '2026-05-10')).toContainEqual(sent)
     expect(lastUploads()).toEqual([])
     await asUser(() => saveHealth(DAY, UPLOAD))

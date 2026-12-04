@@ -13,6 +13,7 @@ import { priceIds, type PriceIds } from './config'
 import { cancelSubscription, getSubscription, type PaddleSubscription } from './paddle'
 import { ending, fromPaddleSubscription, replaceStored, secs, stampSeen, subState, updateSubscription, type SubState } from './webhook'
 import type { SubscriptionRow } from './access'
+import { logText } from '@/lib/server/log'
 
 export const RECONCILE_PAGE = 100
 
@@ -67,7 +68,7 @@ async function settleTombstone(t: { userId: string; paddleSubscriptionIds: strin
       await db.update(deletedUsers).set({ paddleSubscriptionIds: sql`nullif(array_remove(${deletedUsers.paddleSubscriptionIds}, ${id}::text), '{}'::text[])` })
         .where(eq(deletedUsers.userId, t.userId))
     } catch (err: any) {
-      console.error('[billing/reconcile] deleted user=%s subscription=%s still running: %s', t.userId, id, err?.message)
+      console.error('[billing/reconcile] deleted user=%s subscription=%s still running: %s', t.userId, id, logText(err))
     }
   }
   return cancelled
@@ -117,7 +118,7 @@ export async function reconcileAll(deadline: number): Promise<ReconcileReport> {
         if (await reconcileRow(row)) r.changed++
       } catch (err: any) {
         r.failed++
-        console.error('[billing/reconcile] user=%s subscription=%s failed: %s', row.userId, row.paddleSubscriptionId ?? '-', err?.message)
+        console.error('[billing/reconcile] user=%s subscription=%s failed: %s', row.userId, row.paddleSubscriptionId ?? '-', logText(err))
       }
       last = row.userId
     }

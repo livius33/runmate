@@ -16,19 +16,19 @@ See: .paul/PROJECT.md (updated 2026-11-18)
 ## Current Position
 
 Milestone: v1.2 Data & Training (v1.2.0); v1.1 complete 2026-12-04 (live on runmate.dev, stage A)
-Phase: 15 (Polar)
-Plan: 15-01 built — PR #27 open; waits for the production migration (`0012_polar_accounts`) and Livius' word to merge.
-15-02 planned (needs Livius' AccessLink client and the Vercel env vars). 16-01 planned (Garmin application by Livius).
-Status: runmate.dev live since 2026-12-04; phase 14 (training model) merged; migrations up to 0011 on production
-Last activity: 2026-12-04 — PAUL caught up (12-01 summary, retroactive phase 14), Polar adapter built (15-01)
+Phase: 18 (Operations) — 12-06 built on `fix/drizzle-update-safe-logging`, pull request open
+Plan: 15-01 merged (PR #27), Polar hidden until `POLAR_CLIENT_ID`/`SECRET` are set; 15-02 waits for a tester with a
+Polar watch (Livius has none). Next: 16-01, starting with Livius' Garmin developer-program application.
+Status: runmate.dev live; migrations up to 0012 on production
+Last activity: 2026-12-04 — #27 merged and deployed; 12-06 built (drizzle 0.45, logText, 256 KB body cap, Dependabot)
 Progress:
-- v1.2 Data & Training: [██░░░░░░░░] 20%
+- v1.2 Data & Training: [████░░░░░░] 40%
 
 ## Loop Position
 
 ```
 PLAN ──▶ APPLY ──▶ UNIFY
-  ✓        ✓        ◉      (15-01: summary written, merge pending)
+  ✓        ✓        ◉      (12-06: summary written, merge pending)
 ```
 
 ## Accumulated Context
@@ -48,13 +48,13 @@ PLAN ──▶ APPLY ──▶ UNIFY
 | Work outside PAUL (2026-12-02 … 12-04) recorded as retroactive phase 14; from now on every change gets a plan in .paul/ | 14 | PAUL is current again |
 | Merge gate: local `npm run check -- --build --pr <nr>`, merge by rebase; no GitHub Actions | 12 | CLAUDE.md |
 | Data sources: Strava not built (API terms 2026); order Polar → Garmin official → intervals.icu | 15 | docs/research/data-sources-2026.md |
+| Polar stays hidden (no env vars) until a tester with a Polar watch can check it end to end; Garmin official moves ahead | 15 | 16-01 before 15-02 |
 | OAuth sources share one round trip (`/api/sources/[id]/authorize` + `/callback`, state cookie) | 15 | Reused by phases 16, 17 |
 | Instagram defaults until Livius says otherwise: German only, every post approved, pipeline in its own local repository, handle as a config value, no post before runmate.dev and the Impressum are live | 13 | 13-01 tasks 2–4 built on them |
 
 ### Open questions for Livius
 
-- Polar (15-02): create the AccessLink client, put `POLAR_CLIENT_ID`/`POLAR_CLIENT_SECRET` into Vercel; then the
-  migration for #27 and the merge
+- Polar (15-02): Livius has no Polar account; who tests with a Polar watch? Until then Polar stays hidden
 - Garmin (16-01): send the developer-program application (links in docs/research/data-sources-2026.md §11)
 - Redesign 12-02: the branch is from 2026-11-22 and far behind `main` — rebase it, redo it, or drop it?
 - `COMP_EMAILS` in production: set now for the own account, or wait for billing?
@@ -77,7 +77,6 @@ PLAN ──▶ APPLY ──▶ UNIFY
 
 ### Blockers
 
-- #27 (Polar) needs the production migration before the merge: export and deletion read every user table
 - Polar live (15-02) needs Livius' AccessLink client; Garmin official (16-01) needs Garmin's approval
 - Stage B (billing) needs the business registration and the payment-provider decision
 - `gitleaks` is not installed locally, so `npm run check` reports "fail" even when tsc, tests and build pass

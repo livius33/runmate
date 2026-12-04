@@ -4,6 +4,7 @@ import { sourceErrorResponse } from '@/lib/sources/http'
 import { newOAuthState, OAUTH_STATE_COOKIE, OAUTH_STATE_MAX_AGE_S, oauthRedirectUri, stateCookieValue } from '@/lib/sources/oauth'
 import { withUser } from '@/lib/server/scope'
 import { intakeBlocked } from '@/lib/legal/intake'
+import { jsonBody } from '@/lib/server/body'
 
 export const runtime = 'nodejs'
 
@@ -17,7 +18,7 @@ export const POST = withUser(async (req: Request, { params }: Ctx) => {
   const id = (await params).id
   const src = source(id)
   if (!src?.meta.available || src.meta.auth !== 'oauth' || !src.authorizeUrl) return NextResponse.json({ error: 'Unbekannte Quelle' }, { status: 404 })
-  const body = await req.json().catch(() => null) as { consent?: unknown } | null
+  const body = await jsonBody(req) as { consent?: unknown } | null
   if (body?.consent !== true) return NextResponse.json({ error: 'Bitte stimme zuerst den Hinweisen zu.' }, { status: 400 })
   const state = newOAuthState()
   let url: string

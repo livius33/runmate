@@ -5,6 +5,7 @@ import { CHECKLIST_IDS } from '@/lib/plan/race-week'   // the ids are the same f
 import { ensureLiveBlocks } from '@/lib/plan/live-blocks'
 import { withUser } from '@/lib/server/scope'
 import { requireFeature } from '@/lib/billing/access'
+import { jsonBody } from '@/lib/server/body'
 
 export const runtime = 'nodejs'
 
@@ -26,7 +27,7 @@ export const PUT = withUser(async (req: Request) => {
   await ensureLiveBlocks()
   const gated = await requireFeature('raceDay')
   if (gated) return gated
-  const parsed = Body.safeParse(await req.json().catch(() => null))
+  const parsed = Body.safeParse(await jsonBody(req))
   if (!parsed.success) return NextResponse.json({ error: 'Unbekannter Punkt' }, { status: 400 })
   const checked = { ...(await load()), [parsed.data.id]: parsed.data.checked }
   await setSettingJson(KEY, checked)

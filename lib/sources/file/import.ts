@@ -6,6 +6,7 @@ import { storeDetail, upsertSummary } from '@/lib/sources/ingest'
 import { isImportedSport } from '@/lib/sources/sports'
 import { SourceError } from '@/lib/sources/types'
 import { fileSource } from './index'
+import { logText } from '@/lib/server/log'
 
 export interface ImportReport {
   files: number
@@ -40,7 +41,7 @@ export async function importFiles(files: { name: string; bytes: Uint8Array }[]):
         // transaction (ingest.ts storeDetail), so when the detail fails the report says exactly that, and importing
         // the file again completes the row (`incomplete`) instead of counting a duplicate.
         const detailed = await storeDetail(r.id, detail, plan).then(() => true, (err) => {
-          console.error('[import] detail', f.name.slice(-80), (err as Error)?.message)
+          console.error('[import] detail', f.name.slice(-80), logText(err))
           return false
         })
         if (r.result !== 'duplicate') report[r.result === 'replaced' ? 'replaced' : 'inserted']++
@@ -49,7 +50,7 @@ export async function importFiles(files: { name: string; bytes: Uint8Array }[]):
       }
     } catch (err) {
       const message = err instanceof SourceError ? err.message : 'Datei konnte nicht importiert werden.'
-      if (!(err instanceof SourceError)) console.error('[import]', f.name.slice(-80), (err as Error)?.message)
+      if (!(err instanceof SourceError)) console.error('[import]', f.name.slice(-80), logText(err))
       report.errors.push({ name: base(f.name), message })
     }
   }

@@ -95,7 +95,8 @@ describe('Kontolöschung, wenn Paddle nicht kündigt', () => {
     db.failDelete = true
     const err = quiet()
     try {
-      await expect(del(false)).rejects.toThrow('db down')
+      await expect(del(false))// drizzle ≥ 0.44 wraps the driver error: its message is in `cause` (12-06)
+      .rejects.toMatchObject({ cause: expect.objectContaining({ message: expect.stringContaining('db down') }) })
     } finally { err.mockRestore() }
     const i = fake.log.findIndex((q) => q.sql.startsWith('insert into "deleted_users"'))
     expect(i).toBeGreaterThanOrEqual(0)

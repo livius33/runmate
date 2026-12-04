@@ -9,6 +9,7 @@ import { raceOf } from '@/lib/plan/blocks'
 import { ensureLiveBlocks } from '@/lib/plan/live-blocks'
 import { withUser } from '@/lib/server/scope'
 import { requireFeature } from '@/lib/billing/access'
+import { logText } from '@/lib/server/log'
 
 export const runtime = 'nodejs'
 
@@ -37,7 +38,7 @@ export const GET = withUser(async (req: Request) => {
     if (!result) return NextResponse.json({ error: `Kein Rennen über ${race.distanceKm.toLocaleString('de-DE')} km in den Detaildaten` }, { status: 404 })
     return NextResponse.json({ plan: kind, date: run.date, name: run.name, ...result })
   } catch (err: any) {
-    console.error('[race-analysis GET]', err.message)
+    console.error('[race-analysis GET]', logText(err))
     return NextResponse.json({ error: 'Rennanalyse konnte nicht berechnet werden' }, { status: 500 })
   }
 })
