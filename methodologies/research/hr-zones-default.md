@@ -208,7 +208,9 @@ HFmax: zones never change hrMax. If hrMaxSource ∉ {own} and Garmin's maxHeartR
 ### 4.2 Engine caps with own zones
 
 ```text
-easy cap (Z2 max)        = f3      used only if 0.65·HFmax ≤ f3 ≤ 0.85·HFmax, else default share 0.80 + note
+easy cap (Z2 max)        = f3      used only if 0.72·HFmax ≤ f3 ≤ 0.85·HFmax, else default share 0.80 + note
+                                   (lower bound 0.72, not 0.65: the default Z1/Z2 border is 0.70, so a cap below ~0.72 would
+                                   flag nearly every easy run; Garmin's generic Z2 top of 0.70 must fall back)
 threshold cap (Z4 max)   = f5      used only if 0.85·HFmax ≤ f5 ≤ 0.97·HFmax, else default share 0.92 + note
 threshold hint (Z4)      = f4–f5   (display only)
 raceHr                   = unchanged, HFmax-based (3.2)
@@ -229,7 +231,7 @@ individual zone set passes, while a typo or a generic 60–70 % Garmin Z2 does n
 | f5 < HFmax (effective HFmax, own or fallback) | reject ("Z5 muss unter der HFmax beginnen") | Garmin requires f5 ≤ max; runmate needs Z5 non-empty |
 | f2 > hrRest (own or default) | reject | a Z2 starting at rest is not a zone |
 | each zone (f2…f5) ≥ 3 bpm wide | warn | convention |
-| f3/HFmax outside 0.65–0.85, f5/HFmax outside 0.85–0.97 | warn; engine uses default shares for that cap (4.2) | measured VT1/VT2 ranges, §1.1 |
+| f3/HFmax outside 0.72–0.85, f5/HFmax outside 0.85–0.97 | warn; engine uses default shares for that cap (4.2) | measured VT1/VT2 ranges, §1.1 |
 | f4/HFmax outside 0.78–0.92 | warn | convention |
 | Garmin `maxHeartRateUsed` differs from runmate's HFmax by > 5 bpm | warn: "Garmin rechnet mit HFmax X" | the floors were built for another HFmax |
 | imported floors stale (Garmin profile changed) | re-read on each sync, never overwrite own floors | convention |
@@ -267,7 +269,7 @@ entry over `DEFAULT`. Treat every field as optional (unofficial API); store the 
 | `SHARES.lthr` | [0.85, 0.90, 0.95, 1.0] | fixed | exists | hr-model.md §3 |
 | `raceHr` | 0.85 / 0.89 / 0.925 | fixed | exists | hr-model.md §1; option marathon 0.87 (§3.3) |
 | race-day HM/10 km start cap | 0.85·HFmax | fixed | race-day.ts (change: explicit) | keeps today's value |
-| own-zone engine windows | f3 0.65–0.85, f5 0.85–0.97 of HFmax | — | new | **Convention** around §1.1 ranges |
+| own-zone engine windows | f3 0.72–0.85, f5 0.85–0.97 of HFmax | — | new | **Convention** around §1.1 ranges |
 | `METRICS_VERSION` | +1 | — | run-metrics.ts | stored time in zone |
 
 ## 7. Acceptance criteria (machine-checkable)

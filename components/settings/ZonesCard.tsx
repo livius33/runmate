@@ -9,7 +9,7 @@ import { HeartPulse } from 'lucide-react'
 import type { HrZone } from '@/lib/analytics/hr'
 import { describeZones, type ResolvedProfile, type UserProfile } from '@/lib/profile'
 
-type View = { stored: UserProfile | null; resolved: ResolvedProfile; zones: HrZone[]; garminMaxHr?: number | null }
+type View = { stored: UserProfile | null; resolved: ResolvedProfile; zones: HrZone[]; garminMaxHr?: number | null; caps?: { easy: number; threshold: number; fallbacks: { easy: boolean; threshold: boolean } } }
 
 // Answers without JSON (a 500 page) must not surface as a SyntaxError.
 async function failure(r: Response, fallback: string): Promise<string> {
@@ -42,7 +42,12 @@ export function ZonesCard() {
     onSuccess: done,
   })
   if (!data) return null
-  const { resolved, zones, stored, garminMaxHr } = data
+  const { resolved, zones, stored, garminMaxHr, caps } = data
+  // Own/Garmin limits outside the plausible window: the plan's HR caps use the default shares instead (lib/analytics/hr.ts).
+  const capNotes = caps ? [
+    caps.fallbacks.easy && `Obergrenze lockerer Läufe: ${caps.easy} bpm (deine Z2-Obergrenze ${zones[1].max})`,
+    caps.fallbacks.threshold && `Obergrenze von Schwellenarbeit: ${caps.threshold} bpm (deine Z4-Obergrenze ${zones[3].max})`,
+  ].filter((n): n is string => !!n) : []
   const optOut = stored?.zonesOptOut === true
   // Stored own/Garmin zones that no longer fit the HFmax (resolveProfile ignores them).
   const invalid = stored?.zones && !resolved.zones ? stored.zones : null
@@ -75,6 +80,11 @@ export function ZonesCard() {
       {invalid && (
         <p className="mt-1 text-xs text-amber-400">
           {invalid.source === 'own' ? 'Deine eigenen Zonen' : 'Die übernommenen Garmin-Zonen'} passen nicht mehr zur HFmax {resolved.hrMax} – bitte anpassen oder zurücksetzen. Bis dahin gelten die berechneten Zonen.
+        </p>
+      )}
+      {capNotes.length > 0 && (
+        <p className="mt-1 text-xs text-muted-foreground">
+          Für die Puls-Obergrenzen im Plan nutzt runmate hier die Standardwerte, weil deine Grenze unplausibel ist: {capNotes.join('; ')}.
         </p>
       )}
       {optOut && <p className="mt-1 text-xs text-muted-foreground">Garmin-Zonen werden nicht verwendet.</p>}

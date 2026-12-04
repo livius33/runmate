@@ -8,7 +8,7 @@ import { addDays, format, parseISO } from 'date-fns'
 import type { Distance, WorkoutKind } from '../methodology/schema'
 import type { Phase } from '../methodology/describe'
 import { SAFETY } from '../methodology/safety'
-import { hrZones, raceHr } from '@/lib/analytics/hr'
+import { hrZones, raceHr, easyHrCap, thresholdHrCap } from '@/lib/analytics/hr'
 import { athlete } from '@/lib/athlete'
 import type { PlanSession } from '../types'
 import type { DaysPlan } from './days'
@@ -41,7 +41,6 @@ const KIND_TITLE: Partial<Record<WorkoutKind, string>> = {
   progression: 'Steigerungslauf', intervals_vo2: 'Intervalle', hills: 'Bergläufe', medium_long: 'Mittellanger Lauf',
 }
 const Z1 = () => hrZones()[0]
-const Z2 = () => hrZones()[1]
 const Z4 = () => hrZones()[3]
 const STEP = 0.5
 const roundKm = (n: number) => Math.round(n / STEP) * STEP
@@ -99,9 +98,9 @@ export function buildWorkouts(days: DaysPlan, sk: Skeleton, input: WorkoutsInput
   }
   const easyNotes = (s: PlanSession, extra = '') => {
     if (s.type === 'recovery') s.notes = `Regeneration, sehr locker: Puls unter ${Z1().max}.${extra}`
-    else if (s.type === 'long') s.notes = `Ruhig, Puls ≤ ${Z2().max}.${(s.km ?? 0) >= SAFETY.longRunMinKmForHard ? ' Verpflegung üben.' : ''}${extra}`
+    else if (s.type === 'long') s.notes = `Ruhig, Puls ≤ ${easyHrCap()}.${(s.km ?? 0) >= SAFETY.longRunMinKmForHard ? ' Verpflegung üben.' : ''}${extra}`
     else if (s.title === 'Shakeout') s.notes = 'Locker mit 3 × 20 s Steigerungen.'
-    else s.notes = `Locker, Puls ≤ ${Z2().max}.${extra}`
+    else s.notes = `Locker, Puls ≤ ${easyHrCap()}.${extra}`
     delete s.pace
     // A quality slot made easy is an easy run (07-21, audit finding 14): not 'tempo', not key.
     if (s.type === 'tempo' || s.type === 'intervals') { s.type = 'easy'; s.key = false; s.title = 'Locker' }
@@ -109,10 +108,10 @@ export function buildWorkouts(days: DaysPlan, sk: Skeleton, input: WorkoutsInput
   // A key slot without a fitting workout becomes an easy run with strides — type and key flag too, so the engine and the
   // week review do not treat it as hard (logic audit 2026-10-26, finding 14).
   const relaxed = (s: PlanSession, why: string) => {
-    s.notes = `Locker mit 4 × 20 s Steigerungen – ${why}. Puls ≤ ${Z2().max}.`; delete s.pace
+    s.notes = `Locker mit 4 × 20 s Steigerungen – ${why}. Puls ≤ ${easyHrCap()}.`; delete s.pace
     s.type = 'easy'; s.key = false; s.title = 'Locker mit Steigerungen'
   }
-  const hintOf = (kind: WorkoutKind) => kind === 'threshold' || kind === 'tempo' ? `Schwelle: Puls ${Z4().min}–${Z4().max}.`
+  const hintOf = (kind: WorkoutKind) => kind === 'threshold' || kind === 'tempo' ? `Schwelle: Puls ${Z4().min}–${thresholdHrCap()}.`
     : kind === 'intervals_vo2' ? 'VO2max: zügig, in der Trabpause ganz ruhig.'
     : kind === 'marathon_pace' ? `Marathontempo nach Gefühl, Puls nur als Obergrenze (${athlete().raceHrCap}).`
     : kind === 'half_marathon_pace' ? 'HM-Tempo, gleichmäßig.' : 'Gleichmäßig steigern.'
@@ -218,7 +217,7 @@ export function buildWorkouts(days: DaysPlan, sk: Skeleton, input: WorkoutsInput
       s.title = KIND_TITLE[e.kind] ?? s.title
       if (e.kind === 'hills') { s.notes = `${num(s.km ?? 0)} km locker, darin ${Math.round(q0)} × 45 s zügig bergauf, locker zurück.`; delete s.pace; continue }
       // The medium-long run is the week's key by its length, not by pace: an easy run, so nothing offers to "run it easy instead".
-      if (e.kind === 'medium_long') { s.notes = `Mittellanger Lauf, ruhig: Puls ≤ ${Z2().max}.`; delete s.pace; s.type = 'easy'; continue }
+      if (e.kind === 'medium_long') { s.notes = `Mittellanger Lauf, ruhig: Puls ≤ ${easyHrCap()}.`; delete s.pace; s.type = 'easy'; continue }
       const q = floorKm(q0 * f)
       const paceS = paceOf(e.kind)
       if (q < 1) { relaxed(s, 'zu kurz für eine Qualitätseinheit'); continue }

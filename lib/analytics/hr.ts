@@ -18,7 +18,9 @@ const SHARES = { hrmax: [0.70, 0.80, 0.87, 0.92], lthr: [0.85, 0.90, 0.95, 1.0] 
 
 // Engine caps (easy runs, threshold blocks) use own/Garmin zone floors only inside these windows (shares of HFmax,
 // hr-zones-default.md §4.2); outside them the default shares apply, so a typo or a generic 60–70 % Garmin Z2 cannot drive the plan.
-const EASY_WINDOW = [0.65, 0.85] as const
+// The easy window starts at 0.72, not 0.65: the default Z1/Z2 border is 0.70, so an easy-run cap below ~0.72 would sit
+// inside Z1 and flag nearly every easy run (a generic Garmin Z2 top of 0.70 must fall back, not become the cap).
+const EASY_WINDOW = [0.72, 0.85] as const
 const THRESHOLD_WINDOW = [0.85, 0.97] as const
 const inWindow = (bpm: number, w: readonly [number, number], hrMax: number) => bpm >= w[0] * hrMax && bpm <= w[1] * hrMax
 

@@ -1,7 +1,7 @@
 // The "Heute" insight: today's session with targets, why it looks like that, yesterday's result
 // and one piece of advice. Pure and rule-based — every sentence comes from fixed priorities.
 import { addDays, differenceInCalendarDays, format, parseISO } from 'date-fns'
-import { hrZones, blockHrCap, isRacePaceWork, thresholdHrCap } from '@/lib/analytics/hr'
+import { hrZones, blockHrCap, isRacePaceWork, thresholdHrCap, easyHrCap } from '@/lib/analytics/hr'
 import { racePlan } from '@/lib/plan/race-day'
 import { activeBlock, raceOf, blockPaces } from '@/lib/plan/blocks'
 import { type PlanSession } from '@/lib/plan/types'
@@ -45,9 +45,9 @@ export function sessionTargets(s: PlanSession): string[] {
     const cap = main?.hrCap ?? first.hrCap
     return [`Ziel ${fmtClock(race.goalS)}`, `${fmtPace(race.goalPaceS)}/km`, ...(cap ? [`Puls max. ${cap} bis km ${fmtKm((main ?? first).to)}`] : [])]
   }
-  if (!s.pace) return [`HF ${Z2().min}–${Z2().max}`, `ca. ${blockPaces(s.date).easy}/km`]
+  if (!s.pace) return [`HF ${Z2().min}–${easyHrCap()}`, `ca. ${blockPaces(s.date).easy}/km`]
   if (isRacePaceWork(paceToS(s.pace), race)) return [`Block @ ${s.pace}/km`, `HF unter ${blockHrCap(paceToS(s.pace), race)}`]
-  return [`Block @ ${s.pace}/km`, `HF ${Z4().min}–${Z4().max}`]
+  return [`Block @ ${s.pace}/km`, `HF ${Z4().min}–${thresholdHrCap()}`]
 }
 
 // Starts from what was actually run yesterday and finds the session that run stood in for
@@ -124,7 +124,7 @@ export function todayInsight({ today, sessions, manual, engineLog, runs, tsb, ac
   } else if (daysToRace < 0 && state === 'rest') {
     advice = 'Ruhetag: Erholung ist Training. Beine hoch, früh schlafen.'
   } else if (daysToRace < 0) {
-    advice = `Erholungslauf: sehr locker, HF unter ${Z2().max}. Bei Schmerzen lieber Pause.`
+    advice = `Erholungslauf: sehr locker, HF unter ${easyHrCap()}. Bei Schmerzen lieber Pause.`
   } else if (tired(fitness, rules)) {
     advice = `Sehr müde (${tiredWhy}): heute locker, notfalls kürzen.`
   } else if (state === 'rest') {
@@ -133,7 +133,7 @@ export function todayInsight({ today, sessions, manual, engineLog, runs, tsb, ac
     const cap = s!.pace ? blockHrCap(paceToS(s!.pace), block.race) : thresholdHrCap()
     advice = `Erholt starten; wenn die HF im Block über ${cap} steigt, Tempo rausnehmen.`
   } else {
-    advice = `Wirklich locker: HF unter ${Z2().max}, lieber langsamer als zu schnell.`
+    advice = `Wirklich locker: HF unter ${easyHrCap()}, lieber langsamer als zu schnell.`
   }
 
   return {

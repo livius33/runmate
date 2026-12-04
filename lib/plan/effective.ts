@@ -6,6 +6,7 @@ import { type PlanSession, type PlanWeek } from './types'
 import { WEEKDAY_NAME, allSessions, allWeeks, firstPlanStart, raceOf, recoveryWeekday } from './blocks'
 import { fmtKm } from './format'
 import { athlete } from '@/lib/athlete'
+import { easyHrCap } from '@/lib/analytics/hr'
 import { fitSession, formatNotes, parseStructure, rescale } from './structure'
 import { rulesFor } from './rules'
 import { pauseLayer, type PauseInput } from './pause'
@@ -301,7 +302,7 @@ export function setZone2(overrides: Overrides, date: string, sessions: PlanSessi
   const { was: _was, ...orig } = s!
   const next: PlanSession = {
     date, type: 'easy', km: s!.km, title: s!.anchor ? `${s!.title} locker (Z2)` : 'Locker (Z2)',
-    notes: `Zone 2 (HF ${athlete().zone2[0]}–${athlete().zone2[1]}) statt ${s!.title}.`,
+    notes: `Zone 2 (HF ${athlete().zone2[0]}–${easyHrCap()}) statt ${s!.title}.`,
     ...(s!.anchor ? { anchor: true } : {}), ...(s!.strength ? { strength: s!.strength } : {}), was: orig,
   }
   return { ...overrides, [date]: next }
