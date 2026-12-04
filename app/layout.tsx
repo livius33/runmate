@@ -1,8 +1,14 @@
 import type { Metadata, Viewport } from 'next'
 import { Inter } from 'next/font/google'
+// Astryx (18-01): reset → components → runmate theme, each in its own cascade layer; then the app's Tailwind CSS
+// (unlayered, so its utilities win; Tailwind's preflight sits in the reset layer, see globals.css).
+import '@astryxdesign/core/reset.css'
+import '@astryxdesign/core/astryx.css'
+import '@/lib/ui/theme/runmate.css'
 import './globals.css'
+import { AstryxRoot } from '@/components/ui/AstryxRoot'
 
-const inter = Inter({ subsets: ['latin'] })
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter' })
 
 export const metadata: Metadata = {
   title: 'runmate',
@@ -18,9 +24,9 @@ export const viewport: Viewport = { themeColor: '#E5484D', viewportFit: 'cover' 
 // the public pages (landing, methods, Impressum, Datenschutz, AGB, Kündigung) load neither.
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="de">
+    <html lang="de" className={inter.variable}>
       <body className={inter.className}>
-        {children}
+        <AstryxRoot>{children}</AstryxRoot>
       </body>
     </html>
   )

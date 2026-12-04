@@ -16,11 +16,11 @@ See: .paul/PROJECT.md (updated 2026-11-18)
 ## Current Position
 
 Milestone: v1.2 Data & Training (v1.2.0); v1.1 complete 2026-12-04 (live on runmate.dev, stage A)
-Phase: 18 (Operations) — 12-06 built on `fix/drizzle-update-safe-logging`, pull request open
-Plan: 15-01 merged (PR #27), Polar hidden until `POLAR_CLIENT_ID`/`SECRET` are set; 15-02 waits for a tester with a
-Polar watch (Livius has none). Next: 16-01, starting with Livius' Garmin developer-program application.
+Phase: 18 (Operations) — 18-01 redesign with Astryx, step 1 (foundation + SideNav) on `design/astryx`
+Plan: 12-06 merged (#28). 16-01 blocked (Garmin's program needs a registered business). 15-02 waits for a Polar tester.
+Next: checkpoint on the Astryx shell, then the Plan page on Astryx.
 Status: runmate.dev live; migrations up to 0012 on production
-Last activity: 2026-12-04 — #27 merged and deployed; 12-06 built (drizzle 0.45, logText, 256 KB body cap, Dependabot)
+Last activity: 2026-12-04 — #28 merged and deployed; 18-01 started (Astryx theme, layers, SideNav)
 Progress:
 - v1.2 Data & Training: [████░░░░░░] 40%
 
@@ -28,7 +28,7 @@ Progress:
 
 ```
 PLAN ──▶ APPLY ──▶ UNIFY
-  ✓        ✓        ◉      (12-06: summary written, merge pending)
+  ✓        ◉        ○      (18-01: step 1 of 5 built, checkpoint pending)
 ```
 
 ## Accumulated Context
@@ -55,8 +55,8 @@ PLAN ──▶ APPLY ──▶ UNIFY
 ### Open questions for Livius
 
 - Polar (15-02): Livius has no Polar account; who tests with a Polar watch? Until then Polar stays hidden
-- Garmin (16-01): send the developer-program application (links in docs/research/data-sources-2026.md §11)
-- Redesign 12-02: the branch is from 2026-11-22 and far behind `main` — rebase it, redo it, or drop it?
+- Garmin (16-01): blocked until there is a registered business (Gewerbe/company); the unofficial login carries on
+- Redesign: 18-01 on Astryx replaces 12-02; checkpoint on the shell (look, direction) before the page pull requests
 - `COMP_EMAILS` in production: set now for the own account, or wait for billing?
 - "Feature card" = the week review overlay? (11-02 was built on that reading)
 - Redesign (12-02): the rollout ran on 2026-11-22 with the defaults from the checkpoint, all still open to change: darker text-only tokens for brand red and teal; the overlay without a "Später" button; the active tab in ink; app page titles 24 px (marketing 32/48). Also open: race chip in ink instead of red; header call to action secondary or ink; the "Bestzeit" label and the proper `pb_distance` fix; Garmin disconnect in red without a confirmation step
