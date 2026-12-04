@@ -292,3 +292,66 @@ phase = 12
 plan = "12-02"
 at = "2026-11-22T10:15:00Z"
 note = "tasks 4 and 5 built (rollout over all pages, 17 commits, one fix round); tsc, 965 tests, build and gitleaks green; branch pushed at 4471807; task 6 waits for #8 and #9, no pull request yet"
+
+[[entry]]
+action = "unify"
+phase = 12
+plan = "12-01"
+at = "2026-12-04T17:30:00Z"
+note = "live on runmate.dev (stage A); summary written at the PAUL catch-up"
+
+[[entry]]
+action = "plan"
+phase = 14
+plan = "14-01"
+at = "2026-12-04T17:30:00Z"
+note = "retroactive: PRs #12-#17, #19, #24, #26"
+
+[[entry]]
+action = "apply"
+phase = 14
+plan = "14-01"
+at = "2026-12-04T17:30:00Z"
+note = "retroactive; merged 2026-12-03/04"
+
+[[entry]]
+action = "unify"
+phase = 14
+plan = "14-01"
+at = "2026-12-04T17:30:00Z"
+note = "summary written; #24/#26 merged by squash (deviation noted)"
+
+[[entry]]
+action = "plan"
+phase = 15
+plan = "15-01"
+at = "2026-12-04T16:00:00Z"
+note = "Polar AccessLink after the research note"
+
+[[entry]]
+action = "apply"
+phase = 15
+plan = "15-01"
+at = "2026-12-04T17:00:00Z"
+note = "branch feature/polar-adapter, PR #27; tsc, tests, build green"
+
+[[entry]]
+action = "unify"
+phase = 15
+plan = "15-01"
+at = "2026-12-04T17:30:00Z"
+note = "summary written; merge waits for the production migration"
+
+[[entry]]
+action = "plan"
+phase = 15
+plan = "15-02"
+at = "2026-12-04T17:30:00Z"
+note = "Polar live, webhook, attribution; checkpoint for Livius"
+
+[[entry]]
+action = "plan"
+phase = 16
+plan = "16-01"
+at = "2026-12-04T17:30:00Z"
+note = "Garmin developer program; starts with the application"
