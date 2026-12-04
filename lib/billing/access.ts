@@ -43,12 +43,17 @@ export async function ensureSubscription(): Promise<SubscriptionRow | null> {
   return row ?? (await loadSubscription())
 }
 
-// The verified email of the signed-in user (Clerk, cached) fed to the pure rule in entitlements.ts. Only looked up when
-// COMP_EMAILS is set; any failure reads as "not comp".
+// The verified email of the signed-in user (Clerk) fed to the pure rule in entitlements.ts. Only looked up when
+// COMP_EMAILS is set, once per request (memoised in the scope); any failure reads as "not comp".
 async function compInput() {
   const list = compEmailsRaw()
-  const userId = currentScope().userId
-  return { list, email: list.trim() && userId ? await verifiedEmail(userId) : null }
+  if (!list.trim()) return { list, email: null }
+  const { userId, cache } = currentScope()
+  if (!userId) return { list, email: null }
+  const key = 'billing.verifiedEmail'
+  let p = cache.get(key) as Promise<string | null> | undefined
+  if (!p) { p = verifiedEmail(userId); cache.set(key, p) }
+  return { list, email: await p }
 }
 
 export async function isCompAccount(): Promise<boolean> {
