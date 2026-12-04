@@ -14,3 +14,4 @@ about: "runmate"
 - Tailwind preflight moved into the `reset` cascade layer; pages unchanged (screenshot /demo/plan before/after).
 - Desktop sidebar is Astryx `SideNav`.
 - Checks: tsc, vitest (141 files, 1463 tests), `astryx doctor` (0 failures). Open: checkpoint with Livius (AC-4).
+- `app/not-found.tsx` (Astryx EmptyState): Next's default 404 was unreadable in dark mode under the light theme.
