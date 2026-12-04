@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { loadEngineState, runAndSaveEngine } from '@/lib/plan/engine-store'
 import { ensureLiveBlocks } from '@/lib/plan/live-blocks'
 import { withUser } from '@/lib/server/scope'
+import { logText } from '@/lib/server/log'
 
 export const runtime = 'nodejs'
 
@@ -11,7 +12,7 @@ export const GET = withUser(async () => {
   try {
     return NextResponse.json(await loadEngineState())
   } catch (err: any) {
-    console.error('[plan-engine GET]', err.message)
+    console.error('[plan-engine GET]', logText(err))
     return NextResponse.json({ error: 'Plan-Anpassungen konnten nicht geladen werden' }, { status: 500 })
   }
 })
@@ -22,7 +23,7 @@ export const POST = withUser(async () => {
   try {
     return NextResponse.json(await runAndSaveEngine())
   } catch (err: any) {
-    console.error('[plan-engine POST]', err.message)
+    console.error('[plan-engine POST]', logText(err))
     return NextResponse.json({ error: 'Plan-Anpassung fehlgeschlagen' }, { status: 500 })
   }
 })

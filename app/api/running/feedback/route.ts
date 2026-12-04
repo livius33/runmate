@@ -11,6 +11,7 @@ import { loadRunFeedback } from '@/lib/feedback/run-store'
 import { loadWeekFeedback } from '@/lib/feedback/week-reader'
 import { weekEntryFor } from '@/lib/feedback/rules'
 import { withUser } from '@/lib/server/scope'
+import { logText } from '@/lib/server/log'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -40,7 +41,7 @@ export const GET = withUser(async (req: Request) => {
     }
     return NextResponse.json({ byActivity, week: weekEntryFor(weeks, today) })
   } catch (err: any) {
-    console.error('[feedback GET]', err.message)
+    console.error('[feedback GET]', logText(err))
     return NextResponse.json({ error: 'Feedback konnte nicht geladen werden' }, { status: 500 })
   }
 })

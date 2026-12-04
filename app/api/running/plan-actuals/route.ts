@@ -7,6 +7,7 @@ import { allWeeks } from '@/lib/plan/blocks'
 import { RUN_ACTIVITY_TYPES as RUN_TYPES, parseMetrics } from '@/lib/analytics/run-view'
 import { ensureLiveBlocks } from '@/lib/plan/live-blocks'
 import { withUser } from '@/lib/server/scope'
+import { logText } from '@/lib/server/log'
 
 export interface DayActual {
   date: string
@@ -48,7 +49,7 @@ export const GET = withUser(async () => {
 
     return NextResponse.json([...byDate.values()].sort((a, b) => a.date.localeCompare(b.date)))
   } catch (err: any) {
-    console.error('[plan-actuals GET]', err.message)
+    console.error('[plan-actuals GET]', logText(err))
     return NextResponse.json([], { status: 500 })
   }
 })

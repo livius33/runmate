@@ -7,6 +7,7 @@ import { runAndSaveEngine } from '@/lib/plan/engine-store'
 import { ensureLiveBlocks } from '@/lib/plan/live-blocks'
 import { withUser } from '@/lib/server/scope'
 import { intakeBlocked } from '@/lib/legal/intake'
+import { logText } from '@/lib/server/log'
 
 export const runtime = 'nodejs'
 export const maxDuration = 60
@@ -38,7 +39,7 @@ export const POST = withUser(async (req: Request) => {
   // Every stored change feeds the engine: a new run, a run replaced by the richer file (other distance, pace, heart
   // rate) and a run that only now got its detail data.
   if (new URL(req.url).searchParams.get('final') === '1' && report.inserted + report.replaced + report.repaired > 0) {
-    await runAndSaveEngine().catch((err) => console.error('[import] plan engine failed:', err?.message))
+    await runAndSaveEngine().catch((err) => console.error('[import] plan engine failed:', logText(err)))
   }
   return NextResponse.json({ ok: true, ...report })
 })

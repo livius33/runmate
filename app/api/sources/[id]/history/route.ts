@@ -5,6 +5,7 @@ import { sourceErrorResponse } from '@/lib/sources/http'
 import { withUser } from '@/lib/server/scope'
 import { intakeBlocked } from '@/lib/legal/intake'
 import { LIMITS, throttle } from '@/lib/server/throttle'
+import { jsonBody } from '@/lib/server/body'
 
 export const runtime = 'nodejs'
 export const maxDuration = 60
@@ -16,7 +17,7 @@ export const POST = withUser(async (req: Request, { params }: { params: Promise<
   if (blocked) return blocked
   const src = source((await params).id)
   if (!src?.meta.available) return NextResponse.json({ error: 'Unbekannte Quelle' }, { status: 404 })
-  const body = await req.json().catch(() => ({}))
+  const body = await jsonBody(req, {})
   const page = Math.max(0, Math.floor(Number(body?.page ?? 0)) || 0)
   const limited = (page === 0 ? await throttle('history-start', LIMITS.historyStart) : null) ?? await throttle('history-pages', LIMITS.historyPages)
   if (limited) return limited

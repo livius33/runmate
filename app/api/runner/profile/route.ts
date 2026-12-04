@@ -3,13 +3,14 @@ import { getSettingJson, setSettingJson } from '@/lib/db/settings'
 import { PROFILE_QUESTIONS, parseAnswers, type ProfileAnswers } from '@/lib/runner-profile-questions'
 import { withUser } from '@/lib/server/scope'
 import { consentBlocked, newHealthData } from '@/lib/legal/intake'
+import { jsonBody } from '@/lib/server/body'
 
 const PROFILE_KEY = 'runner_profile'
 
 // The answers as sent, checked against the questions (lib/runner-profile-questions.ts): keys that are no question are
 // dropped, an answer of the wrong kind or no JSON object is a 400.
 async function answers(req: Request) {
-  return parseAnswers(await req.json().catch(() => null))
+  return parseAnswers(await jsonBody(req))
 }
 const bad = (error: string) => NextResponse.json({ error }, { status: 400 })
 

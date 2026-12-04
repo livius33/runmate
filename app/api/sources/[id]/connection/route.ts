@@ -5,6 +5,7 @@ import { safeError } from '@/lib/sources/sync'
 import { LIMITS, throttleHit, throttleReset, throttleWait, tooManyResponse } from '@/lib/server/throttle'
 import { withUser } from '@/lib/server/scope'
 import { intakeBlocked } from '@/lib/legal/intake'
+import { jsonBody } from '@/lib/server/body'
 
 export const runtime = 'nodejs'
 export const maxDuration = 30
@@ -25,7 +26,7 @@ export const PUT = withUser(async (req: Request, { params }: Ctx) => {
   const wait = await throttleWait(failures, LIMITS.connectFailures)
   if (wait) return tooManyResponse(wait)
   try {
-    const status = await src.connect(await req.json().catch(() => null))
+    const status = await src.connect(await jsonBody(req))
     await throttleReset(failures)
     return NextResponse.json({ ok: true, status })
   } catch (err) {

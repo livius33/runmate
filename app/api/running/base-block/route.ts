@@ -5,6 +5,7 @@ import { blocks } from '@/lib/plan/blocks'
 import { BASE_KEY, ensureLiveBlocks, parseBase } from '@/lib/plan/live-blocks'
 import type { BaseSettings } from '@/lib/plan/base-block'
 import { withUser } from '@/lib/server/scope'
+import { jsonBody } from '@/lib/server/body'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -25,7 +26,7 @@ export const GET = withUser(async () => {
 // { paused?, capKm? } → saved; capKm null = no own cap (the proven volume still caps)
 export const PUT = withUser(async (req: Request) => {
   await ensureLiveBlocks()
-  const b = (await req.json().catch(() => null)) as Partial<BaseSettings> | null
+  const b = (await jsonBody(req)) as Partial<BaseSettings> | null
   if (!b) return NextResponse.json({ error: 'Einstellungen fehlen.' }, { status: 400 })
   const old = parseBase((await getSetting(BASE_KEY)) ?? undefined)
   const capKm = b.capKm === undefined ? old.capKm : b.capKm

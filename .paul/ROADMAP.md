@@ -28,13 +28,13 @@ Training" makes the numbers right for any runner and brings official data source
 | Phase | Name | Plans | Status |
 |-------|------|-------|--------|
 | 14 | Training model after the launch | 14-01 | ✅ 2026-12-04 (retroactive: PRs #12–#17, #19, #24, #26) |
-| 15 | Polar | 15-01, 15-02 | 🚧 15-01 built, PR #27 open (migration + merge wait for Livius); 15-02 planned |
-| 16 | Garmin official API | 16-01 | 📋 planned; starts with Livius' application |
+| 15 | Polar | 15-01, 15-02 | 🚧 15-01 merged 2026-12-04 (PR #27, migration 0012 on production; hidden until the env vars are set); 15-02 waits for a tester with a Polar watch |
+| 16 | Garmin official API | 16-01 | 📋 next; starts with Livius' application |
 | 17 | intervals.icu | — | 📋 not planned yet |
-| 18 | Operations (carried from v1.1) | 12-06, 12-07, 12-02, 13-01 | 📋 12-06 next; 12-07, 12-02, 13-01 wait for decisions |
+| 18 | Operations (carried from v1.1) | 12-06, 12-07, 12-02, 13-01 | 🚧 12-06 built (this PR); 12-07, 12-02, 13-01 wait for decisions |
 
-**Order:** 15-02 (Polar live) → 12-06 (security advisories) → 16-01 as soon as Garmin approves (the application goes
-out now, in parallel) → 17 → the rest of 18.
+**Order (2026-12-04, Livius has no Polar account and runs with Garmin):** 12-06 (security advisories) → 16-01 as soon
+as Garmin approves (application now) → 15-02 when a tester with a Polar watch is there → 17 → the rest of 18.
 
 ### Phase 14: Training model after the launch
 **Goal:** paces, fuelling, HFmax and HR zones follow the runner's own data, with a visible source.

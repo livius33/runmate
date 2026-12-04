@@ -102,7 +102,8 @@ describe('Kurzbefehl-Route je Nutzer', () => {
   it('der Lauf lässt sich nicht speichern: Fehler, kein „letzter Upload“; erneut gesendet ist alles da', async () => {
     events.length = 0
     db.fail = /^insert into "activities"/
-    await expect(post('B'.repeat(32))).rejects.toThrow('connection lost')
+    await expect(post('B'.repeat(32)))// drizzle ≥ 0.44 wraps the driver error: its message is in `cause` (12-06)
+      .rejects.toMatchObject({ cause: expect.objectContaining({ message: expect.stringContaining('connection lost') }) })
     expect(events).toEqual([])
     expect(await (await post('B'.repeat(32))).json()).toMatchObject({ ok: true, runs: 1, values: 2 })
     expect(events.filter((e) => /settings|blocks|engine/.test(e))).toEqual(['insert into "settings"', 'insert into "settings"', 'blocks apple-only', 'engine apple-only'])

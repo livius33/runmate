@@ -4,6 +4,7 @@ import { connections, loadProfile, profilePrefill, saveProfile, upcomingEvents }
 import { validProfile } from '@/lib/plan/athlete-profile'
 import { ensureLiveBlocks } from '@/lib/plan/live-blocks'
 import { withUser } from '@/lib/server/scope'
+import { jsonBody } from '@/lib/server/body'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -18,7 +19,7 @@ export const GET = withUser(async () => {
 
 export const PUT = withUser(async (req: Request) => {
   await ensureLiveBlocks()
-  const b = await req.json().catch(() => null)
+  const b = await jsonBody(req)
   if (!validProfile(b?.profile)) return NextResponse.json({ error: 'Bitte alle Pflichtangaben prüfen (mindestens ein Trainingstag).' }, { status: 400 })
   await saveProfile(b.profile)
   return NextResponse.json({ ok: true })

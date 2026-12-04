@@ -7,6 +7,7 @@ import { own } from '@/lib/db/owned'
 import { dailyLoadsBySport } from '@/lib/analytics/load'
 import { localDate } from '@/lib/dates'
 import { withUser } from '@/lib/server/scope'
+import { logText } from '@/lib/server/log'
 
 export interface LoadDay { date: string; run: number; strength: number; swim: number; bike: number; gym: number }
 
@@ -23,7 +24,7 @@ export const GET = withUser(async (req: Request) => {
     }))
     return NextResponse.json(out)
   } catch (err: any) {
-    console.error('[cross-training load GET]', err.message)
+    console.error('[cross-training load GET]', logText(err))
     return NextResponse.json([])
   }
 })

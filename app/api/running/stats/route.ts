@@ -7,6 +7,7 @@ import { gte, inArray } from 'drizzle-orm'
 import { own } from '@/lib/db/owned'
 import { subDays, subMonths, format, startOfWeek, endOfWeek, eachDayOfInterval, parseISO, differenceInCalendarDays } from 'date-fns'
 import { RUN_ACTIVITY_TYPES as RUN_TYPES } from '@/lib/analytics/run-view'
+import { logText } from '@/lib/server/log'
 
 // Races of all blocks, read per request (live blocks are registered at runtime).
 const races = () => blocks().filter((b) => !b.base).map((b) => ({ name: b.race.name, date: b.race.date }))
@@ -174,7 +175,7 @@ export const GET = withUser(async () => {
     enrichmentStatus: { totalActivities, withDetail, withStreams },
   })
   } catch (err: any) {
-    console.error('[stats GET]', err.message)
+    console.error('[stats GET]', logText(err))
     return NextResponse.json({ stravaConnected: false, weeklyKm: 0, acwr: 0, acwrRecent: [], weekDays: [], recentRuns: [], raceCountdowns: [], monthlyKm: [], hasPlan: false })
   }
 })

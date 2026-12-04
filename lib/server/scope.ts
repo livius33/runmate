@@ -5,6 +5,7 @@ import { AsyncLocalStorage } from 'node:async_hooks'
 import { NextResponse } from 'next/server'
 import { NotAllowedError, UnauthorizedError, createScope, installScopeResolver, type Scope, type ScopeFlags } from '@/lib/scope'
 import type { ResolvedProfile, UserProfile } from '@/lib/profile'
+import { BodyTooLargeError, tooLargeResponse } from './body'
 
 const als = new AsyncLocalStorage<Scope>()
 installScopeResolver(() => als.getStore())
@@ -49,7 +50,13 @@ export function withUser<A extends unknown[]>(handler: (...args: A) => Promise<R
       throw err
     }
     // Already running as this user (the demo's dispatcher, lib/demo/serve.ts): keep that scope and its flags.
-    if (als.getStore()?.userId === userId) return handler(...args)
-    return runAsUser(userId, async () => handler(...args))
+    // A body over its limit (lib/server/body.ts jsonBody) becomes 413 here, for every route.
+    try {
+      if (als.getStore()?.userId === userId) return await handler(...args)
+      return await runAsUser(userId, async () => handler(...args))
+    } catch (err) {
+      if (err instanceof BodyTooLargeError) return tooLargeResponse(err.maxBytes)
+      throw err
+    }
   }
 }

@@ -15,6 +15,8 @@ import { NOTE_MAX, RPE_MAX, RPE_MIN, withEntry, type Feel } from '@/lib/feedback
 import { loadRunFeedback, saveRunFeedback } from '@/lib/feedback/run-store'
 import { withUser } from '@/lib/server/scope'
 import { consentBlocked, given } from '@/lib/legal/intake'
+import { jsonBody } from '@/lib/server/body'
+import { logText } from '@/lib/server/log'
 
 type Params = { params: Promise<{ id: string }> }
 type Series = (number | null)[]
@@ -98,7 +100,7 @@ export const GET = withUser(async (_req: Request, { params }: Params) => {
 
     return NextResponse.json({ run, source: row.source, external: externalActivityLink(row.source, row.sourceActivityId), canReload: !!row.sourceActivityId && !!sourceOf(row.source)?.getActivityDetail, metrics, planned, plannedDate, temperature, series, route, similar, feedback })
   } catch (err: any) {
-    console.error('[run GET]', err.message)
+    console.error('[run GET]', logText(err))
     return NextResponse.json({ error: 'Lauf konnte nicht geladen werden' }, { status: 500 })
   }
 })
@@ -116,7 +118,7 @@ const Patch = z.object({
 export const PATCH = withUser(async (req: Request, { params }: Params) => {
   await ensureLiveBlocks()
   const { id } = await params
-  const body = Patch.safeParse(await req.json().catch(() => null))
+  const body = Patch.safeParse(await jsonBody(req))
   if (!body.success) return NextResponse.json({ error: 'Ungültige Eingabe' }, { status: 400 })
   const b = body.data
   // RPE, Gefühl, Schmerzen and the note are health data (Art. 9); the run type and clearing a field are not.

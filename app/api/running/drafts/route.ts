@@ -4,6 +4,7 @@ import { deleteDraft, goLive, listDrafts, planStatus, saveOwn, saveTuning, previ
 import { ensureLiveBlocks } from '@/lib/plan/live-blocks'
 import { withUser } from '@/lib/server/scope'
 import { PLUS_REQUIRED } from '@/lib/billing/access'
+import { jsonBody } from '@/lib/server/body'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -25,7 +26,7 @@ export const GET = withUser(async (req: Request) => {
 // { action: 'own', templateId, tuning, name } → save the own method for that base's distance (07-19)
 export const POST = withUser(async (req: Request) => {
   await ensureLiveBlocks()
-  const b = (await req.json().catch(() => null)) as (DraftChoiceIn & { action?: string; draftId?: string; blockId?: string; name?: string }) | null
+  const b = (await jsonBody(req)) as (DraftChoiceIn & { action?: string; draftId?: string; blockId?: string; name?: string }) | null
   if (b?.action === 'own') {
     const r = await saveOwn(b.templateId ?? '', b.tuning ?? {}, typeof b.name === 'string' ? b.name : '')
     return 'error' in r ? NextResponse.json(r, { status: status(r) }) : NextResponse.json(r)
@@ -45,7 +46,7 @@ export const POST = withUser(async (req: Request) => {
 // { draft: { id?, goalId, templateId, start, overrides } } → saved choices
 export const PUT = withUser(async (req: Request) => {
   await ensureLiveBlocks()
-  const b = (await req.json().catch(() => null)) as { draft?: DraftChoiceIn & { id?: string } } | null
+  const b = (await jsonBody(req)) as { draft?: DraftChoiceIn & { id?: string } } | null
   if (!b?.draft) return NextResponse.json({ error: 'Entwurf fehlt.' }, { status: 400 })
   const r = await saveDraft(b.draft, todayLocal())
   return 'error' in r ? NextResponse.json(r, { status: 400 }) : NextResponse.json(r)

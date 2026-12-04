@@ -9,6 +9,7 @@ import { loadHrMaxInputs, loadOwnProfile, saveUserProfile } from '@/lib/profile-
 import { consentBlocked, newHealthData } from '@/lib/legal/intake'
 import { scopeUserId } from '@/lib/scope'
 import { withUser } from '@/lib/server/scope'
+import { jsonBody } from '@/lib/server/body'
 
 export const runtime = 'nodejs'
 
@@ -20,7 +21,7 @@ export const runtime = 'nodejs'
 const Body = z.object({ action: z.enum(['accept', 'dismiss-suggestion', 'dismiss-notice']) })
 
 export const POST = withUser(async (req: Request) => {
-  const parsed = Body.safeParse(await req.json().catch(() => null))
+  const parsed = Body.safeParse(await jsonBody(req))
   if (!parsed.success) return NextResponse.json({ error: 'Unbekannte Aktion.' }, { status: 400 })
   const [stored, { age, observed }, state] = await Promise.all([loadOwnProfile(), loadHrMaxInputs(scopeUserId()), loadHrMaxState()])
   const { action } = parsed.data

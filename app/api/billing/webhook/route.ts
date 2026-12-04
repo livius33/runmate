@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { billingEnabled } from '@/lib/billing/config'
 import { verifyPaddleSignature } from '@/lib/billing/paddle'
 import { handlePaddleEvent, type PaddleEvent } from '@/lib/billing/webhook'
+import { logText } from '@/lib/server/log'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -32,7 +33,7 @@ export async function POST(req: Request) {
     }
     return NextResponse.json({ ok: true, result })
   } catch (err: any) {
-    console.error('[billing/webhook] failed:', ev.event_type, ev.event_id, err?.message)
+    console.error('[billing/webhook] failed:', ev.event_type, ev.event_id, logText(err))
     return NextResponse.json({ error: 'failed' }, { status: 500 })
   }
 }

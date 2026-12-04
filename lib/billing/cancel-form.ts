@@ -14,6 +14,7 @@ import { loadSubscription, clearEntitlementsCache, nowS } from './access'
 import { uid } from '@/lib/db/owned'
 import { removeScheduledChange } from './paddle'
 import { saveCancelled } from './webhook'
+import { logText } from '@/lib/server/log'
 
 export const FORM_KEY = 'billing_cancel_form'
 export const CANCELLATION_KEY = 'billing_cancellation'
@@ -124,7 +125,7 @@ export async function undoCancellation(at = nowS()): Promise<UndoResult> {
     console.info('[billing/cancel-undo] user=%s subscription=%s', row.userId, row.paddleSubscriptionId)
     return { ok: true, periodEnd: next?.currentPeriodEnd ?? row.currentPeriodEnd }
   } catch (err: any) {
-    console.error('[billing/cancel-undo] user=%s subscription=%s failed: %s', row.userId, row.paddleSubscriptionId, err?.message)
+    console.error('[billing/cancel-undo] user=%s subscription=%s failed: %s', row.userId, row.paddleSubscriptionId, logText(err))
     return { ok: false, status: 502, error: 'Die Rücknahme konnte gerade nicht an den Zahlungsanbieter übermittelt werden. Bitte versuche es gleich noch einmal.' }
   }
 }

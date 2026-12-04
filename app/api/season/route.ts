@@ -8,6 +8,7 @@ import { blocks } from '@/lib/plan/blocks'
 import { eventBlock, eventError } from '@/lib/plan/events'
 import { runAndSaveEngine } from '@/lib/plan/engine-store'
 import { withUser } from '@/lib/server/scope'
+import { jsonBody } from '@/lib/server/body'
 
 export const runtime = 'nodejs'
 
@@ -49,7 +50,7 @@ export const GET = withUser(async () => {
 // Create (no id) or update a race or run.
 export const PUT = withUser(async (req: Request) => {
   await ensureLiveBlocks()
-  const parsed = z.object({ goal: Goal }).safeParse(await req.json().catch(() => null))
+  const parsed = z.object({ goal: Goal }).safeParse(await jsonBody(req))
   if (!parsed.success) return NextResponse.json({ error: 'Ungültige Eingabe' }, { status: 400 })
   const own = await load()
   const input = parsed.data.goal

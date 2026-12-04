@@ -5,6 +5,7 @@ import { BASELINE_DAYS } from '@/lib/analytics/recovery-data'
 import { loadRecoveryNights } from '@/lib/wellness/store'
 import { hasWellnessSource } from '@/lib/sources/registry'
 import { withUser } from '@/lib/server/scope'
+import { logText } from '@/lib/server/log'
 
 export const runtime = 'nodejs'
 
@@ -19,7 +20,7 @@ export const GET = withUser(async (req: Request) => {
     const available = table && (nights.length > 0 || await hasWellnessSource())
     return NextResponse.json({ available, nights: available ? nights : [] })
   } catch (err: any) {
-    console.error('[running/wellness]', err?.message)
+    console.error('[running/wellness]', logText(err))
     return NextResponse.json({ available: false, nights: [] })
   }
 })

@@ -1,0 +1,14 @@
+# Weekly version updates for npm only. There are no GitHub Actions workflows in this repository (the owner uses none;
+# the merge gate is the local `npm run check`), so no github-actions ecosystem here. Minor and patch updates come as one
+# grouped pull request; majors one by one.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]

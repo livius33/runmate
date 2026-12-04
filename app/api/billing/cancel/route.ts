@@ -4,6 +4,7 @@ import { billingEnabled } from '@/lib/billing/config'
 import { cancelCurrent } from '@/lib/billing/cancel'
 import { setSettingJson } from '@/lib/db/settings'
 import { withUser } from '@/lib/server/scope'
+import { jsonBody } from '@/lib/server/body'
 
 export const runtime = 'nodejs'
 
@@ -14,7 +15,7 @@ const CancelBody = z.object({ kind: z.enum(['ordentlich', 'ausserordentlich']).d
 // part of the data export.
 export const POST = withUser(async (req: Request) => {
   if (!billingEnabled()) return NextResponse.json({ error: 'Kein Abo auf dieser Installation.' }, { status: 404 })
-  const parsed = CancelBody.safeParse(await req.json().catch(() => ({})))
+  const parsed = CancelBody.safeParse(await jsonBody(req, {}))
   if (!parsed.success) return NextResponse.json({ error: 'Ungültige Anfrage' }, { status: 400 })
   const r = await cancelCurrent('next_billing_period')
   if (!r.ok) return NextResponse.json(r, { status: 502 })

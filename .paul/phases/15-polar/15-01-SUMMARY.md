@@ -2,7 +2,7 @@
 phase: 15-polar
 plan: 01
 completed: 2026-12-04
-description: "Polar AccessLink source built; PR #27 open, not merged"
+description: "Polar AccessLink source; PR #27 merged 2026-12-04"
 type: Summary
 about: "runmate"
 ---
@@ -10,8 +10,8 @@ about: "runmate"
 
 # Phase 15 Plan 01: Polar AccessLink source Summary
 
-**One commit on `feature/polar-adapter`, pull request #27 against `main`, not merged. Migration `0012_polar_accounts`
-not yet applied to production. Local check: tsc, vitest (all files incl. 16 new Polar tests and the contract test for
+**PR #27 merged by rebase on 2026-12-04 after migration `0012_polar_accounts` was applied to production; deployed.
+Polar stays hidden until `POLAR_CLIENT_ID`/`POLAR_CLIENT_SECRET` are set. Local check: tsc, vitest (all files incl. 16 new Polar tests and the contract test for
 `polar`), build green; gitleaks skipped (not installed), so the check reports "fail".**
 
 | AC | Result |
