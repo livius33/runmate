@@ -182,7 +182,7 @@ export function TodayPanel({ v, insight, actions, children }: { v: PlanView; ins
 }
 
 // ── race ───────────────────────────────────────────────────────────────────────────────────────────────────────
-export function RacePanel({ v, race, prediction, verdict, worst }: { v: PlanView; race: RaceInfo; prediction: RacePrediction; verdict: string; worst: ReadinessTone }) {
+export function RacePanel({ v, race, prediction, verdict, worst, upcoming = [] }: { v: PlanView; race: RaceInfo; prediction: RacePrediction; verdict: string; worst: ReadinessTone; upcoming?: PlanSession[] }) {
   const { timeS: pred, lowS, highS } = prediction
   const goal = race.goalS
   const lo = Math.min(goal, lowS ?? goal) - 120, hi = Math.max(goal, highS ?? goal) + 120
@@ -190,7 +190,7 @@ export function RacePanel({ v, race, prediction, verdict, worst }: { v: PlanView
   const t = TONE[worst]
   const range = lowS && highS && highS - lowS >= 30
   return (
-    <section className={cx(CARD, 'flex flex-col justify-between gap-6 p-6 md:p-8')}>
+    <section className={cx(CARD, 'flex flex-col gap-6 p-6 md:p-8')}>
       <div className="space-y-1">
         <SectionTitle aside={day(race.date, 'd. MMM yyyy')}>{race.name}</SectionTitle>
         <div className="flex items-baseline gap-2 pt-2">
@@ -219,7 +219,25 @@ export function RacePanel({ v, race, prediction, verdict, worst }: { v: PlanView
         </div>
         {prediction.text && <p className="text-xs leading-snug text-muted-foreground">{prediction.text}</p>}
       </div>
-      <div className="flex items-center justify-between gap-3 border-t border-border pt-4">
+      {upcoming.length > 0 && (
+        <div className="flex-1 space-y-2">
+          <div className="text-xs font-medium text-muted-foreground">Wichtige Einheiten bis zum Start</div>
+          <ul className="space-y-1.5">
+            {upcoming.map((u) => {
+              const uk = kind(u)
+              return (
+                <li key={u.date} className="flex items-center gap-2.5 text-sm">
+                  <span className="w-[4.5rem] shrink-0 whitespace-nowrap tabular-nums text-muted-foreground">{day(u.date, 'EEEEEE d.M.')}</span>
+                  <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: uk.color }} />
+                  <span className="min-w-0 flex-1 truncate">{u.title}</span>
+                  {u.km ? <span className="tabular-nums text-muted-foreground">{km1(u.km)} km</span> : null}
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      )}
+      <div className="mt-auto flex items-center justify-between gap-3 border-t border-border pt-4">
         <span className="text-sm text-muted-foreground">Rennbereitschaft</span>
         <Pill color={t.fg} bg={t.bg}>{verdict}</Pill>
       </div>

@@ -260,7 +260,8 @@ export default function PlanPage() {
           <PauseControl today={today} />
           <CrossTrainingToday today={today} />
         </TodayPanel>
-        {!afterRace && !base && <RacePanel v={view} race={race} prediction={prediction} verdict={readiness.verdict} worst={worst} />}
+        {!afterRace && !base && <RacePanel v={view} race={race} prediction={prediction} verdict={readiness.verdict} worst={worst}
+          upcoming={sessions.filter((x) => x.date > today && x.date <= race.date && !x.paused && (x.key || x.type === 'long' || x.type === 'race')).slice(0, 3)} />}
       </div>
 
       <WeekStrip v={view} editing={editing} onEdit={readOnly ? undefined : () => setEditing(!editing)}>
@@ -277,20 +278,26 @@ export default function PlanPage() {
         <NotesPanel {...notes} />
       </div>
 
-      <div className="grid items-start gap-4 lg:grid-cols-12">
-        {withCourse && <><div className="min-w-0 lg:col-span-7"><CourseMap race={race} course={course ?? null} status={courseLoading ? 'loading' : course ? 'ready' : 'missing'} /></div>
-        <div className="min-w-0 lg:col-span-5">{afterRace
-          ? <Card title={`Rennanalyse ${race.shortName}`}>
-              <p className="text-sm text-muted-foreground">Dein Rennen gegen den Pacing-Plan, Abschnitt für Abschnitt.</p>
-              <Link href="/race" className="mt-3 inline-block text-sm font-medium text-brand hover:underline">Zur Rennanalyse →</Link>
-            </Card>
-          : <RaceStrategy race={race} course={course ?? null} />}</div></>}
-        <div className="min-w-0 lg:col-span-7"><PlanChanges log={engine.log} onUndo={(id) => undo.mutate(id)} busy={undo.isPending}
-          error={undo.isError ? (undo.error as Error).message : null} /></div>
-        <div className="min-w-0 lg:col-span-5"><PaceCard today={today} sessions={sessions} actuals={actuals} /></div>
-        {!afterRace && !base && <div className="min-w-0 lg:col-span-7"><PredictionCard prediction={prediction} today={today} /></div>}
-        <div className="min-w-0 lg:col-span-5"><RulesCard today={today} /></div>
-        <div className="min-w-0 lg:col-span-12"><WeekReview today={today} sessions={sessions} runs={runs} fitness={fitness} engineLog={engine.log} /></div>
+      {/* Two independent columns (masonry): each card sits right under the one above, so cards of different
+          heights leave no gaps. On phones the columns simply stack. */}
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
+        <div className="flex min-w-0 flex-col gap-4 lg:flex-[7]">
+          {withCourse && <CourseMap race={race} course={course ?? null} status={courseLoading ? 'loading' : course ? 'ready' : 'missing'} />}
+          {!afterRace && !base && <PredictionCard prediction={prediction} today={today} />}
+          <PlanChanges log={engine.log} onUndo={(id) => undo.mutate(id)} busy={undo.isPending}
+            error={undo.isError ? (undo.error as Error).message : null} />
+          <WeekReview today={today} sessions={sessions} runs={runs} fitness={fitness} engineLog={engine.log} />
+        </div>
+        <div className="flex min-w-0 flex-col gap-4 lg:flex-[5]">
+          {withCourse && (afterRace
+            ? <Card title={`Rennanalyse ${race.shortName}`}>
+                <p className="text-sm text-muted-foreground">Dein Rennen gegen den Pacing-Plan, Abschnitt für Abschnitt.</p>
+                <Link href="/race" className="mt-3 inline-block text-sm font-medium text-brand hover:underline">Zur Rennanalyse →</Link>
+              </Card>
+            : <RaceStrategy race={race} course={course ?? null} />)}
+          <PaceCard today={today} sessions={sessions} actuals={actuals} />
+          <RulesCard today={today} />
+        </div>
       </div>
     </div>
   )
