@@ -463,7 +463,7 @@ export function PlanTemplatePage({ id }: { id: PlanTemplate }) {
   const m = usePlanModel()
   const Page = PAGES[id]
   return (
-    <VStack gap={4}>
+    <VStack gap={4} style={{ minWidth: 0 }}>
       <HStack gap={2} wrap="wrap" padding={4}>
         {PLAN_TEMPLATES.map((t) => (
           <Button key={t} label={TITLES[t]} variant={t === id ? 'primary' : 'secondary'} href={`/demo/plan-vorlage/${t}`} />

@@ -12,6 +12,8 @@ export const runmateTheme = defineTheme({
   tokens: {
     '--color-icon-red': ['#E5484D', '#EC5D62'],
     '--color-background-red': ['#FDEBEC', '#3B1F21'],
+    '--color-icon-purple': ['#7C5CFA', '#A48CFF'], '--color-background-purple': ['#F0ECFF', '#2A2346'],
+    '--color-icon-blue': ['#2F6FE4', '#6EA2FF'], '--color-background-blue': ['#E8F0FE', '#17253F'],
     '--color-icon-teal': ['#1A9E92', '#24B0A2'],
     '--color-background-teal': ['#E4F6F3', '#163A36'],
   },
@@ -19,8 +21,8 @@ export const runmateTheme = defineTheme({
   // `typography` replaces the base config whole, so every role is listed.
   typography: {
     scale: { base: 14, ratio: 1.2 },
-    body: { family: 'var(--font-inter)', fallbacks: 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif' },
-    heading: { family: 'var(--font-inter)', fallbacks: 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif', weights: { 3: 'bold', 4: 'bold' } },
+    body: { family: 'var(--font-sans)', fallbacks: 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif' },
+    heading: { family: 'var(--font-sans)', fallbacks: 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif', weights: { 3: 'bold', 4: 'bold' } },
     code: { family: 'ui-monospace', fallbacks: '"SF Mono", Monaco, Consolas, "Liberation Mono", "Courier New", monospace' },
   },
   // Red on the selected nav item, like the app before Astryx (palette tokens, so dark mode follows).

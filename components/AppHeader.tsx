@@ -73,9 +73,11 @@ export function AppHeader() {
 
   return (
     <>
-      <header className="sticky top-0 z-[1000] border-b border-border bg-background/95 pt-[env(safe-area-inset-top)] backdrop-blur-sm">
+      {/* Desktop: the sidebar already names the page and the page has its own title, so the bar only carries the sync
+          status (and disappears entirely in the read-only demo). */}
+      <header className={cn('sticky top-0 z-[1000] border-b border-border bg-background/95 pt-[env(safe-area-inset-top)] backdrop-blur-sm md:border-transparent md:bg-transparent md:backdrop-blur-none', readOnly && 'md:hidden')}>
         <div className="flex h-14 items-center gap-3 px-4 sm:px-6">
-          <h1 className="truncate text-sm font-semibold">{titleOf(path)}</h1>
+          <h1 className="truncate text-sm font-semibold md:sr-only">{titleOf(path)}</h1>
           <div className="ml-auto flex shrink-0 items-center gap-3">
             {!readOnly && <HeaderSync />}
           </div>
