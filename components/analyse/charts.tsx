@@ -44,7 +44,7 @@ export function VolumeChart({ buckets, unit }: { buckets: Bucket[]; unit: 'Woche
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label={`Kilometer pro ${unit}`} onPointerLeave={() => setHover(null)}>
         {Array.from({ length: Math.round(top / step) + 1 }, (_, i) => i * step).map((v) => (
           <g key={v}>
-            <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="hsl(var(--border))" />
+            <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="var(--color-border)" />
             <text x={L - 6} y={y(v) + 4} textAnchor="end" className="fill-muted-foreground text-[10px]">{fmtNum(v)}</text>
           </g>
         ))}
@@ -54,14 +54,14 @@ export function VolumeChart({ buckets, unit }: { buckets: Bucket[]; unit: 'Woche
             <g key={b.key} onPointerEnter={() => setHover(i)}>
               {b.km > 0 && (
                 <path d={`M${x0},${y(0)} V${y(b.km) + r} Q${x0},${y(b.km)} ${x0 + r},${y(b.km)} H${x0 + w - r} Q${x0 + w},${y(b.km)} ${x0 + w},${y(b.km) + r} V${y(0)} Z`}
-                  fill="hsl(var(--brand))" opacity={b.partial ? 0.45 : hover == null || hover === i ? 1 : 0.6} />
+                  fill="var(--color-icon-red)" opacity={b.partial ? 0.45 : hover == null || hover === i ? 1 : 0.6} />
               )}
               <rect x={x0 - 1} y={T} width={bw} height={H - T - B} fill="transparent" />
               {i % labelEvery === 0 && <text x={x0 + w / 2} y={H - 8} textAnchor="middle" className="fill-muted-foreground text-[10px]">{b.label.split(' ').slice(-1)[0]}</text>}
             </g>
           )
         })}
-        <polyline fill="none" stroke="hsl(var(--foreground))" strokeWidth={2} strokeLinejoin="round"
+        <polyline fill="none" stroke="var(--color-text-primary)" strokeWidth={2} strokeLinejoin="round"
           points={avg.map((v, i) => `${L + i * bw + bw / 2},${y(v)}`).join(' ')} />
       </svg>
     </div>
@@ -70,7 +70,7 @@ export function VolumeChart({ buckets, unit }: { buckets: Bucket[]; unit: 'Woche
 
 // ─── Year comparison: cumulative km by date ──────────────────────────────────
 
-const YEAR_COLORS = ['#3a74d4', 'hsl(var(--teal))', 'hsl(var(--brand))']   // oldest → current
+const YEAR_COLORS = ['#3a74d4', 'var(--color-icon-teal)', 'var(--color-icon-red)']   // oldest → current
 
 export function YearComparison({ runs, today }: { runs: AnalyticsRun[]; today: string }) {
   const [hover, setHover] = useState<{ year: number; month: number; km: number } | null>(null)
@@ -105,7 +105,7 @@ export function YearComparison({ runs, today }: { runs: AnalyticsRun[]; today: s
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label="Kumulierte Kilometer der letzten drei Jahre" onPointerLeave={() => setHover(null)}>
         {Array.from({ length: Math.round(top / step) + 1 }, (_, i) => i * step).map((v) => (
           <g key={v}>
-            <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="hsl(var(--border))" />
+            <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="var(--color-border)" />
             <text x={L - 6} y={y(v) + 4} textAnchor="end" className="fill-muted-foreground text-[10px]">{fmtNum(v)}</text>
           </g>
         ))}
@@ -120,7 +120,7 @@ export function YearComparison({ runs, today }: { runs: AnalyticsRun[]; today: s
               {s.map((v, m) => v != null && (
                 <circle key={m} cx={x(m)} cy={y(v)} r={9} fill="transparent" onPointerEnter={() => setHover({ year: years[k], month: m, km: v })} />
               ))}
-              <circle cx={last[0]} cy={last[1]} r={4} fill={YEAR_COLORS[k]} stroke="hsl(var(--card))" strokeWidth={2} />
+              <circle cx={last[0]} cy={last[1]} r={4} fill={YEAR_COLORS[k]} stroke="var(--color-background-card)" strokeWidth={2} />
               <text x={last[0] + 7} y={last[1] + 4} className="fill-foreground text-[11px] font-semibold">{years[k]}</text>
             </g>
           )
@@ -155,17 +155,17 @@ export function EfficiencyTrend({ months }: { months: { key: string; eff: number
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label="Aerobe Effizienz pro Monat" onPointerLeave={() => setHover(null)}>
         {Array.from({ length: Math.round((hi - lo) / 0.05) + 1 }, (_, i) => lo + i * 0.05).map((v) => (
           <g key={v}>
-            <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="hsl(var(--border))" />
+            <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="var(--color-border)" />
             <text x={L - 6} y={y(v) + 4} textAnchor="end" className="fill-muted-foreground text-[10px]">{fmtNum(v, 2)}</text>
           </g>
         ))}
         {months.map((m, i) => i % labelEvery === 0 && (
           <text key={m.key} x={x(i)} y={H - 8} textAnchor="middle" className="fill-muted-foreground text-[10px]">{format(parseISO(m.key + '-01'), 'MMM yy', { locale: de })}</text>
         ))}
-        {segs.map((s, i) => s.length > 1 && <polyline key={i} points={s.join(' ')} fill="none" stroke="hsl(var(--teal))" strokeWidth={2} />)}
+        {segs.map((s, i) => s.length > 1 && <polyline key={i} points={s.join(' ')} fill="none" stroke="var(--color-icon-teal)" strokeWidth={2} />)}
         {months.map((m, i) => m.eff != null && (
           <g key={m.key} onPointerEnter={() => setHover(i)}>
-            <circle cx={x(i)} cy={y(m.eff)} r={i === lastI ? 5 : 3.5} fill={i === lastI ? 'hsl(var(--teal))' : 'hsl(var(--card))'} stroke="hsl(var(--teal))" strokeWidth={2} />
+            <circle cx={x(i)} cy={y(m.eff)} r={i === lastI ? 5 : 3.5} fill={i === lastI ? 'var(--color-icon-teal)' : 'var(--color-background-card)'} stroke="var(--color-icon-teal)" strokeWidth={2} />
             <circle cx={x(i)} cy={y(m.eff)} r={11} fill="transparent" />
           </g>
         ))}
@@ -177,7 +177,7 @@ export function EfficiencyTrend({ months }: { months: { key: string; eff: number
 
 // ─── Consistency calendar: last 17 weeks ─────────────────────────────────────
 
-const HEAT = ['hsl(var(--secondary))', 'hsl(358 90% 88%)', 'hsl(358 80% 72%)', 'hsl(358 75% 59%)', 'hsl(358 70% 38%)']
+const HEAT = ['var(--color-background-muted)', 'hsl(358 90% 88%)', 'hsl(358 80% 72%)', 'hsl(358 75% 59%)', 'hsl(358 70% 38%)']
 const HEAT_LABELS = ['kein Lauf', 'unter 8 km', '8–14 km', '14–20 km', '20 km +']
 
 export function ConsistencyCalendar({ runs, today }: { runs: AnalyticsRun[]; today: string }) {
@@ -204,7 +204,7 @@ export function ConsistencyCalendar({ runs, today }: { runs: AnalyticsRun[]; tod
             <g key={d}>
               {dow === 0 && date.getDate() <= 7 && <text x={L + w * (cell + gap)} y={T - 5} className="fill-muted-foreground text-[10px]">{format(date, 'MMM', { locale: de })}</text>}
               <rect x={L + w * (cell + gap)} y={T + dow * (cell + gap)} width={cell} height={cell} rx={4} fill={HEAT[lvl(byDay.get(d))]}
-                stroke={d === today ? 'hsl(var(--foreground))' : 'none'} onPointerEnter={() => setHover(d)} />
+                stroke={d === today ? 'var(--color-text-primary)' : 'none'} onPointerEnter={() => setHover(d)} />
             </g>
           )
         })}
@@ -304,35 +304,35 @@ export function FitnessForm({ points, target }: { points: FitnessPoint[]; target
       <svg viewBox={`0 0 ${W} ${H1}`} className="w-full h-auto touch-none" role="img" aria-label="Fitness und Ermüdung" onPointerMove={onMove} onPointerLeave={() => setHover(null)}>
         {Array.from({ length: Math.round(top / step) + 1 }, (_, i) => i * step).map((v) => (
           <g key={v}>
-            <line x1={L} x2={W - R} y1={y1(v)} y2={y1(v)} stroke="hsl(var(--border))" />
+            <line x1={L} x2={W - R} y1={y1(v)} y2={y1(v)} stroke="var(--color-border)" />
             <text x={L - 6} y={y1(v) + 4} textAnchor="end" className="fill-muted-foreground text-[10px]">{fmtNum(v)}</text>
           </g>
         ))}
         {target && (
           <g>
-            <line x1={L} x2={W - R} y1={y1(target.ctl)} y2={y1(target.ctl)} stroke="hsl(var(--brand))" strokeDasharray="5 4" />
+            <line x1={L} x2={W - R} y1={y1(target.ctl)} y2={y1(target.ctl)} stroke="var(--color-icon-red)" strokeDasharray="5 4" />
             <text x={W - R + 4} y={y1(target.ctl) + 4} className="fill-brand text-[10px] font-medium">{target.label}</text>
           </g>
         )}
-        <polyline points={line('atl')} fill="none" stroke="hsl(var(--muted-foreground) / 0.6)" strokeWidth={1.5} />
+        <polyline points={line('atl')} fill="none" stroke="color-mix(in srgb, var(--color-text-secondary) 60%, transparent)" strokeWidth={1.5} />
         <polyline points={line('ctl')} fill="none" stroke="#3a74d4" strokeWidth={2.5} />
         <text x={W - R + 4} y={y1(last.ctl) + 4} className="fill-foreground text-[10px] font-semibold">Fitness</text>
         <text x={W - R + 4} y={y1(last.atl) + (Math.abs(y1(last.atl) - y1(last.ctl)) < 12 ? 16 : 4)} className="fill-muted-foreground text-[10px]">Ermüdung</text>
-        {hover != null && <line x1={x(hover)} x2={x(hover)} y1={T} y2={H1 - B} stroke="hsl(var(--muted-foreground))" strokeDasharray="3 3" />}
+        {hover != null && <line x1={x(hover)} x2={x(hover)} y1={T} y2={H1 - B} stroke="var(--color-text-secondary)" strokeDasharray="3 3" />}
       </svg>
       <svg viewBox={`0 0 ${W} ${H2}`} className="w-full h-auto touch-none" role="img" aria-label="Form" onPointerMove={onMove} onPointerLeave={() => setHover(null)}>
         <text x={L} y={8} className="fill-muted-foreground text-[10px]">Form (Fitness − Ermüdung)</text>
-        <line x1={L} x2={W - R} y1={y2(0)} y2={y2(0)} stroke="hsl(var(--border))" />
+        <line x1={L} x2={W - R} y1={y2(0)} y2={y2(0)} stroke="var(--color-border)" />
         {points.map((p, i) => (
           <rect key={p.date} x={x(i) - bw / 2} width={bw} y={Math.min(y2(0), y2(p.tsb))} height={Math.abs(y2(p.tsb) - y2(0))}
-            fill={p.tsb >= 0 ? 'hsl(var(--teal))' : 'hsl(var(--brand))'} opacity={hover == null || hover === i ? 0.85 : 0.45} />
+            fill={p.tsb >= 0 ? 'var(--color-icon-teal)' : 'var(--color-icon-red)'} opacity={hover == null || hover === i ? 0.85 : 0.45} />
         ))}
         <text x={W - R + 4} y={y2(tMax * 0.6)} className="fill-teal text-[10px]">frisch</text>
         <text x={W - R + 4} y={y2(-tMax * 0.6)} className="fill-brand text-[10px]">müde</text>
         {points.map((p, i) => i % labelEvery === 0 && (
           <text key={p.date} x={x(i)} y={H2 - 4} textAnchor="middle" className="fill-muted-foreground text-[10px]">{format(parseISO(p.date), 'd. MMM', { locale: de })}</text>
         ))}
-        {hover != null && <line x1={x(hover)} x2={x(hover)} y1={8} y2={H2 - 22} stroke="hsl(var(--muted-foreground))" strokeDasharray="3 3" />}
+        {hover != null && <line x1={x(hover)} x2={x(hover)} y1={8} y2={H2 - 22} stroke="var(--color-text-secondary)" strokeDasharray="3 3" />}
       </svg>
       <p className="text-xs text-muted-foreground">
         Fitness = Trainingsbelastung der letzten ~6 Wochen, Ermüdung = der letzten ~7 Tage (aus Dauer und Puls).
@@ -365,7 +365,7 @@ export function PaceHrScatter({ runs }: { runs: AnalyticsRun[] }) {
   const x = (s: number) => L + (W - L - R) * ((Math.min(x1, Math.max(x0, s)) - x0) / (x1 - x0))
   const y = (h: number) => T + (H - T - B) * (1 - (h - y0) / (y1 - y0))
   const xStep = x1 - x0 > 180 ? 60 : 30
-  const color = (r: AnalyticsRun) => r.type === 'Laufband' ? 'hsl(var(--muted-foreground))' : EASY_TYPES.includes(r.type) ? 'hsl(var(--teal))' : 'hsl(var(--brand))'
+  const color = (r: AnalyticsRun) => r.type === 'Laufband' ? 'var(--color-text-secondary)' : EASY_TYPES.includes(r.type) ? 'var(--color-icon-teal)' : 'var(--color-icon-red)'
   const h = hover != null ? pts[hover] : null
 
   return (
@@ -375,21 +375,21 @@ export function PaceHrScatter({ runs }: { runs: AnalyticsRun[] }) {
           : <><span className="text-teal">●</span> locker · <span className="text-brand">●</span> Tempo, Longrun, Rennen · Band = Z2 ({z2.min}–{z2.max})</>}
       </Readout>
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label="Tempo und Puls pro Lauf" onPointerLeave={() => setHover(null)}>
-        <rect x={L} width={W - L - R} y={y(z2.max)} height={y(z2.min) - y(z2.max)} fill="hsl(var(--teal))" opacity={0.08} />
+        <rect x={L} width={W - L - R} y={y(z2.max)} height={y(z2.min) - y(z2.max)} fill="var(--color-icon-teal)" opacity={0.08} />
         {Array.from({ length: Math.floor((y1 - y0) / 10) + 1 }, (_, i) => y0 + i * 10).map((v) => (
           <g key={v}>
-            <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="hsl(var(--border))" />
+            <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="var(--color-border)" />
             <text x={L - 6} y={y(v) + 4} textAnchor="end" className="fill-muted-foreground text-[10px]">{v}</text>
           </g>
         ))}
         {Array.from({ length: Math.floor((x1 - x0) / xStep) + 1 }, (_, i) => x0 + i * xStep).map((v) => (
           <text key={v} x={x(v)} y={H - 8} textAnchor="middle" className="fill-muted-foreground text-[10px]">{fmtP(v)}</text>
         ))}
-        <line x1={x(goalPaceS)} x2={x(goalPaceS)} y1={T} y2={H - B} stroke="hsl(var(--foreground))" strokeDasharray="4 3" opacity={0.6} />
+        <line x1={x(goalPaceS)} x2={x(goalPaceS)} y1={T} y2={H - B} stroke="var(--color-text-primary)" strokeDasharray="4 3" opacity={0.6} />
         <text x={x(goalPaceS) + 4} y={T + 10} className="fill-foreground text-[10px]">{fmtP(goalPaceS)}</text>
         {pts.map((p, i) => (
           <circle key={p.r.id} cx={x(p.pace)} cy={y(p.hr)} r={hover === i ? 6 : 4} fill={color(p.r)}
-            opacity={hover == null || hover === i ? 0.85 : 0.35} stroke="hsl(var(--card))" strokeWidth={1}
+            opacity={hover == null || hover === i ? 0.85 : 0.35} stroke="var(--color-background-card)" strokeWidth={1}
             onPointerEnter={() => setHover(i)} />
         ))}
       </svg>
@@ -422,7 +422,7 @@ export function WeeklyEasyHard({ weeks }: { weeks: EasyHardWeek[] }) {
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label="Anteil locker und hart pro Woche" onPointerLeave={() => setHover(null)}>
         {[0, 50, 100].map((v) => (
           <g key={v}>
-            <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="hsl(var(--border))" />
+            <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="var(--color-border)" />
             <text x={L - 6} y={y(v) + 4} textAnchor="end" className="fill-muted-foreground text-[10px]">{v} %</text>
           </g>
         ))}
@@ -433,16 +433,16 @@ export function WeeklyEasyHard({ weeks }: { weeks: EasyHardWeek[] }) {
             <g key={w.key} onPointerEnter={() => setHover(i)}>
               {total > 0 ? (
                 <>
-                  <rect x={x0} width={bwid} y={y(100)} height={y(100 - (w.hardS / total) * 100) - y(100)} fill="hsl(var(--brand))" opacity={op} />
-                  <rect x={x0} width={bwid} y={y((w.easyS / total) * 100)} height={y(0) - y((w.easyS / total) * 100)} fill="hsl(var(--teal))" opacity={op} />
+                  <rect x={x0} width={bwid} y={y(100)} height={y(100 - (w.hardS / total) * 100) - y(100)} fill="var(--color-icon-red)" opacity={op} />
+                  <rect x={x0} width={bwid} y={y((w.easyS / total) * 100)} height={y(0) - y((w.easyS / total) * 100)} fill="var(--color-icon-teal)" opacity={op} />
                 </>
-              ) : <rect x={x0} width={bwid} y={y(100)} height={y(0) - y(100)} fill="hsl(var(--secondary))" />}
+              ) : <rect x={x0} width={bwid} y={y(100)} height={y(0) - y(100)} fill="var(--color-background-muted)" />}
               <rect x={x0 - 1} y={T} width={bw} height={H - T - B} fill="transparent" />
               {i % labelEvery === 0 && <text x={x0 + bwid / 2} y={H - 8} textAnchor="middle" className="fill-muted-foreground text-[10px]">{w.label.split(' ').slice(-1)[0]}</text>}
             </g>
           )
         })}
-        <line x1={L} x2={W - R} y1={y(80)} y2={y(80)} stroke="hsl(var(--foreground))" strokeDasharray="4 3" strokeWidth={1.5} />
+        <line x1={L} x2={W - R} y1={y(80)} y2={y(80)} stroke="var(--color-text-primary)" strokeDasharray="4 3" strokeWidth={1.5} />
       </svg>
     </div>
   )

@@ -376,3 +376,31 @@ phase = 18
 plan = "12-06"
 at = "2026-12-04T19:00:00Z"
 note = "summary written; only the zod advisory left"
+
+[[entry]]
+action = "unify"
+phase = 18
+plan = "12-06"
+at = "2026-12-04T20:30:00Z"
+note = "PR #28 merged by rebase, deployed (9a88b10)"
+
+[[entry]]
+action = "plan"
+phase = 16
+plan = "16-01"
+at = "2026-12-04T20:40:00Z"
+note = "blocked: Garmin's developer program needs a registered business"
+
+[[entry]]
+action = "plan"
+phase = 18
+plan = "18-01"
+at = "2026-12-04T20:45:00Z"
+note = "redesign on Astryx replaces 12-02; foundation + shell first"
+
+[[entry]]
+action = "apply"
+phase = 18
+plan = "18-01"
+at = "2026-12-04T21:40:00Z"
+note = "branch design/astryx; theme, layers, SideNav; checkpoint pending"

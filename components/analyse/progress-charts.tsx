@@ -10,7 +10,7 @@ import { hrZones } from '@/lib/analytics/hr'
 import { fmtNum, fmtPace } from '@/components/runs/format'
 import { Readout, niceStep } from './charts'
 
-const BRAND = 'hsl(var(--brand))', TEAL = 'hsl(var(--teal))', MUTED = 'hsl(var(--muted-foreground))', AMBER = '#b45309'
+const BRAND = 'var(--color-icon-red)', TEAL = 'var(--color-icon-teal)', MUTED = 'var(--color-text-secondary)', AMBER = '#b45309'
 const fmtD = (d: string) => format(parseISO(d), 'd.M.')
 
 function usePointerIndex(n: number, L: number, R: number, W: number) {
@@ -32,7 +32,7 @@ function PhaseBands({ phases, x, bw, T, H, B }: { phases: BlockProgress['phases'
         const x0 = x(p.from) - bw / 2, x1 = x(p.to) + bw / 2
         return (
           <g key={`${p.label}-${p.from}`}>
-            {k % 2 === 1 && <rect x={x0} y={T} width={x1 - x0} height={H - T - B} fill="hsl(var(--secondary))" opacity={0.7} />}
+            {k % 2 === 1 && <rect x={x0} y={T} width={x1 - x0} height={H - T - B} fill="var(--color-background-muted)" opacity={0.7} />}
             {x1 - x0 > 46 && <text x={(x0 + x1) / 2} y={T + 10} textAnchor="middle" className="fill-muted-foreground text-[10px]">{p.label}</text>}
           </g>
         )
@@ -44,7 +44,7 @@ function PhaseBands({ phases, x, bw, T, H, B }: { phases: BlockProgress['phases'
 function RaceMarker({ x, T, H, B, label, at = 'bottom' }: { x: number; T: number; H: number; B: number; label: string; at?: 'top' | 'bottom' }) {
   return (
     <g>
-      <line x1={x} x2={x} y1={T} y2={H - B} stroke="hsl(var(--foreground))" strokeDasharray="4 3" opacity={0.5} />
+      <line x1={x} x2={x} y1={T} y2={H - B} stroke="var(--color-text-primary)" strokeDasharray="4 3" opacity={0.5} />
       <text x={x + 4} y={at === 'top' ? T + 10 : H - B - 4} className="fill-foreground text-[10px] font-medium">{label}</text>
     </g>
   )
@@ -79,7 +79,7 @@ export function CumulativeVolume({ p }: { p: BlockProgress }) {
         <PhaseBands phases={phases} x={x} bw={bw} T={T} H={H} B={B} />
         {Array.from({ length: Math.round(top / step) + 1 }, (_, i) => i * step).map((v) => (
           <g key={v}>
-            <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="hsl(var(--border))" />
+            <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="var(--color-border)" />
             <text x={L - 6} y={y(v) + 4} textAnchor="end" className="fill-muted-foreground text-[10px]">{fmtNum(v)}</text>
           </g>
         ))}
@@ -93,7 +93,7 @@ export function CumulativeVolume({ p }: { p: BlockProgress }) {
         {started.length > 0 && (
           <>
             <polyline fill="none" stroke={BRAND} strokeWidth={2.5} strokeLinejoin="round" points={started.map((w, i) => `${x(i)},${y(w.cumActualKm!)}`).join(' ')} />
-            <circle cx={x(lastI)} cy={y(started[lastI].cumActualKm!)} r={4} fill={BRAND} stroke="hsl(var(--card))" strokeWidth={2} />
+            <circle cx={x(lastI)} cy={y(started[lastI].cumActualKm!)} r={4} fill={BRAND} stroke="var(--color-background-card)" strokeWidth={2} />
             <text x={x(lastI) + 7} y={y(started[lastI].cumActualKm!) + (started[lastI].cumActualKm! < started[lastI].cumPlanKm ? 14 : -6)} className="fill-foreground text-[10px] font-semibold">{fmtNum(started[lastI].cumActualKm!)} km</text>
           </>
         )}
@@ -127,7 +127,7 @@ export function LongRunChart({ p }: { p: BlockProgress }) {
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label="Longrun je Woche: geplant und gelaufen" onPointerLeave={() => setHover(null)}>
         {Array.from({ length: Math.round(top / step) + 1 }, (_, i) => i * step).map((v) => (
           <g key={v}>
-            <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="hsl(var(--border))" />
+            <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="var(--color-border)" />
             <text x={L - 6} y={y(v) + 4} textAnchor="end" className="fill-muted-foreground text-[10px]">{fmtNum(v)}</text>
           </g>
         ))}
@@ -179,7 +179,7 @@ export function Zone2Pace({ p }: { p: BlockProgress }) {
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label="Tempo in Zone 2 pro Woche" onPointerLeave={() => setHover(null)}>
         {Array.from({ length: Math.round((hi - lo) / gridStep) + 1 }, (_, i) => lo + i * gridStep).map((v) => (
           <g key={v}>
-            <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="hsl(var(--border))" />
+            <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="var(--color-border)" />
             <text x={L - 6} y={y(v) + 4} textAnchor="end" className="fill-muted-foreground text-[10px]">{fmtPace(v)}</text>
           </g>
         ))}
@@ -189,7 +189,7 @@ export function Zone2Pace({ p }: { p: BlockProgress }) {
         {segs.map((s, i) => s.length > 1 && <polyline key={i} points={s.join(' ')} fill="none" stroke={TEAL} strokeWidth={2} strokeLinejoin="round" />)}
         {pts.map(({ w, i }) => (
           <g key={w.key} onPointerEnter={() => setHover(i)}>
-            <circle cx={x(i)} cy={y(w.z2PaceS!)} r={i === last.i ? 5 : 3.5} fill={i === last.i ? TEAL : 'hsl(var(--card))'} stroke={TEAL} strokeWidth={2} />
+            <circle cx={x(i)} cy={y(w.z2PaceS!)} r={i === last.i ? 5 : 3.5} fill={i === last.i ? TEAL : 'var(--color-background-card)'} stroke={TEAL} strokeWidth={2} />
             <circle cx={x(i)} cy={y(w.z2PaceS!)} r={12} fill="transparent" />
           </g>
         ))}
@@ -230,7 +230,7 @@ export function QualityDots({ p }: { p: BlockProgress }) {
         <rect x={L} width={W - L - R} y={y(5)} height={y(-5) - y(5)} fill={TEAL} opacity={0.08} />
         {Array.from({ length: Math.round((2 * lim) / gridStep) + 1 }, (_, i) => -lim + i * gridStep).map((v) => (
           <g key={v}>
-            <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke={v === 0 ? MUTED : 'hsl(var(--border))'} />
+            <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke={v === 0 ? MUTED : 'var(--color-border)'} />
             <text x={L - 6} y={y(v) + 4} textAnchor="end" className="fill-muted-foreground text-[10px]">{v > 0 ? '+' : ''}{v}{v === lim ? ' s' : ''}</text>
           </g>
         ))}
@@ -251,7 +251,7 @@ export function QualityDots({ p }: { p: BlockProgress }) {
             </g>
           )
           const cy = y(q.deltaS), c = VERDICT_COLOR[q.verdict]
-          const fill = q.attempted ? c : 'hsl(var(--card))', stroke = q.attempted ? 'hsl(var(--card))' : c
+          const fill = q.attempted ? c : 'var(--color-background-card)', stroke = q.attempted ? 'var(--color-background-card)' : c
           const r = big ? 6.5 : 5
           return (
             <g key={q.date} onPointerEnter={() => setHover(i)} opacity={op}>

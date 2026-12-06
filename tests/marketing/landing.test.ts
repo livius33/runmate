@@ -97,12 +97,13 @@ describe('Landing page', () => {
     expect(src('public/sw.js')).not.toMatch(/c\.add\('\/'\)|fromCache\(request, '\/'\)/)
   })
 
-  it('Dunkle Tokens nur unter .dark bzw. .theme-auto, :root bleibt hell', () => {
-    const css = src('app/globals.css')
-    const root = css.match(/:root \{([\s\S]*?)\}/)![1]
-    expect(root).toContain('--background: 220 14% 96%')
-    expect(css).toMatch(/\.dark \{[\s\S]*--background: 222 22% 8%/)
-    expect(css).toMatch(/@media \(prefers-color-scheme: dark\) \{\s*\.theme-auto, :root:has\(\.theme-auto\)/)
+  it('Dunkel nur auf den Marketing-Seiten (Astryx-Modus system), die App bleibt hell (18-01)', () => {
+    const root = src('components/ui/AstryxRoot.tsx')
+    expect(root).toMatch(/MARKETING\.test\(path\) \? 'system' : 'light'/)
+    expect(src('app/layout.tsx')).toContain('data-theme="light"')
+    // Colours come from the theme, which carries a light and a dark value per token
+    expect(src('tailwind.config.ts')).toContain("background: ax('--color-background-body')")
+    expect(src('app/globals.css')).not.toMatch(/--background: \d/)
     expect(src('app/(marketing)/layout.tsx')).toContain('theme-auto')
   })
 })

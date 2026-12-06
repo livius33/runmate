@@ -1,26 +1,28 @@
 'use client'
 
 import { useToday } from '@/lib/use-today'
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import Link from 'next/link'
 import { activeBlock, hasBlocks, isAfterRace } from '@/lib/plan/blocks'
 import { parseGpx, type Course } from '@/lib/plan/course'
-import { effectiveSessions, type Overrides } from '@/lib/plan/effective'
+import { applyMove, effectiveSessions, moveTargets, setDayKm, setZone2, z2State, type Overrides } from '@/lib/plan/effective'
+import { format, parseISO } from 'date-fns'
+import { de } from 'date-fns/locale'
+import { planView } from '@/lib/plan/view'
+import { CARD, FormPanel, NotesPanel, PlanTop, RacePanel, TodayPanel, WeekStrip, TONE, type TodayActions } from '@/components/plan/PlanOverview'
+import { useAppBase } from '@/components/AppBase'
+import type { ReadinessTone } from '@/lib/insights/readiness'
 import type { DayActual } from '@/app/api/running/plan-actuals/route'
-import { PlanHeader } from '@/components/plan/PlanHeader'
 import { TrainingSchedule } from '@/components/plan/TrainingSchedule'
-import { ReadinessCard } from '@/components/plan/ReadinessCard'
 import { CourseMap } from '@/components/plan/CourseMap'
 import { RaceStrategy } from '@/components/plan/RaceStrategy'
-import { VolumeCard } from '@/components/plan/VolumeCard'
 import { RulesCard } from '@/components/plan/RulesCard'
 import { PaceCard } from '@/components/plan/PaceCard'
 import { PlanChanges } from '@/components/plan/PlanChanges'
 import { EngineSuggestions } from '@/components/plan/EngineSuggestions'
 import type { EngineResult } from '@/lib/plan/engine-store'
 import { PauseControl, usePauses } from '@/components/plan/PauseControl'
-import { TodayCard } from '@/components/plan/TodayCard'
 import { CrossTrainingToday, useCrossTraining } from '@/components/plan/CrossTrainingLog'
 import { CROSS_SPORTS } from '@/lib/analytics/cross-training'
 import { KB, kbDoneDates, syncedThroughOf } from '@/lib/plan/strength'
@@ -47,6 +49,8 @@ class Refused extends Error {}
 
 export default function PlanPage() {
   const today = useToday()
+  const { readOnly } = useAppBase()
+  const [editing, setEditing] = useState(false)
 
   const { data: actualList = [] } = useQuery<DayActual[]>({
     queryKey: ['plan-actuals'],
@@ -196,6 +200,28 @@ export default function PlanPage() {
   const recovery = useMemo(() => recoveryStatus({ today, sessions, runs, fitness, wellness }), [today, sessions, runs, fitness, wellness])
   const baseCard = useMemo(() => baseStatus({ today, sessions, runs }), [today, sessions, runs])
 
+  const actualKm = useMemo(() => new Map(actualList.map((a) => [a.date, a.km])), [actualList])
+  const view = useMemo(() => planView({ today, sessions, actualKm }), [today, sessions, actualKm])
+  // Today's two quick edits (research 18-01: choose instead of silent changes). Same functions as the week editor.
+  const todayActions = useMemo((): TodayActions | undefined => {
+    const s = baseSessions.find((x) => x.date === today)
+    if (readOnly || !s || s.type === 'rest' || s.type === 'race' || s.paused || (actualKm.get(today) ?? 0) > 0) return undefined
+    const z2 = z2State(s, today, baseSessions) === 'pace'
+    const km = s.km ?? 0
+    const lighter = z2
+      ? { label: 'Locker statt Tempo', run: () => save.mutate(setZone2(overrides, today, baseSessions)) }
+      : km >= 6 ? { label: `Kürzer: ${String(Math.round(km * 0.75)).replace('.', ',')} km`, run: () => save.mutate(setDayKm(overrides, today, Math.round(km * 0.75), baseSessions, {}, autoSessions)) } : undefined
+    const targets = moveTargets(today, today, baseSessions, actualKm).filter((t) => t.date !== today).slice(0, 5)
+      .map((t) => {
+        const mode = t.modes.includes('move') ? 'move' : t.modes.includes('swap') ? 'swap' : t.modes[0]
+        return { date: t.date, mode, label: `${format(parseISO(t.date), 'EEE d.M.', { locale: de })}${mode === 'swap' ? ' (tauschen)' : mode === 'merge' ? ' (zusammen)' : ''}` }
+      })
+    return {
+      lighter, busy: save.isPending,
+      move: { targets, run: (date) => { const t = targets.find((x) => x.date === date)!; save.mutate(applyMove(overrides, today, date, t.mode, today, baseSessions, actualKm, autoSessions)) } },
+    }
+  }, [readOnly, baseSessions, autoSessions, overrides, today, actualKm, save])
+
   // Fresh install: no training block yet (no generated block live, no plan file registered).
   if (!hasBlocks()) return (
     <div className="flex flex-col gap-5 pb-10">
@@ -212,46 +238,66 @@ export default function PlanPage() {
     </div>
   )
 
-  return (
-    <div className="flex flex-col gap-5 pb-10">
-      <PlanHeader today={today} />
-      <HrMaxNotice />
+  const notes = base ? { title: 'Grundlage', verdict: baseCard.verdict, lines: baseCard.lines, note: BASE_NOTE }
+    : afterRace ? { title: 'Erholung', verdict: recovery.verdict, lines: recovery.lines, note: recovery.note }
+    : { title: 'Rennbereitschaft', verdict: readiness.verdict, lines: readiness.lines, note: readiness.note }
+  const worst = readiness.lines.reduce<ReadinessTone>((a, l) => (TONE[l.tone].rank < TONE[a].rank ? l.tone : a), 'ok')
+  const title = base ? 'Grundlage' : afterRace ? `Erholung nach ${race.shortName}` : undefined
+  const scheduleProps = { today, actuals, cross, kbDone, syncedThrough, sessions, overrides, baseSessions, autoSessions, engineOverrides: engine.overrides, engineNotes,
+    onChange: (next: Overrides) => save.mutate(next), saving: save.isPending, saveError: save.isError,
+    saveMessage: save.error instanceof Refused ? save.error.message : undefined, onRetry: () => save.variables && save.mutate(save.variables) }
 
-      <TodayCard today={today} insight={insight}>
-        <TodayFeedback today={today} sessions={sessions} runs={runs} pauses={pauseInput} />
-        <PauseControl today={today} />
-        <CrossTrainingToday today={today} />
-      </TodayCard>
+  return (
+    <div className="mx-auto flex w-full min-w-0 max-w-[1180px] flex-col gap-6 pb-10 md:gap-8">
+      <PlanTop v={view} title={title} actions={!readOnly && <Link href="/plan/anpassen" className="rounded-full bg-foreground px-4 py-2 text-sm font-medium text-background transition hover:opacity-90">Plan anpassen</Link>} />
+      <HrMaxNotice />
       <NextPlanCard today={today} />
       <RaceWeekCard today={today} />
 
-      <div className="grid gap-5 lg:grid-cols-12">
-        <div className="min-w-0 lg:col-span-7"><TrainingSchedule today={today} actuals={actuals} cross={cross} kbDone={kbDone} syncedThrough={syncedThrough} sessions={sessions}
-          overrides={overrides} baseSessions={baseSessions} autoSessions={autoSessions} engineOverrides={engine.overrides} engineNotes={engineNotes} onChange={(next) => save.mutate(next)} saving={save.isPending}
-          saveError={save.isError} saveMessage={save.error instanceof Refused ? save.error.message : undefined} onRetry={() => save.variables && save.mutate(save.variables)} /></div>
-        <div className="min-w-0 lg:col-span-5">{base
-          ? <ReadinessCard title="Grundlage" verdict={baseCard.verdict} lines={baseCard.lines} note={BASE_NOTE} />
-          : afterRace
-          ? <ReadinessCard title="Erholung" verdict={recovery.verdict} lines={recovery.lines}
-              note={recovery.note} />
-          : <ReadinessCard verdict={readiness.verdict} lines={readiness.lines} note={readiness.note} />}</div>
-        {withCourse && <><div className="min-w-0 lg:col-span-7"><CourseMap race={race} course={course ?? null} status={courseLoading ? 'loading' : course ? 'ready' : 'missing'} /></div>
-        <div className="min-w-0 lg:col-span-5">{afterRace
-          ? <Card title={`Rennanalyse ${race.shortName}`}>
-              <p className="text-sm text-muted-foreground">Dein Rennen gegen den Pacing-Plan, Abschnitt für Abschnitt.</p>
-              <Link href="/race" className="mt-3 inline-block text-sm font-medium text-brand hover:underline">Zur Rennanalyse →</Link>
-            </Card>
-          : <RaceStrategy race={race} course={course ?? null} />}</div></>}
-        <div className="min-w-0 lg:col-span-7"><VolumeCard today={today} actuals={actuals} /></div>
-        <div className="min-w-0 lg:col-span-5"><PaceCard today={today} sessions={sessions} actuals={actuals} /></div>
-        {!!engine.suggestions?.length && <div className="min-w-0 lg:col-span-12"><EngineSuggestions suggestions={engine.suggestions}
-          onDecide={(key, decline) => decide.mutate({ key, decline })} busy={decide.isPending}
-          error={decide.isError ? (decide.error as Error).message : null} /></div>}
-        <div className="min-w-0 lg:col-span-7"><PlanChanges log={engine.log} onUndo={(id) => undo.mutate(id)} busy={undo.isPending}
-          error={undo.isError ? (undo.error as Error).message : null} /></div>
-        {!afterRace && !base && <div className="min-w-0 lg:col-span-5"><PredictionCard prediction={prediction} today={today} /></div>}
-        <div className="min-w-0 lg:col-span-7"><WeekReview today={today} sessions={sessions} runs={runs} fitness={fitness} engineLog={engine.log} /></div>
-        <div className="min-w-0 lg:col-span-5"><RulesCard today={today} /></div>
+      <div className={afterRace || base ? 'grid gap-4' : 'grid gap-4 lg:grid-cols-[1.6fr_1fr]'}>
+        <TodayPanel v={view} insight={insight} actions={todayActions}>
+          <TodayFeedback today={today} sessions={sessions} runs={runs} pauses={pauseInput} />
+          <PauseControl today={today} />
+          <CrossTrainingToday today={today} />
+        </TodayPanel>
+        {!afterRace && !base && <RacePanel v={view} race={race} prediction={prediction} verdict={readiness.verdict} worst={worst}
+          upcoming={sessions.filter((x) => x.date > today && x.date <= race.date && !x.paused && (x.key || x.type === 'long' || x.type === 'race')).slice(0, 3)} />}
+      </div>
+
+      <WeekStrip v={view} editing={editing} onEdit={readOnly ? undefined : () => setEditing(!editing)}>
+        <TrainingSchedule {...scheduleProps} />
+      </WeekStrip>
+      {readOnly && <div className="-mt-2"><details className={`${CARD} p-4 text-sm`}><summary className="cursor-pointer font-medium">Woche im Detail</summary><div className="mt-4"><TrainingSchedule {...scheduleProps} /></div></details></div>}
+
+      {!!engine.suggestions?.length && <EngineSuggestions suggestions={engine.suggestions}
+        onDecide={(key, decline) => decide.mutate({ key, decline })} busy={decide.isPending}
+        error={decide.isError ? (decide.error as Error).message : null} />}
+
+      <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+        <FormPanel fitness={fitness} tsb={tsb} acwr={stats?.acwr ?? null} />
+        <NotesPanel {...notes} />
+      </div>
+
+      {/* Two independent columns (masonry): each card sits right under the one above, so cards of different
+          heights leave no gaps. On phones the columns simply stack. */}
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
+        <div className="flex min-w-0 flex-col gap-4 lg:flex-[7]">
+          {withCourse && <CourseMap race={race} course={course ?? null} status={courseLoading ? 'loading' : course ? 'ready' : 'missing'} />}
+          {!afterRace && !base && <PredictionCard prediction={prediction} today={today} />}
+          <PlanChanges log={engine.log} onUndo={(id) => undo.mutate(id)} busy={undo.isPending}
+            error={undo.isError ? (undo.error as Error).message : null} />
+          <WeekReview today={today} sessions={sessions} runs={runs} fitness={fitness} engineLog={engine.log} />
+        </div>
+        <div className="flex min-w-0 flex-col gap-4 lg:flex-[5]">
+          {withCourse && (afterRace
+            ? <Card title={`Rennanalyse ${race.shortName}`}>
+                <p className="text-sm text-muted-foreground">Dein Rennen gegen den Pacing-Plan, Abschnitt für Abschnitt.</p>
+                <Link href="/race" className="mt-3 inline-block text-sm font-medium text-brand hover:underline">Zur Rennanalyse →</Link>
+              </Card>
+            : <RaceStrategy race={race} course={course ?? null} />)}
+          <PaceCard today={today} sessions={sessions} actuals={actuals} />
+          <RulesCard today={today} />
+        </div>
       </div>
     </div>
   )

@@ -3,7 +3,7 @@ import { fmtClock } from './format'
 import { HrMaxSource } from './HrMaxSource'
 
 // Zone colours: calm → hard, Z2 in the plan's teal because that's where easy running lives.
-export const ZONE_COLORS = ['hsl(358 90% 88%)', 'hsl(var(--teal))', 'hsl(358 80% 72%)', 'hsl(358 75% 59%)', 'hsl(358 70% 38%)']
+export const ZONE_COLORS = ['hsl(358 90% 88%)', 'var(--color-icon-teal)', 'hsl(358 80% 72%)', 'hsl(358 75% 59%)', 'hsl(358 70% 38%)']
 
 export function ZonesBar({ seconds }: { seconds: number[] }) {
   const total = seconds.reduce((a, b) => a + b, 0)

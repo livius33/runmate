@@ -21,7 +21,7 @@ export function RunMap({ route }: { route: RoutePoint[] }) {
   }, [route])
 
   const shadeFor = (pace: number | null) => {
-    if (pace == null || !bands) return 'hsl(var(--muted-foreground))'
+    if (pace == null || !bands) return 'var(--color-text-secondary)'
     if (pace <= bands[0]) return SHADES[3]
     if (pace <= bands[1]) return SHADES[2]
     if (pace <= bands[2]) return SHADES[1]

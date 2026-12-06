@@ -18,9 +18,9 @@ interface Spec {
 }
 
 const SPECS: Spec[] = [
-  { key: 'pace', label: 'Pace /km', height: 120, color: 'hsl(var(--brand))', invert: true, fmt: fmtPace },
-  { key: 'hr', label: 'Herzfrequenz', height: 110, color: 'hsl(var(--foreground))', fmt: (v) => String(Math.round(v)) },
-  { key: 'alt', label: 'Höhe m', height: 90, color: 'hsl(var(--teal))', area: true, fmt: (v) => fmtNum(v) },
+  { key: 'pace', label: 'Pace /km', height: 120, color: 'var(--color-icon-red)', invert: true, fmt: fmtPace },
+  { key: 'hr', label: 'Herzfrequenz', height: 110, color: 'var(--color-text-primary)', fmt: (v) => String(Math.round(v)) },
+  { key: 'alt', label: 'Höhe m', height: 90, color: 'var(--color-icon-teal)', area: true, fmt: (v) => fmtNum(v) },
 ]
 
 // Round a value range to readable ticks.
@@ -94,12 +94,12 @@ export function StreamCharts({ points }: { points: StreamPoint[] }) {
             <text x={L} y={11} className="fill-foreground text-[11px] font-semibold">{s.label}</text>
             {ticks(rg.lo, rg.hi).map((t) => (
               <g key={t}>
-                <line x1={L} x2={W - R} y1={y(t)} y2={y(t)} stroke="hsl(var(--border))" />
+                <line x1={L} x2={W - R} y1={y(t)} y2={y(t)} stroke="var(--color-border)" />
                 <text x={L - 6} y={y(t) + 4} textAnchor="end" className="fill-muted-foreground text-[10px]">{s.fmt(t)}</text>
               </g>
             ))}
             {s.area && segs.map((sg, i) => sg.length > 1 && (
-              <polygon key={i} points={`${sg[0].split(',')[0]},${H - B} ${sg.join(' ')} ${sg[sg.length - 1].split(',')[0]},${H - B}`} fill="hsl(var(--teal-soft))" />
+              <polygon key={i} points={`${sg[0].split(',')[0]},${H - B} ${sg.join(' ')} ${sg[sg.length - 1].split(',')[0]},${H - B}`} fill="var(--color-background-teal)" />
             ))}
             {segs.map((sg, i) => sg.length > 1 && <polyline key={i} points={sg.join(' ')} fill="none" stroke={s.color} strokeWidth={2} strokeLinejoin="round" />)}
             {k === SPECS.length - 1 && ticks(0, maxKm, 5).map((t) => (
@@ -107,8 +107,8 @@ export function StreamCharts({ points }: { points: StreamPoint[] }) {
             ))}
             {cur && (
               <>
-                <line x1={x(cur.km)} x2={x(cur.km)} y1={T} y2={H - B} stroke="hsl(var(--muted-foreground))" strokeDasharray="3 3" />
-                {cv != null && <circle cx={x(cur.km)} cy={y(cv)} r={4} fill={s.color} stroke="hsl(var(--card))" strokeWidth={2} />}
+                <line x1={x(cur.km)} x2={x(cur.km)} y1={T} y2={H - B} stroke="var(--color-text-secondary)" strokeDasharray="3 3" />
+                {cv != null && <circle cx={x(cur.km)} cy={y(cv)} r={4} fill={s.color} stroke="var(--color-background-card)" strokeWidth={2} />}
               </>
             )}
             <rect x={L} y={0} width={W - L - R} height={H} fill="transparent" />

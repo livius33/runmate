@@ -101,10 +101,10 @@ function Strip({ c }: { c: PaceCheck }) {
   return (
     <span className="flex items-center justify-end gap-2">
       <svg viewBox={`0 0 ${W} ${H}`} className="hidden h-[22px] w-[96px] shrink-0 min-[420px]:block" role="img" aria-label={`${c.deltaS} Sekunden pro km`}>
-        <rect x={x(-5)} width={x(5) - x(-5)} y={4} height={H - 8} rx={3} fill="hsl(var(--teal))" opacity={0.15} />
-        <line x1={pad} x2={W - pad} y1={H / 2} y2={H / 2} stroke="hsl(var(--border))" />
-        <line x1={x(0)} x2={x(0)} y1={3} y2={H - 3} stroke="hsl(var(--muted-foreground))" />
-        <circle cx={x(c.deltaS)} cy={H / 2} r={5} fill={ok ? 'hsl(var(--teal))' : 'hsl(var(--brand))'} />
+        <rect x={x(-5)} width={x(5) - x(-5)} y={4} height={H - 8} rx={3} fill="var(--color-icon-teal)" opacity={0.15} />
+        <line x1={pad} x2={W - pad} y1={H / 2} y2={H / 2} stroke="var(--color-border)" />
+        <line x1={x(0)} x2={x(0)} y1={3} y2={H - 3} stroke="var(--color-text-secondary)" />
+        <circle cx={x(c.deltaS)} cy={H / 2} r={5} fill={ok ? 'var(--color-icon-teal)' : 'var(--color-icon-red)'} />
       </svg>
       <span className={cn('w-[44px] whitespace-nowrap text-right text-xs font-medium', ok ? 'text-teal' : 'text-brand')}>
         {c.deltaS > 0 ? '+' : c.deltaS < 0 ? '−' : '±'}{Math.abs(c.deltaS)} s

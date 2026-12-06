@@ -137,20 +137,20 @@ export function BlockPanel() {
   return (
     <Card title="Blockfortschritt" aside={<span className="text-xs tabular-nums text-muted-foreground">10 von 12 Wochen</span>}>
       <svg viewBox={`0 0 ${W} ${H + 18}`} className="w-full" role="img" aria-label="Kilometer pro Woche, geplant und gelaufen">
-        <line x1="0" x2={W} y1={H} y2={H} stroke="hsl(var(--border))" />
+        <line x1="0" x2={W} y1={H} y2={H} stroke="var(--color-border)" />
         {BLOCK.map((b, i) => {
           const x = i * bw + 3, w = bw - 6
           const ph = (b.plan / max) * H, rh = b.run != null ? (b.run / max) * H : 0
           return (
             <g key={b.w}>
               <title>{`Woche ${b.w}: Plan ${b.plan} km${b.run != null ? `, gelaufen ${b.run} km` : ''}`}</title>
-              <rect x={x} y={H - ph} width={w} height={ph} rx="3" fill="hsl(var(--secondary))" stroke="hsl(var(--foreground) / 0.22)" strokeDasharray="3 2" />
-              {rh > 0 && <rect x={x + 3} y={H - rh} width={w - 6} height={rh} rx="3" fill="hsl(var(--teal))" />}
-              <text x={x + w / 2} y={H + 13} textAnchor="middle" fontSize="9" fill="hsl(var(--muted-foreground))">{b.w}</text>
+              <rect x={x} y={H - ph} width={w} height={ph} rx="3" fill="var(--color-background-muted)" stroke="color-mix(in srgb, var(--color-text-primary) 22%, transparent)" strokeDasharray="3 2" />
+              {rh > 0 && <rect x={x + 3} y={H - rh} width={w - 6} height={rh} rx="3" fill="var(--color-icon-teal)" />}
+              <text x={x + w / 2} y={H + 13} textAnchor="middle" fontSize="9" fill="var(--color-text-secondary)">{b.w}</text>
             </g>
           )
         })}
-        <text x={6 * bw + bw / 2} y={H - (21 / max) * H - 6} textAnchor="middle" fontSize="9" fill="hsl(var(--muted-foreground))">krank</text>
+        <text x={6 * bw + bw / 2} y={H - (21 / max) * H - 6} textAnchor="middle" fontSize="9" fill="var(--color-text-secondary)">krank</text>
       </svg>
     </Card>
   )
@@ -168,9 +168,9 @@ function Line({ values, invert = false, fmt, label }: { values: number[]; invert
   const last = pts[pts.length - 1]
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={label}>
-      {segs.map((s, k) => <polyline key={k} points={s.map((p) => `${x(p.i)},${y(p.v)}`).join(' ')} fill="none" stroke="hsl(var(--teal))" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />)}
+      {segs.map((s, k) => <polyline key={k} points={s.map((p) => `${x(p.i)},${y(p.v)}`).join(' ')} fill="none" stroke="var(--color-icon-teal)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />)}
       {pts.map((p) => <circle key={p.i} cx={x(p.i)} cy={y(p.v)} r="6" fill="transparent"><title>{`Woche ${p.i + 1}: ${fmt(p.v)}`}</title></circle>)}
-      <circle cx={x(last.i)} cy={y(last.v)} r="4" fill="hsl(var(--teal))" stroke="hsl(var(--card))" strokeWidth="2" />
+      <circle cx={x(last.i)} cy={y(last.v)} r="4" fill="var(--color-icon-teal)" stroke="var(--color-background-card)" strokeWidth="2" />
     </svg>
   )
 }

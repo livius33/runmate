@@ -14,11 +14,11 @@ import { fmtNum } from '@/components/runs/format'
 
 const SPORTS: Sport[] = ['run', 'strength', 'swim', 'bike', 'gym']
 const COLOR: Record<Sport, string> = {
-  run: 'hsl(var(--brand))',                // the accent, like the run volume bars
-  strength: 'hsl(var(--foreground))',
-  swim: 'hsl(var(--teal))',
+  run: 'var(--color-icon-red)',                // the accent, like the run volume bars
+  strength: 'var(--color-text-primary)',
+  swim: 'var(--color-icon-teal)',
   bike: '#d97706',
-  gym: 'hsl(var(--muted-foreground))',
+  gym: 'var(--color-text-secondary)',
 }
 
 function niceStep(max: number, n = 4) {
@@ -70,7 +70,7 @@ export function LoadBySport({ today, weeks }: { today: string; weeks: number }) 
         onPointerLeave={() => setHover(null)}>
         {Array.from({ length: Math.round(top / step) + 1 }, (_, i) => i * step).map((v) => (
           <g key={v}>
-            <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="hsl(var(--border))" />
+            <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="var(--color-border)" />
             <text x={L - 6} y={y(v) + 4} textAnchor="end" className="fill-muted-foreground text-[10px]">{fmtNum(v)}</text>
           </g>
         ))}
