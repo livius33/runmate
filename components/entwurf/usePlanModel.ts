@@ -1,6 +1,6 @@
 'use client'
 
-// Layout drafts (18-01, temporary): the Plan page's data, read-only, in one hook — the same queries and pure functions
+// Plan-page template previews (18-01, temporary): the Plan page's data, read-only, in one hook — the same queries and pure functions
 // as app/(dashboard)/plan/page.tsx, without its edits. Removed with the drafts once a layout is chosen.
 import { useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
@@ -51,8 +51,22 @@ export function usePlanModel() {
     const plannedKm = week.reduce((a, d) => a + (d.session?.km ?? 0), 0)
     const doneKm = week.reduce((a, d) => a + d.actualKm, 0)
     const daysToRace = differenceInCalendarDays(parseISO(block.race.date), parseISO(today))
+    // Per block week: planned km (effective plan) and run km, for the volume chart and the burndown
+    const blockWeeks = block.weeks.map((w, i) => {
+      const inWeek = (d: string) => w.start <= d && d <= w.end
+      const planned = sessions.filter((x) => inWeek(x.date)).reduce((a, x) => a + (x.km ?? 0), 0)
+      const done = actualList.filter((a) => inWeek(a.date)).reduce((a, x) => a + x.km, 0)
+      return { no: i + 1, kw: w.kw, start: w.start, end: w.end, focus: w.focus, planned, done, past: w.end < today, current: w.start <= today && today <= w.end }
+    })
+    const blockPlannedToDate = blockWeeks.filter((w) => w.past || w.current).reduce((a, w) => a + w.planned, 0)
+    const blockDone = blockWeeks.reduce((a, w) => a + w.done, 0)
+    const blockPlanned = blockWeeks.reduce((a, w) => a + w.planned, 0)
+    const longest = runs.filter((r) => r.date >= block.weeks[0].start).reduce((a, r) => Math.max(a, r.km), 0)
+    const changes = engine.log.filter((c) => c.status !== 'undone').slice().sort((a, b) => b.at.localeCompare(a.at))
     const next = sessions.find((x) => x.date > today && x.type !== 'rest' && !x.paused && (x.km ?? 0) > 0)
     return { today, next, insight, prediction, readiness, race: block.race, week, weekNo: weekIdx + 1, weeks: block.weeks.length,
-      plannedKm, doneKm, daysToRace, focus: block.weeks[weekIdx]?.focus }
+      plannedKm, doneKm, daysToRace, focus: block.weeks[weekIdx]?.focus,
+      blockWeeks, blockPlannedToDate, blockDone, blockPlanned, longest, changes, fitness, tsb, acwr: stats?.acwr ?? null,
+      acwrRecent: stats?.acwrRecent ?? [], blockStart: block.weeks[0].start }
   }, [today, actualList, stats, fitness, overrides, engine, pauses])
 }
