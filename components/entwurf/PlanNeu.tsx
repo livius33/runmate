@@ -17,6 +17,7 @@ type M = ReturnType<typeof usePlanModel>
 
 const day = (d: string, f: string) => format(parseISO(d), f, { locale: de })
 const km1 = (n: number) => fmtKm(Math.round(n * 10) / 10)
+const CARD = 'rounded-[28px] border border-border/70 bg-card shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-16px_rgba(0,0,0,0.18)]'
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ')
 
 // Identity of a session kind: easy = teal, quality = brand red, long run = ink. Text stays in text colours.
@@ -27,11 +28,11 @@ function kind(s?: PlanSession) {
   return { bar: 'bg-teal', dot: 'bg-teal', label: TYPE_LABEL[s.type] }
 }
 
-const TONE: Record<ReadinessTone, { color: string; label: string }> = {
-  ok: { color: 'var(--color-success)', label: 'gut' },
-  warn: { color: 'var(--color-warning)', label: 'beobachten' },
-  bad: { color: 'var(--color-error)', label: 'kritisch' },
-  open: { color: 'var(--color-border-emphasized)', label: 'offen' },
+const TONE: Record<ReadinessTone, { color: string; bg: string; fg: string; label: string }> = {
+  ok: { color: 'var(--color-success)', bg: 'var(--color-background-green)', fg: 'var(--color-text-green)', label: 'gut' },
+  warn: { color: 'var(--color-warning)', bg: 'var(--color-background-yellow)', fg: 'var(--color-text-yellow)', label: 'beobachten' },
+  bad: { color: 'var(--color-error)', bg: 'var(--color-background-red)', fg: 'var(--color-text-red)', label: 'kritisch' },
+  open: { color: 'var(--color-border-emphasized)', bg: 'var(--color-background-gray)', fg: 'var(--color-text-secondary)', label: 'offen' },
 }
 
 function Eyebrow({ children, className }: { children: React.ReactNode; className?: string }) {
@@ -139,11 +140,11 @@ function Race({ m }: { m: M }) {
   const mmss = (s: number) => `${Math.floor(Math.abs(s) / 60)}:${String(Math.round(Math.abs(s) % 60)).padStart(2, '0')}`
   const tone = TONE[m.readiness.lines.some((l) => l.tone === 'bad') ? 'bad' : m.readiness.lines.some((l) => l.tone === 'warn') ? 'warn' : 'ok']
   return (
-    <section className="flex flex-col justify-between gap-8 rounded-[28px] border border-border bg-card p-7 md:p-8">
+    <section className={cx(CARD, 'flex flex-col justify-between gap-8 p-7 md:p-8')}>
       <div className="space-y-1">
         <Eyebrow>{m.race.name}</Eyebrow>
         <div className="flex items-baseline gap-2">
-          <span className="text-7xl font-semibold tabular-nums tracking-[-0.05em]">{m.daysToRace}</span>
+          <span className="text-7xl font-semibold tabular-nums tracking-[-0.05em] text-brand">{m.daysToRace}</span>
           <span className="text-lg text-muted-foreground">Tage</span>
         </div>
         <div className="text-sm text-muted-foreground">{day(m.race.date, 'EEEE, d. MMMM yyyy')}</div>
@@ -178,7 +179,7 @@ function Week({ m }: { m: M }) {
   const max = Math.max(1, ...m.week.map((d) => Math.max(d.session?.km ?? 0, d.actualKm)))
   const pct = m.plannedKm > 0 ? Math.min(100, (m.doneKm / m.plannedKm) * 100) : 0
   return (
-    <section className="space-y-5">
+    <section className={cx(CARD, 'space-y-5 p-6 md:p-8')}>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-1">
           <Eyebrow>Diese Woche{m.focus ? ` · ${m.focus}` : ''}</Eyebrow>
@@ -212,7 +213,7 @@ function DayCol({ d, max }: { d: DayRow; max: number }) {
   const missed = d.isPast && !done && !rest && !s?.paused
   const h = (v: number) => `${Math.max(6, (v / max) * 100)}%`
   return (
-    <li className={cx('group flex flex-col gap-3 rounded-2xl p-3 transition', d.isToday ? 'bg-card shadow-[0_1px_0_var(--color-border),0_8px_24px_-12px_rgba(0,0,0,0.25)] ring-1 ring-border' : 'hover:bg-card/60')}>
+    <li className={cx('group flex flex-col gap-3 rounded-2xl p-3 transition', d.isToday ? 'bg-brand-soft ring-1 ring-brand/30' : 'hover:bg-muted')}>
       <div className="flex items-baseline justify-between">
         <span className={cx('text-xs font-medium uppercase tracking-wider', d.isToday ? 'text-brand' : 'text-muted-foreground')}>{day(d.date, 'EEEEEE')}</span>
         <span className="text-xs tabular-nums text-muted-foreground">{day(d.date, 'd.')}</span>
@@ -240,6 +241,7 @@ function DayCol({ d, max }: { d: DayRow; max: number }) {
 
 // ── form + notes ───────────────────────────────────────────────────────────────────────────────────────────────
 function Form({ m }: { m: M }) {
+  const box = cx(CARD, 'space-y-6 p-6 md:p-8')
   const data = m.fitness.slice(-84).map((f) => ({ date: f.date, ctl: Math.round(f.ctl) }))
   const first = data[0]?.ctl ?? 0, last = data[data.length - 1]?.ctl ?? 0
   const stats: [string, string, string][] = [
@@ -248,7 +250,7 @@ function Form({ m }: { m: M }) {
     ['Belastung', m.acwr == null ? '–' : m.acwr.toFixed(2).replace('.', ','), 'Ziel 0,8 – 1,3'],
   ]
   return (
-    <section className="space-y-6">
+    <section className={box}>
       <Eyebrow>Form</Eyebrow>
       <div className="grid grid-cols-3 gap-6">
         {stats.map(([l, v, s]) => (
@@ -287,7 +289,7 @@ function Form({ m }: { m: M }) {
 function Notes({ m }: { m: M }) {
   const lines = [...m.readiness.lines].sort((a, b) => ['bad', 'warn', 'open', 'ok'].indexOf(a.tone) - ['bad', 'warn', 'open', 'ok'].indexOf(b.tone))
   return (
-    <section className="space-y-6">
+    <section className={cx(CARD, 'space-y-6 p-6 md:p-8')}>
       <Eyebrow>Hinweise</Eyebrow>
       <ul className="divide-y divide-border">
         {lines.map((l) => (
@@ -296,7 +298,7 @@ function Notes({ m }: { m: M }) {
             <div className="min-w-0 flex-1 space-y-0.5">
               <div className="flex items-baseline justify-between gap-3">
                 <span className="text-sm font-medium">{l.label}</span>
-                <span className="shrink-0 text-[11px] text-muted-foreground">{TONE[l.tone].label}</span>
+                <span className="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium" style={{ background: TONE[l.tone].bg, color: TONE[l.tone].fg }}>{TONE[l.tone].label}</span>
               </div>
               <p className="text-sm leading-snug text-muted-foreground">{l.text}</p>
             </div>
@@ -320,7 +322,7 @@ export function PlanNeu({ m }: { m: M }) {
         <div className="space-y-8"><Header m={m} /><BlockTimeline m={m} /></div>
         <div className="grid gap-4 lg:grid-cols-[1.65fr_1fr]"><Today m={m} /><Race m={m} /></div>
         <Week m={m} />
-        <div className="grid gap-12 border-t border-border pt-10 lg:grid-cols-[1.4fr_1fr] lg:gap-16"><Form m={m} /><Notes m={m} /></div>
+        <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]"><Form m={m} /><Notes m={m} /></div>
       </div>
     </div>
   )
