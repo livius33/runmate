@@ -34,3 +34,9 @@ about: "runmate"
   - woche: the week as a table is the page, today's row carries the advice; reasons and readiness below
   - agenda: one column, day by day, today opened inline; phone-first
 - Next: Livius picks theme (stone/neutral) and layout; then the real Plan page gets it, with edits, and the drafts go.
+
+## Schritt 1d: Vorlagen (2026-12-06)
+
+- Eigene Entwürfe verworfen („sieht super scheiße aus“). Stattdessen 8 Astryx-Seitenvorlagen unverändert unter `/vorlagen` (nur mit `NEXT_PUBLIC_THEME_PREVIEW=1`).
+- Die drei Vorlagen, die zur Plan-Seite passen, mit Demo-Daten nachgebaut: `/demo/plan-vorlage/{summary,status,monitor}` (`components/entwurf/PlanTemplates.tsx`).
+- Offen: Der Nutzer wählt eine. Danach wird die echte Plan-Seite darauf umgebaut, und Vorlagen, Shim und Vorschau-Themes werden entfernt.
