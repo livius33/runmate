@@ -40,3 +40,12 @@ about: "runmate"
 - Eigene Entwürfe verworfen („sieht super scheiße aus“). Stattdessen 8 Astryx-Seitenvorlagen unverändert unter `/vorlagen` (nur mit `NEXT_PUBLIC_THEME_PREVIEW=1`).
 - Die drei Vorlagen, die zur Plan-Seite passen, mit Demo-Daten nachgebaut: `/demo/plan-vorlage/{summary,status,monitor}` (`components/entwurf/PlanTemplates.tsx`).
 - Offen: Der Nutzer wählt eine. Danach wird die echte Plan-Seite darauf umgebaut, und Vorlagen, Shim und Vorschau-Themes werden entfernt.
+
+## Schritt 2: Plan-Seite neu (2026-12-06)
+
+- Nach drei Designrunden mit dem Nutzer: „Neu“ v2 als echte Plan-Seite. Bausteine in `components/plan/PlanOverview.tsx`, Daten aus `lib/plan/view.ts` (rein, getestet).
+- Aufbau: Kopf mit Block-Zeitleiste → Heute (helle Karte, Streifen in der Farbe der Einheit) und Renn-Countdown → Woche als Tagesleiste (Bearbeiten öffnet den bisherigen Wocheneditor) → Form + Rennbereitschaft → Detailkarten.
+- Aus der Recherche (`18-research-nutzer.md`) umgesetzt: Heute-Aktionen „Locker statt Tempo“ / „Kürzer (−25 %)“ und „Verschieben“ (dieselben Funktionen wie der Wocheneditor). Die Prognose wird als Spanne gezeigt.
+- Farbrollen: Rot nur für heute/jetzt und die Marke, Qualität violett, Longrun blau, locker türkis (Tailwind `quality`, `long`). Schrift Geist app-weit (`--font-sans`).
+- Entfernt: PlanHeader, TodayCard, VolumeCard sowie alle Vorschau-Teile (Vorlagen, Entwürfe, Theme-Umschalter, Shim, sechs Vorschau-Themes, heroicons).
+- Offen für später: Pausen-Assistent mit Grund, stabile Woche mit Änderungsprotokoll, Long-Run-Treppe (siehe Recherche).

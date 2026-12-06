@@ -19,6 +19,9 @@ const config: Config = {
       colors: {
         brand: { DEFAULT: ax('--color-icon-red'), soft: ax('--color-background-red') },
         teal: { DEFAULT: ax('--color-icon-teal'), soft: ax('--color-background-teal') },
+        // Session kinds (18-01): quality sessions violet, long runs blue; red stays for today/now and the brand
+        quality: { DEFAULT: ax('--color-icon-purple'), soft: ax('--color-background-purple') },
+        long: { DEFAULT: ax('--color-icon-blue'), soft: ax('--color-background-blue') },
         border: ax('--color-border'),
         input: ax('--color-border-control'),
         ring: ax('--color-border-red'),

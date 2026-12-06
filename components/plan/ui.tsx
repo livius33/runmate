@@ -8,10 +8,10 @@ export function Card({ title, aside, className, children }: {
   children: React.ReactNode
 }) {
   return (
-    <section className={cn('h-full rounded-2xl border border-border bg-card p-4 sm:p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04)]', className)}>
+    <section className={cn('h-full rounded-2xl border border-border bg-card p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_4px_16px_-8px_rgba(16,24,40,0.10)] sm:p-6', className)}>
       {title && (
         <div className="flex items-center justify-between gap-3 mb-4">
-          <h2 className="text-[15px] font-semibold tracking-tight">{title}</h2>
+          <h2 className="text-base font-semibold tracking-tight">{title}</h2>
           {aside}
         </div>
       )}
@@ -33,11 +33,11 @@ export const TYPE_LABEL: Record<SessionType, string> = {
 const TYPE_TONE: Record<SessionType, string> = {
   easy: 'bg-teal-soft text-teal',
   recovery: 'bg-teal-soft text-teal',
-  tempo: 'bg-brand-soft text-brand',
-  intervals: 'bg-brand-soft text-brand',
-  long: 'bg-amber-50 text-amber-700',
+  tempo: 'bg-quality-soft text-quality',
+  intervals: 'bg-quality-soft text-quality',
+  long: 'bg-long-soft text-long',
   rest: 'bg-secondary text-muted-foreground',
-  race: 'bg-brand text-white',
+  race: 'bg-quality text-white',
 }
 
 export function Pill({ children, className }: { children: React.ReactNode; className?: string }) {
