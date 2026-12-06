@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation'
 import { PlanTemplatePage } from '@/components/entwurf/PlanTemplates'
 
 // The Plan page on three Astryx templates with the demo data (18-01, temporary), only with the theme preview.
-const IDS = ['summary', 'status', 'monitor'] as const
+const IDS = ['neu', 'summary', 'status', 'monitor'] as const
 
 export default async function PlanTemplateRoute({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params

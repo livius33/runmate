@@ -25,6 +25,7 @@ import { fmtClock, fmtKm } from '@/lib/plan/format'
 import { TYPE_LABEL } from '@/components/plan/ui'
 import type { ReadinessTone, ReadinessVerdict } from '@/lib/insights/readiness'
 import { usePlanModel, type DayRow } from './usePlanModel'
+import { PlanNeu } from './PlanNeu'
 
 type M = ReturnType<typeof usePlanModel>
 
@@ -453,17 +454,17 @@ function MonitorPage({ m }: { m: M }) {
   )
 }
 
-export const PLAN_TEMPLATES = ['summary', 'status', 'monitor'] as const
+export const PLAN_TEMPLATES = ['neu', 'summary', 'status', 'monitor'] as const
 export type PlanTemplate = (typeof PLAN_TEMPLATES)[number]
-const TITLES: Record<PlanTemplate, string> = { summary: 'Executive Summary', status: 'Project Status', monitor: 'Service Monitoring' }
-const PAGES: Record<PlanTemplate, (p: { m: M }) => React.ReactNode> = { summary: SummaryPage, status: StatusPage, monitor: MonitorPage }
+const TITLES: Record<PlanTemplate, string> = { neu: 'Neu (Entwurf)', summary: 'Executive Summary', status: 'Project Status', monitor: 'Service Monitoring' }
+const PAGES: Record<PlanTemplate, (p: { m: M }) => React.ReactNode> = { neu: PlanNeu, summary: SummaryPage, status: StatusPage, monitor: MonitorPage }
 
 export function PlanTemplatePage({ id }: { id: PlanTemplate }) {
   const m = usePlanModel()
   const Page = PAGES[id]
   return (
     <VStack gap={4}>
-      <HStack gap={2} wrap="wrap">
+      <HStack gap={2} wrap="wrap" padding={4}>
         {PLAN_TEMPLATES.map((t) => (
           <Button key={t} label={TITLES[t]} variant={t === id ? 'primary' : 'secondary'} href={`/demo/plan-vorlage/${t}`} />
         ))}
