@@ -70,8 +70,8 @@ export const outsidePlanError = (days: string[]) => `Kein Tag im Plan: ${days.ma
 // Why the schema refused a save, for the runner. One invalid day fails the whole save (every save sends all edits), so
 // the message names the day. A note over the limit comes first: the editor builds notes itself (the plan's text plus
 // what was moved, merged or added), so that one can happen without any typing. Nothing is cut on the server.
-export function saveError(issues: z.ZodIssue[]): string {
-  const dayOf = (i?: z.ZodIssue) => i?.path.find((p): p is string => typeof p === 'string' && DATE_RE.test(p))
+export function saveError(issues: z.core.$ZodIssue[]): string {
+  const dayOf = (i?: z.core.$ZodIssue) => i?.path.find((p): p is string => typeof p === 'string' && DATE_RE.test(p))
   const note = issues.find((i) => i.code === 'too_big' && i.path.at(-1) === 'notes' && dayOf(i))
   if (note) return `Die Notiz am ${dayText(dayOf(note)!)} ist zu lang (höchstens ${NOTES_MAX} Zeichen).`
   const day = dayOf(issues[0])
