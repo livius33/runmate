@@ -74,7 +74,7 @@ export const MethodologySchema = z.object({
       max_km: z.number().positive().optional(),
       floor: z.object({ '10k': z.number().positive(), half: z.number().positive(), marathon: z.number().positive() }).strict()
         .default({ '10k': 30, half: 35, marathon: 50 }),            // below this only a warning
-    }).strict().default({}),
+    }).strict().prefault({}),
     growth: z.number().min(0.02).max(0.08).default(0.05),          // net weekly growth above proven volume
     growth_return: z.number().min(0.04).max(0.1).default(0.08),    // … while still below it
   }).strict(),
@@ -97,7 +97,7 @@ export const MethodologySchema = z.object({
 
   paces: z.object({
     source: z.enum(['goal_time', 'vdot', 'threshold']),
-    offsets: z.record(z.enum(PACE_NAMES), z.number().int().min(-60).max(150)),
+    offsets: z.partialRecord(z.enum(PACE_NAMES), z.number().int().min(-60).max(150)),
   }).strict(),
 
   adaptation: z.object({
@@ -106,7 +106,7 @@ export const MethodologySchema = z.object({
     missed_km: z.object({ strategy: z.enum(['redistribute', 'drop']), cap_pct: share, cap_km: z.number().min(0) }).strict(),
     missed_key: z.object({ strategy: z.enum(['move', 'drop']), max_shift_days: z.number().int().min(1).max(14) }).strict(),
     volume_review: z.object({ weeks: z.number().int().min(1).max(8), below: share, above: z.number().min(1).max(2) }).strict(),
-    triggers: z.record(z.enum(TRIGGERS), z.enum(STRATEGIES)),
+    triggers: z.partialRecord(z.enum(TRIGGERS), z.enum(STRATEGIES)),
     // 07-18 (research modifiers.md 5.3, adaptation.md 4.3): optional; missing = the 07-16 / 07-08 values
     events: z.object({
       pre_easy_days: z.object({ short: z.number().int().min(1).max(5), half: z.number().int().min(1).max(6), long: z.number().int().min(1).max(7) }).strict().optional(),

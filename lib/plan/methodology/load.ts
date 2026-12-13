@@ -3,7 +3,7 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 import { parse as parseYaml } from 'yaml'
-import type { ZodIssue } from 'zod'
+import type { z } from 'zod'
 import { MethodologySchema, type Methodology } from './schema'
 import { checkSafety } from './safety'
 
@@ -14,12 +14,18 @@ export type ParseResult = { ok: true; value: MethodologyFile } | { ok: false; er
 const DIR = path.join(process.cwd(), 'methodologies')
 const FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/
 
-function german(issue: ZodIssue): string {
+// What the file holds where an issue points (zod 4 issues no longer carry the value they refused).
+const valueAt = (raw: unknown, path: PropertyKey[]): unknown =>
+  path.reduce<unknown>((v, k) => (v != null && typeof v === 'object' ? (v as Record<PropertyKey, unknown>)[k] : undefined), raw)
+const typeName = (v: unknown) => (v === null ? 'null' : Array.isArray(v) ? 'array' : typeof v)
+
+function german(issue: z.core.$ZodIssue, raw: unknown): string {
   const where = issue.path.join('.') || '(Datei)'
+  const value = valueAt(raw, issue.path)
   switch (issue.code) {
     case 'unrecognized_keys': return `${where}: unbekanntes Feld ${issue.keys.map((k) => `„${k}“`).join(', ')} (Tippfehler?)`
-    case 'invalid_type': return issue.received === 'undefined' ? `${where}: fehlt` : `${where}: erwartet ${issue.expected}, gefunden ${issue.received}`
-    case 'invalid_enum_value': return `${where}: „${String(issue.received)}“ ist nicht erlaubt (erlaubt: ${issue.options.join(', ')})`
+    case 'invalid_type': return value === undefined ? `${where}: fehlt` : `${where}: erwartet ${issue.expected}, gefunden ${typeName(value)}`
+    case 'invalid_value': return value === undefined ? `${where}: fehlt` : `${where}: „${String(value)}“ ist nicht erlaubt (erlaubt: ${issue.values.join(', ')})`
     case 'too_small': return `${where}: kleiner als ${String(issue.minimum)}`
     case 'too_big': return `${where}: größer als ${String(issue.maximum)}`
     default: return `${where}: ${issue.message}`
@@ -35,7 +41,7 @@ export function parseMethodology(text: string, file = '(Text)'): ParseResult {
   const issues = checkSafety(raw)
   const safety = issues.map((s) => `${s.path}: ${s.message}`)
   // A field over a safety limit is reported once, with the limit (not also as a schema range error).
-  const format = parsed.success ? [] : parsed.error.issues.filter((i) => !issues.some((s) => s.path === i.path.join('.'))).map(german)
+  const format = parsed.success ? [] : parsed.error.issues.filter((i) => !issues.some((s) => s.path === i.path.join('.'))).map((i) => german(i, raw))
   if (!parsed.success || safety.length) return { ok: false, errors: [...format, ...safety] }
   const p = parsed.data
   const expected = path.basename(file, '.md')
