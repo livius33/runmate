@@ -107,3 +107,12 @@ describe('Landing page', () => {
     expect(src('app/(marketing)/layout.tsx')).toContain('theme-auto')
   })
 })
+
+// On a phone the method picker scrolls inside its own row. Without these two classes it made the whole page 1290 px wide:
+// a fieldset never shrinks below its content, and the hidden radios were placed relative to the page.
+it('Methodenauswahl macht die Seite am Handy nicht breiter', () => {
+  const src = readFileSync(join(__dirname, '..', '..', 'app', '(marketing)', '_components', 'sections.tsx'), 'utf8')
+  const picker = src.slice(src.indexOf('mk-methods'), src.indexOf('{methods.map((m, i)'))
+  expect(picker).toContain('<fieldset className="min-w-0">')
+  expect(picker).toMatch(/className="relative [^"]*overflow-x-auto/)
+})
