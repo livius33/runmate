@@ -16,16 +16,20 @@ import { useFakeDb, rowOf } from '../scope/fake-db'
 import { fitFile, garminExportZip, gpxFile, RUN, tcxFile } from './fixtures'
 import { installFakeGarmin, listActivity, sleepNight } from './garmin-fake'
 import { exercise, installFakePolar, rechargeJson, sleepJson } from './polar-fake'
+import { icuActivity, icuNight, installFakeIntervals } from './intervals-fake'
 
-// Polar is offered only with an AccessLink client; set before the sources are collected below (meta.available).
+// Polar and intervals.icu are offered only with the operator's client; set before the sources are collected below (meta.available).
 process.env.POLAR_CLIENT_ID = 'test-client'
 process.env.POLAR_CLIENT_SECRET = 'test-secret'
+process.env.INTERVALS_CLIENT_ID = 'test-client'
+process.env.INTERVALS_CLIENT_SECRET = 'test-secret'
 
 const asUser = <T>(fn: () => Promise<T>) => runAsUser('user-a', fn, { profile: null })
 
 let fake: ReturnType<typeof useFakeDb>
 let garmin: ReturnType<typeof installFakeGarmin>
 let polar: ReturnType<typeof installFakePolar>
+let icu: ReturnType<typeof installFakeIntervals>
 beforeAll(() => {
   process.env.ENCRYPTION_KEY = randomBytes(32).toString('base64')
   garmin = installFakeGarmin()
@@ -42,18 +46,22 @@ beforeAll(() => {
     exercise(2, '2026-05-03T07:00:00', 'OTHER', 'STRENGTH_TRAINING'), exercise(3, '2026-05-04T07:00:00', 'WALKING'),
     exercise(4, '2026-05-05T07:00:00', 'CYCLING', 'ROAD_BIKING'), exercise(5, '2026-05-06T07:00:00', 'RUNNING', 'TREADMILL_RUNNING'),
   ]
+  icu = installFakeIntervals()
+  icu.activities = [icuActivity(5, '2026-05-06T07:00:00', 'WeightTraining'), icuActivity(4, '2026-05-05T07:00:00', 'Walk'), icuActivity(3, '2026-05-04T07:00:00', 'TrailRun'), icuActivity(2, '2026-05-03T07:00:00', 'Run')]
+  icu.wellness['2026-05-10'] = icuNight()
   polar.sleep['2026-05-10'] = sleepJson()
   polar.recharge['2026-05-10'] = rechargeJson()
   const polarAccount = [encrypt('polar-test-token'), '4242']
   fake = useFakeDb((q) => {
     if (/from "polar_accounts"/.test(q.sql)) return q.sql.startsWith('select "token_enc"') ? [polarAccount] : [[null, 1, null, null, null]]
+    if (/from "settings"/.test(q.sql) && q.params.includes('intervals_account')) return [[JSON.stringify({ tokenEnc: encrypt('icu-test-token'), consentedAt: 1, syncedAt: null, errorCode: null, errorAt: null })]]
     if (/from "garmin_accounts"/.test(q.sql)) return q.sql.startsWith('select "user_id", "username_enc"') ? [account] : [[null, null, null, null, null]]
     if (/from "health_days"/.test(q.sql)) return q.params.includes('2026-05-10') ? [day] : []
     if (/from "wellness_days"/.test(q.sql)) return q.params.includes('2026-05-10') ? [night] : []
     return []
   })
 })
-afterAll(() => { fake.restore(); garmin.restore(); polar.restore() })
+afterAll(() => { fake.restore(); garmin.restore(); polar.restore(); icu.restore() })
 
 // What each source delivers from its fixtures: summaries and details.
 async function deliveries(s: ActivitySource): Promise<{ summaries: ActivitySummary[]; details: ActivityDetail[] }> {

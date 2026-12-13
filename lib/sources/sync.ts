@@ -8,6 +8,8 @@ import { getSettingJson, setSettingJson } from '@/lib/db/settings'
 import { RUN_ACTIVITY_TYPES } from '@/lib/analytics/run-view'
 import { refreshHrMaxSafe } from '@/lib/analytics/hrmax-store'
 import { runAndSaveEngine } from '@/lib/plan/engine-store'
+import { ensureLiveBlocks } from '@/lib/plan/live-blocks'
+import { loadPlan } from '@/lib/plan/load'
 import type { PlanSession } from '@/lib/plan/types'
 import { todayLocal } from '@/lib/dates'
 import { isMissingTable, loadStoredNights, saveNights } from '@/lib/wellness/store'
@@ -164,6 +166,17 @@ export async function runSync(opts: { days?: number; enrichLimit?: number } = {}
     total.log.push(`plan engine: ${engine.log.length} changes in log`)
   } catch (err: any) {
     total.log.push(`plan engine failed: ${err?.message ?? err}`)
+  }
+  // The plan as it stands now, into calendars that can pass it on to the watch. Never fails the sync.
+  for (const src of sources) {
+    if (!src.pushPlan) continue
+    try {
+      await ensureLiveBlocks()
+      const p = await src.pushPlan(await loadPlan())
+      total.log.push(`${src.meta.id} calendar: ${p.written} written, ${p.removed} removed`)
+    } catch (err) {
+      total.log.push(`${src.meta.id} calendar failed (${safeError(err).code})`)
+    }
   }
   return total
 }
