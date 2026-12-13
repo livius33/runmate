@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { LegalPage, Ph } from '@/components/legal/Template'
+import { siteDomain } from '@/lib/legal/operator'
+import { PRICE_LABEL } from '@/lib/billing/config'
+import { LegalPage, Op, Ph } from '@/components/legal/Template'
 import { DISCLAIMER_TEXT } from '@/components/legal/Disclaimer'
 import { TRIAL_DAYS } from '@/lib/billing/entitlements'
 
@@ -14,8 +16,8 @@ export default function AgbPage() {
     <LegalPage title="Allgemeine Geschäftsbedingungen" updated="18.11.2026">
       <h2>§ 1 Geltungsbereich und Anbieter</h2>
       <p>
-        Diese Bedingungen gelten für die Nutzung der gehosteten Version von runmate (<Ph>Domain</Ph>), angeboten von{' '}
-        <Ph>Name bzw. Firma, Anschrift</Ph> („wir“). Der Kauf eines Abos erfolgt über Paddle.com Market Limited als Händler
+        Diese Bedingungen gelten für die Nutzung der gehosteten Version von runmate ({siteDomain()}), angeboten von{' '}
+        <Op field="name">Name bzw. Firma</Op>, <Op field="address">Anschrift</Op> („wir“). Der Kauf eines Abos erfolgt über Paddle.com Market Limited als Händler
         (Merchant of Record); für Bezahlung, Rechnung und Erstattung gelten ergänzend die Käuferbedingungen von Paddle
         (paddle.com/legal/checkout-buyer-terms). Abweichende Bedingungen der Nutzer gelten nicht.
       </p>
@@ -48,7 +50,7 @@ export default function AgbPage() {
       <p>
         Die kostenlose Nutzung begründet keine Zahlungspflicht. Das Plus-Abo kommt zustande, wenn du im Bezahlfenster von
         Paddle die Bestellung mit „zahlungspflichtig bestellen“ (oder gleichwertig) abschließt. Es gelten die dort
-        angezeigten Preise einschließlich Umsatzsteuer: Plus <Ph>Preis</Ph> pro Monat oder <Ph>Preis</Ph> pro Jahr.
+        angezeigten Preise einschließlich Umsatzsteuer: Plus {PRICE_LABEL.plus.month.split(' / ')[0]} pro Monat oder {PRICE_LABEL.plus.year.split(' / ')[0]} pro Jahr.
         Die Zahlung erfolgt im Voraus für den jeweiligen Abrechnungszeitraum über Paddle.
       </p>
 
@@ -63,7 +65,7 @@ export default function AgbPage() {
         <li>
           Du kannst jederzeit zum Ende des laufenden Abrechnungszeitraums kündigen, ohne Angabe von Gründen: über die
           Schaltfläche <Link href="/kuendigen" className="underline">„Verträge hier kündigen“</Link> (auch ohne Anmeldung
-          erreichbar), in den Einstellungen unter „Abo“ oder per E-Mail an <Ph>E-Mail-Adresse</Ph>. Bis zum Ende des bezahlten
+          erreichbar), in den Einstellungen unter „Abo“ oder per E-Mail an <Op field="email">E-Mail-Adresse</Op>. Bis zum Ende des bezahlten
           Zeitraums bleibt alles nutzbar; danach läuft dein Konto kostenlos weiter (§ 2). Das Recht zur außerordentlichen Kündigung aus wichtigem Grund bleibt unberührt.
         </li>
         <li>Löschst du dein Konto, kündigen wir ein laufendes Abo sofort mit.</li>
@@ -102,8 +104,8 @@ export default function AgbPage() {
         beträgt vierzehn Tage ab dem Tag des Vertragsabschlusses.
       </p>
       <p>
-        Um dein Widerrufsrecht auszuüben, musst du uns (<Ph>Name bzw. Firma</Ph>, <Ph>Anschrift</Ph>, E-Mail:{' '}
-        <Ph>E-Mail-Adresse</Ph>) mittels einer eindeutigen Erklärung (z. B. eine E-Mail oder ein mit der Post versandter
+        Um dein Widerrufsrecht auszuüben, musst du uns (<Op field="name">Name bzw. Firma</Op>, <Op field="address">Anschrift</Op>, E-Mail:{' '}
+        <Op field="email">E-Mail-Adresse</Op>) mittels einer eindeutigen Erklärung (z. B. eine E-Mail oder ein mit der Post versandter
         Brief) über deinen Entschluss, diesen Vertrag zu widerrufen, informieren. Du kannst dafür das unten stehende
         Muster-Widerrufsformular verwenden, das jedoch nicht vorgeschrieben ist. Zur Wahrung der Widerrufsfrist reicht es
         aus, dass du die Mitteilung über die Ausübung des Widerrufsrechts vor Ablauf der Widerrufsfrist absendest.
@@ -125,7 +127,7 @@ export default function AgbPage() {
       <h3>Muster-Widerrufsformular</h3>
       <div className="rounded-xl border border-border p-4">
         <p>(Wenn du den Vertrag widerrufen willst, dann fülle bitte dieses Formular aus und sende es zurück.)</p>
-        <p className="mt-2">– An <Ph>Name bzw. Firma, Anschrift, E-Mail-Adresse</Ph>:</p>
+        <p className="mt-2">– An <Op field="name">Name bzw. Firma</Op>, <Op field="address">Anschrift</Op>, <Op field="email">E-Mail-Adresse</Op>:</p>
         <p>– Hiermit widerrufe(n) ich/wir (*) den von mir/uns (*) abgeschlossenen Vertrag über den Kauf der folgenden
           Waren (*)/die Erbringung der folgenden Dienstleistung (*)</p>
         <p>– Bestellt am (*)/erhalten am (*)</p>

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { LegalPage, Ph } from '@/components/legal/Template'
+import { LegalPage, Op, Ph } from '@/components/legal/Template'
 import { HEALTH_CONSENT_VERSION } from '@/lib/legal/consent-text'
 
 export const metadata: Metadata = { title: 'Datenschutzerklärung – runmate' }
@@ -19,7 +19,7 @@ export default function DatenschutzPage() {
 
       <h2>1. Verantwortlicher</h2>
       <p>
-        <Ph>Name bzw. Firma</Ph>, <Ph>Anschrift</Ph>, E-Mail: <Ph>Datenschutz-Kontaktadresse</Ph>.<br />
+        <Op field="name">Name bzw. Firma</Op>, <Op field="address">Anschrift</Op>, E-Mail: <Op field="privacyEmail">Datenschutz-Kontaktadresse</Op>.<br />
         <Ph>Datenschutzbeauftragter, falls benannt – sonst Satz entfernen</Ph>
       </p>
 
@@ -135,7 +135,7 @@ export default function DatenschutzPage() {
         <li>Datenübertragbarkeit (Art. 20): Einstellungen → Meine Daten → „Alle Daten exportieren“ (ZIP mit JSON-Dateien)</li>
         <li>Widerspruch gegen Verarbeitungen auf Grundlage berechtigter Interessen (Art. 21)</li>
         <li>Widerruf einer Einwilligung jederzeit mit Wirkung für die Zukunft (Art. 7 Abs. 3): Einstellungen → Gesundheitsdaten</li>
-        <li>Beschwerde bei einer Datenschutz-Aufsichtsbehörde (Art. 77), z. B. <Ph>zuständige Aufsichtsbehörde am Sitz des Verantwortlichen mit Anschrift</Ph></li>
+        <li>Beschwerde bei einer Datenschutz-Aufsichtsbehörde (Art. 77), z. B. <Op field="authority">zuständige Aufsichtsbehörde am Sitz des Verantwortlichen mit Anschrift</Op></li>
       </ul>
 
       <h2>7. Pflicht zur Bereitstellung</h2>

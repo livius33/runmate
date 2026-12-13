@@ -111,9 +111,10 @@ production instance if its domain settings name the old deployment.
 
 ## 7 · Legal pages
 
-`grep -rn "<Ph>" "app/(legal)"` lists what is open (28 places): name and address that can receive legal service,
-e-mail and a second fast contact, supervisory authority, the data-processing agreements (Vercel, Neon, Clerk, Paddle)
-with their transfer basis, Neon's backup retention, the prices in the AGB, the liability clause (have it checked), the
+The operator's details come from the environment (`LEGAL_*` in `.env.example`; redeploy after a change): name and
+address that can receive legal service, e-mail and a second fast contact, supervisory authority, source link. `grep -rn
+"<Ph>" "app/(legal)"` lists the texts that are still open: the data-processing agreements (Vercel, Neon, Clerk, Paddle)
+with their transfer basis, Neon's backup retention, the liability clause (have it checked), the
 § 36 VSBG decision, withdrawal and refunds through Paddle. Stage A needs Impressum and Datenschutz; stage B the AGB too.
 
 ## 8 · Not wired yet
