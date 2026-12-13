@@ -133,7 +133,7 @@ function RaceDayTools() {
           <p className="mt-1 text-sm">{kind === 'A'
             ? `Die ersten ${plan[0].to.toLocaleString('de-DE')} km in ${fmtPace(plan[0].paceS)}, dann ${fmtPace(plan[1].paceS)}.`
             : `${fmtPace(RACE.fallbackPaceS)} gleichmäßig.`}{plan[1]?.hrCap ? ` Lauf nach Tempo und Gefühl. Liegt der Puls bis km ${Math.round(plan[1].to)} über ${plan[1].hrCap}, bist du zu schnell.` : ''}</p>
-          <p className="mt-1 text-xs text-muted-foreground">Der Puls steigt im Marathon auch bei gleichem Tempo an (Herzfrequenz-Drift) und taugt deshalb nicht zum Pacen: Er ist nur die Obergrenze.</p>
+          <p className="mt-1 text-xs text-muted-foreground">Der Puls steigt im Rennen auch bei gleichem Tempo an (Herzfrequenz-Drift) und taugt deshalb nicht zum Pacen: Er ist nur die Obergrenze.</p>
           <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
             {plan.map((s, i) => (
               <div key={s.from} className="rounded-xl bg-secondary/60 px-3 py-2">

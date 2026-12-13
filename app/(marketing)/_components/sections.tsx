@@ -45,9 +45,9 @@ export function MethodTabs({ methods, t }: { methods: MethodEntry[]; t: Dict }) 
   return (
     <div className="mk-methods">
       <style>{css}</style>
-      <fieldset>
+      <fieldset className="min-w-0">
         <legend className="sr-only">{t.methods.pick}</legend>
-        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+        <div className="relative -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
           {methods.map((m, i) => (
             <label key={m.id} className="shrink-0 cursor-pointer">
               <input type="radio" name="method" id={`mt-${m.id}`} defaultChecked={i === 0} className="peer sr-only" data-track="method_tab" />
