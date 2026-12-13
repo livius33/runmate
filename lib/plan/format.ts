@@ -38,8 +38,8 @@ export function estimateDurationS(s: PlanSession) {
 
 // km of the quality part, from the notes: 'N × M km' or 'N km @ …'
 export function qualityKm(s: PlanSession) {
-  const reps = s.notes?.match(/(\d+)\s*×\s*(\d+)\s*km/)
-  if (reps) return Number(reps[1]) * Number(reps[2])
+  const reps = s.notes?.match(/(\d+)\s*×\s*(\d+(?:[.,]\d+)?)\s*km/)
+  if (reps) return Number(reps[1]) * Number(reps[2].replace(',', '.'))
   const block = s.notes?.match(/(\d+(?:,\d+)?)\s*km\s*@/)
   return block ? Number(block[1].replace(',', '.')) : 0
 }

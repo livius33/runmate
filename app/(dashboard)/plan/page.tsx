@@ -6,7 +6,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import Link from 'next/link'
 import { activeBlock, hasBlocks, isAfterRace } from '@/lib/plan/blocks'
 import { parseGpx, type Course } from '@/lib/plan/course'
-import { applyMove, effectiveSessions, moveTargets, setDayKm, setZone2, z2State, type Overrides } from '@/lib/plan/effective'
+import { applyFit } from '@/lib/plan/today-fit'
+import { applyMove, effectiveSessions, moveTargets, restoreDay, setDayKm, setZone2, z2State, type Overrides } from '@/lib/plan/effective'
 import { format, parseISO } from 'date-fns'
 import { de } from 'date-fns/locale'
 import { planView } from '@/lib/plan/view'
@@ -205,7 +206,13 @@ export default function PlanPage() {
   // Today's two quick edits (research 18-01: choose instead of silent changes). Same functions as the week editor.
   const todayActions = useMemo((): TodayActions | undefined => {
     const s = baseSessions.find((x) => x.date === today)
-    if (readOnly || !s || s.type === 'rest' || s.type === 'race' || s.paused || (actualKm.get(today) ?? 0) > 0) return undefined
+    if ((actualKm.get(today) ?? 0) > 0 || !s || s.paused) return undefined
+    // Today was set to rest or shortened by hand: the way back stays, also on a day that is now a rest day.
+    const edited = !readOnly && overrides[today] && !overrides[today].strengthOnly
+    const restore = edited ? () => save.mutate(restoreDay(overrides, today)) : undefined
+    if (s.type === 'rest' || s.type === 'race') return restore ? { restore, busy: save.isPending } : undefined
+    const fit: TodayActions['fit'] = { session: s, preview: readOnly, apply: (f) => save.mutate(applyFit(overrides, today, f)) }
+    if (readOnly) return { fit }
     const z2 = z2State(s, today, baseSessions) === 'pace'
     const km = s.km ?? 0
     const lighter = z2
@@ -217,7 +224,7 @@ export default function PlanPage() {
         return { date: t.date, mode, label: `${format(parseISO(t.date), 'EEE d.M.', { locale: de })}${mode === 'swap' ? ' (tauschen)' : mode === 'merge' ? ' (zusammen)' : ''}` }
       })
     return {
-      lighter, busy: save.isPending,
+      fit, restore, lighter, busy: save.isPending,
       move: { targets, run: (date) => { const t = targets.find((x) => x.date === date)!; save.mutate(applyMove(overrides, today, date, t.mode, today, baseSessions, actualKm, autoSessions)) } },
     }
   }, [readOnly, baseSessions, autoSessions, overrides, today, actualKm, save])
