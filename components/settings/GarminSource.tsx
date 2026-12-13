@@ -105,10 +105,11 @@ export function GarminSource({ source }: { source: SourceInfo }) {
   const qc = useQueryClient()
   const connected = source.status.connected
   const [editing, setEditing] = useState(false)
+  const [confirm, setConfirm] = useState(false)
   const refresh = () => { for (const key of AFTER_SYNC) qc.invalidateQueries({ queryKey: [key] }) }
 
   const sync = useMutation({ mutationFn: () => call<LastSync>('/api/sources/sync', { method: 'POST' }), onSettled: refresh })
-  const disconnect = useMutation({ mutationFn: () => call(`/api/sources/${source.id}/connection`, { method: 'DELETE' }), onSettled: refresh })
+  const disconnect = useMutation({ mutationFn: () => call(`/api/sources/${source.id}/connection`, { method: 'DELETE' }), onSuccess: () => setConfirm(false), onSettled: refresh })
 
   const [history, setHistory] = useState<string | null>(null)
   const full = useMutation({
@@ -162,8 +163,16 @@ export function GarminSource({ source }: { source: SourceInfo }) {
               </button>
             )}
             <button onClick={() => setEditing(true)} className="rounded-md px-3 py-1.5 text-muted-foreground hover:bg-secondary/60">{oauth ? 'Neu verbinden' : 'Zugangsdaten ändern'}</button>
-            <button onClick={() => disconnect.mutate()} disabled={disconnect.isPending} className="rounded-md px-3 py-1.5 text-muted-foreground hover:bg-secondary/60">{oauth ? 'Trennen' : 'Trennen und Zugangsdaten löschen'}</button>
+            {!confirm && <button onClick={() => { disconnect.reset(); setConfirm(true) }} className="rounded-md px-3 py-1.5 text-muted-foreground hover:bg-secondary/60">{oauth ? 'Trennen' : 'Trennen und Zugangsdaten löschen'}</button>}
           </div>
+          {confirm && (
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <span>{source.label} trennen? Deine Läufe bleiben gespeichert, neue kommen nicht mehr an.{oauth ? '' : ' Zum Verbinden musst du dich wieder anmelden.'}</span>
+              <button onClick={() => disconnect.mutate()} disabled={disconnect.isPending} className="rounded bg-secondary px-2 py-1 disabled:opacity-50">Trennen</button>
+              <button onClick={() => setConfirm(false)} disabled={disconnect.isPending} className="rounded border border-border px-2 py-1 disabled:opacity-50">Abbrechen</button>
+            </div>
+          )}
+          {disconnect.isError && <p className="text-xs text-red-400">{(disconnect.error as Error).message}</p>}
           {sync.isError && <p className="text-xs text-red-400">{(sync.error as Error).message}</p>}
           {sync.isSuccess && sync.data.remaining > 0 && (
             <p className="text-xs text-muted-foreground">Noch {sync.data.remaining} {sync.data.remaining === 1 ? 'Lauf' : 'Läufe'} ohne Detaildaten, erneut synchronisieren.</p>
