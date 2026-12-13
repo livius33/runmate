@@ -5,7 +5,7 @@ import { easyHrCap } from '@/lib/analytics/hr'
 import { blockPaces } from './blocks'
 import { isHard, type Overrides } from './effective'
 import { fmtKm, fmtPace, paceToS } from './format'
-import { blockKm, formatNotes, sessionStructure, totalKm, type Structure } from './structure'
+import { blockKm, fitSession, formatNotes, sessionStructure, totalKm, type Structure } from './structure'
 import type { PlanSession } from './types'
 
 export type Body = 'ok' | 'heavy' | 'pain' | 'sick'
@@ -91,9 +91,10 @@ const easyRun = (s: PlanSession, km: number, why: string): PlanSession => {   //
   }
 }
 
-export function fitToday(s: PlanSession, check: TodayCheck): TodayFit {
+export function fitToday(planned: PlanSession, check: TodayCheck): TodayFit {
+  const s = fitSession(planned)          // a plan file's text can name more km than the day has
   const same = (why: string[], advice?: TodayFit['advice']): TodayFit =>
-    ({ session: s, changed: false, minutes: s.type === 'rest' ? null : Math.round(sessionSeconds(s) / 60), why, ...(advice ? { advice } : {}) })
+    ({ session: planned, changed: false, minutes: s.type === 'rest' ? null : Math.round(sessionSeconds(s) / 60), why, ...(advice ? { advice } : {}) })
   if (s.type === 'rest' || s.type === 'race' || s.paused || !(s.km ?? 0)) return same([])
 
   if (check.body === 'sick' || check.body === 'pain') {
@@ -175,7 +176,7 @@ export function fitToday(s: PlanSession, check: TodayCheck): TodayFit {
 
   const changed = next !== s && (next.km !== s.km || next.pace !== s.pace || next.type !== s.type || next.notes !== s.notes)
   if (!changed && !why.length) why.push('Passt so, wie es im Plan steht.')
-  return { session: changed ? next : s, changed, minutes: Math.round(sessionSeconds(changed ? next : s) / 60), why, ...(advice ? { advice } : {}) }
+  return { session: changed ? next : planned, changed, minutes: Math.round(sessionSeconds(changed ? next : s) / 60), why, ...(advice ? { advice } : {}) }
 }
 
 // The preview saved as a manual edit of the day.
