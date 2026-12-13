@@ -26,6 +26,25 @@ describe('Rechtstexte', () => {
     })
   }
 
+  it('Angaben des Betreibers kommen aus der Umgebung, Fehlendes bleibt Platzhalter', () => {
+    const set = { LEGAL_NAME: 'Muster GmbH', LEGAL_STREET: 'Musterweg 1', LEGAL_CITY: '12345 Musterstadt', LEGAL_EMAIL: 'kontakt@example.com' }
+    const html = (p: keyof typeof pages) => renderToStaticMarkup(createElement(pages[p]))
+    try {
+      Object.assign(process.env, set)
+      expect(html('impressum')).toContain('Muster GmbH<br/>Musterweg 1<br/>12345 Musterstadt')
+      expect(html('impressum')).toContain('[PLATZHALTER: zweiter schneller Kontaktweg')
+      expect(html('datenschutz')).toContain('Muster GmbH, Musterweg 1, 12345 Musterstadt, E-Mail: kontakt@example.com')
+      expect(html('agb')).toContain('9 € pro Monat oder 79 € pro Jahr')
+      expect(html('agb')).toContain(REVIEW_NOTE)
+      process.env.LEGAL_REVIEWED = '1'
+      expect(html('agb')).not.toContain(REVIEW_NOTE)
+      delete process.env.LEGAL_STREET                                  // half an address is none
+      expect(html('datenschutz')).toContain('Muster GmbH, <mark')
+    } finally {
+      for (const k of [...Object.keys(set), 'LEGAL_REVIEWED']) delete process.env[k]
+    }
+  })
+
   it('Datenschutz nennt die Auftragsverarbeiter, Art. 9 und die Rechte', () => {
     const html = renderToStaticMarkup(createElement(pages.datenschutz))
     for (const s of ['Vercel', 'Neon', 'Frankfurt', 'Clerk', 'Paddle', 'Garmin', 'Art. 9', 'Art. 20', 'Art. 77', 'widerrufen']) expect(html).toContain(s)
