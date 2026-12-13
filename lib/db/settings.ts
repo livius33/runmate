@@ -27,6 +27,16 @@ export async function setSetting(key: string, value: string) {
   await db.insert(settings).values(mine({ key, value })).onConflictDoUpdate({ target: [settings.userId, settings.key], set: { value } })
 }
 
+export async function deleteSettings(keys: string[]) {
+  await db.delete(settings).where(own(settings, inArray(settings.key, keys)))
+}
+
+// Every user who has stored `key` (the daily cron asks which accounts to sync, before any user is known).
+export async function usersWithSetting(key: string): Promise<{ userId: string; value: string }[]> {
+  // cross-user: the cron job lists whom to sync, then runs each user in their own scope
+  return db.select({ userId: settings.userId, value: settings.value }).from(settings).where(eq(settings.key, key))
+}
+
 export const setSettingJson = (key: string, v: unknown) => setSetting(key, JSON.stringify(v))
 
 // Compare-and-set for a read-modify-write that two requests may run at once: writes only while the stored value is still

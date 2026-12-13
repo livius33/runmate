@@ -2,7 +2,9 @@
 // Apple Health Shortcut, file uploads, later the official Garmin API or Strava — implements ActivitySource and hands
 // over the normalised shapes below. Only lib/sources/ingest.ts turns them into rows; metrics and the plan read rows.
 
-export type SourceId = 'garmin' | 'garmin-api' | 'polar' | 'apple-health' | 'file' | (string & {})
+import type { PlanSession } from '@/lib/plan/types'
+
+export type SourceId = 'garmin' | 'garmin-api' | 'polar' | 'intervals' | 'apple-health' | 'file' | (string & {})
 
 export interface SourceCapabilities {
   activities: boolean       // delivers activity summaries
@@ -168,6 +170,8 @@ export interface ActivitySource {
   // Pull sources that know the runner's own heart-rate zones: the lower limits of Z2..Z5 (the sync's zones step stores
   // them via saveGarminZones). null = none available. Throws SourceError only for rate limit / lost login.
   fetchHrZones?(): Promise<{ floors: [number, number, number, number]; maxHr: number | null; factory: boolean } | null>
+  // Sources with a calendar: writes the planned runs of the next days there (after a sync). Throws SourceError.
+  pushPlan?(sessions: PlanSession[]): Promise<{ written: number; removed: number }>
   // cross-user: the cron's list of whom to sync (pull sources), least recently synced first.
   connectedUsers?(): Promise<string[]>
   // Called after a successful sync (e.g. to clear a stored error state).

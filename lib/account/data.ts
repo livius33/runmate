@@ -6,6 +6,7 @@ import { PgTable, getTableConfig, type PgColumn } from 'drizzle-orm/pg-core'
 import { strToU8, zipSync } from 'fflate'
 import { db } from '@/lib/db'
 import * as schema from '@/lib/db/schema'
+import { INTERVALS_ACCOUNT_KEY } from '@/lib/sources/intervals/account'
 import { activities, activityStreams, healthDays, healthWorkouts, settings, wellnessDays } from '@/lib/db/schema'
 import { own } from '@/lib/db/owned'
 
@@ -36,6 +37,9 @@ export const SECRET_COLUMNS: Record<string, string[]> = {
   link_tokens: ['token'],
 }
 
+// Keys of the settings table whose whole value stays out, for the same reason.
+export const SECRET_SETTINGS = [INTERVALS_ACCOUNT_KEY]
+
 const parseJsonColumns = (row: Record<string, unknown>) => Object.fromEntries(Object.entries(row).map(([k, v]) => {
   if (k.endsWith('Json') && typeof v === 'string') { try { return [k, JSON.parse(v)] } catch { /* keep the text */ } }
   return [k, v]
@@ -46,7 +50,7 @@ const README = (at: string, counts: [string, number][]) => [
   `Erstellt: ${at}`,
   '',
   'Eine JSON-Datei je Tabelle, jeweils eine Liste von Zeilen. Zeitstempel ohne Einheit sind Unix-Sekunden (UTC).',
-  'Nicht enthalten: verschlüsselte Zugangsdaten und Sitzungen (Garmin) und die geheimen Links (Kalender, Apple Health).',
+  'Nicht enthalten: verschlüsselte Zugangsdaten und Sitzungen (Garmin, Polar, intervals.icu) und die geheimen Links (Kalender, Apple Health).',
   'Originaldateien von Importen speichert runmate nicht; enthalten sind die daraus gelesenen Aktivitäten.',
   '',
   ...counts.map(([name, n]) => `${name}.json: ${n} ${n === 1 ? 'Zeile' : 'Zeilen'}`),
@@ -58,7 +62,8 @@ export async function exportUserData(now = new Date()): Promise<Uint8Array> {
   const files: Record<string, Uint8Array> = {}
   const counts: [string, number][] = []
   for (const { name, table } of userTables()) {
-    const rows = await db.select().from(table).where(own(table)) as Record<string, unknown>[]
+    const rows = (await db.select().from(table).where(own(table)) as Record<string, unknown>[])
+      .filter((r) => name !== 'settings' || !SECRET_SETTINGS.includes(String(r.key)))
     const hidden = SECRET_COLUMNS[name] ?? []
     const clean = rows.map((r) => parseJsonColumns(Object.fromEntries(Object.entries(r).filter(([k]) => !hidden.includes(k)))))
     files[`runmate-export/${name}.json`] = strToU8(JSON.stringify(clean, null, 2))

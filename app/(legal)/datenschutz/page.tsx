@@ -78,6 +78,15 @@ export default function DatenschutzPage() {
           Auftragsverarbeiter; für die Daten bei Polar gilt Polars Datenschutzerklärung.
         </li>
         <li>
+          <b>intervals.icu (offizielle Schnittstelle):</b> Wenn du intervals.icu verbindest, erhalten wir nach deiner Freigabe
+          dort einen Zugangsschlüssel (verschlüsselt gespeichert, AES-256-GCM) und rufen damit deine Aktivitäten samt
+          Aufzeichnungen sowie Schlaf, HRV und Ruhepuls ab. Das können auch Daten sein, die intervals.icu von deiner Uhr
+          erhält, zum Beispiel von Garmin. Umgekehrt übermitteln wir die geplanten Läufe der nächsten Tage (Datum, Titel,
+          Ablauf mit Zielpace oder Zielpuls) in deinen Kalender bei intervals.icu. Beim Trennen melden wir uns dort ab und
+          löschen den Schlüssel. intervals.icu ist nicht unser Auftragsverarbeiter; für die Daten dort gilt die
+          Datenschutzerklärung von intervals.icu.
+        </li>
+        <li>
           <b>Apple Health:</b> Ein iOS-Kurzbefehl auf deinem Gerät sendet Tageswerte und Trainings an deinen privaten Link.
           Apple erhält dabei nichts von uns.
         </li>

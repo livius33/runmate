@@ -14,6 +14,7 @@ import { loadSubscription } from '@/lib/billing/access'
 import { cancelCurrent, type CancelResult } from '@/lib/billing/cancel'
 import { deleteUserData } from './data'
 import { revokePolar } from '@/lib/sources/polar'
+import { revokeIntervals } from '@/lib/sources/intervals'
 
 export interface DeleteOptions {
   deleteClerkUser: boolean        // false when Clerk sent user.deleted
@@ -60,6 +61,7 @@ export async function deleteAccount(opts: DeleteOptions): Promise<{ ok: true; ta
   })
   // Polar API agreement §3.3: de-register at Polar (revokes the token) before the row goes; never blocks the deletion.
   await revokePolar()
+  await revokeIntervals()
   const tables = await deleteUserData()
   if (opts.deleteClerkUser) {
     const { clerkClient } = await import('@clerk/nextjs/server')

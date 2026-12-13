@@ -49,12 +49,16 @@ PLAN ──▶ APPLY ──▶ UNIFY
 | Merge gate: local `npm run check -- --build --pr <nr>`, merge by rebase; no GitHub Actions | 12 | CLAUDE.md |
 | Data sources: Strava not built (API terms 2026); order Polar → Garmin official → intervals.icu | 15 | docs/research/data-sources-2026.md |
 | Polar stays hidden (no env vars) until a tester with a Polar watch can check it end to end; Garmin official moves ahead | 15 | 16-01 before 15-02 |
+| Heute anpassen (17-01): time, body and heat change one day, on request, with a preview; the engine never does it alone (methodologies/research/today-fit.md) | 17 | PR #36 |
+| Workouts for the watch (17-02): FIT files built in the browser without a new dependency; the same steps feed the intervals.icu calendar | 17 | PR #38 |
+| intervals.icu (17-03) pulled forward: the official way to Garmin data while 16-01 is blocked. Its connection is one encrypted value in `settings` (no migration), left out of the export; hidden until `INTERVALS_CLIENT_ID/SECRET` are set | 17 | Needs the app registration |
 | OAuth sources share one round trip (`/api/sources/[id]/authorize` + `/callback`, state cookie) | 15 | Reused by phases 16, 17 |
 | Instagram defaults until Livius says otherwise: German only, every post approved, pipeline in its own local repository, handle as a config value, no post before runmate.dev and the Impressum are live | 13 | 13-01 tasks 2–4 built on them |
 
 ### Open questions for Livius
 
 - Polar (15-02): Livius has no Polar account; who tests with a Polar watch? Until then Polar stays hidden
+- intervals.icu (17-03): register the app there (free), set the two env vars, connect a test account, check that planned workouts reach a Garmin watch; check their attribution rules for Garmin data before opening it to users
 - Garmin (16-01): blocked until there is a registered business (Gewerbe/company); the unofficial login carries on
 - Redesign: 18-01 on Astryx replaces 12-02; checkpoint on the shell (look, direction) before the page pull requests
 - `COMP_EMAILS` in production: set now for the own account, or wait for billing?
