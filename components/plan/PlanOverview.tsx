@@ -18,6 +18,7 @@ import type { ReadinessLine, ReadinessTone } from '@/lib/insights/readiness'
 import type { RaceInfo } from '@/lib/plan/types'
 import { TYPE_LABEL } from './ui'
 import { TodayFit } from './TodayFit'
+import { WatchWorkout } from './WatchWorkout'
 import type { TodayFit as TodayFitResult } from '@/lib/plan/today-fit'
 
 const day = (d: string, f: string) => format(parseISO(d), f, { locale: de })
@@ -153,7 +154,7 @@ export function TodayPanel({ v, insight, actions, children }: { v: PlanView; ins
             </p>
           )}
         </div>
-        {(actions?.lighter || actions?.move || actions?.fit || actions?.restore) && (
+        {((!rest && actions) || actions?.restore) && (
           <div className="space-y-3">
             <div className="flex flex-wrap gap-2">
               {actions.fit && <button className={cx(BTN, open === 'fit' && 'bg-muted')} aria-expanded={open === 'fit'} onClick={() => toggle('fit')}>Heute anpassen</button>}
@@ -162,6 +163,7 @@ export function TodayPanel({ v, insight, actions, children }: { v: PlanView; ins
                 <button className={cx(BTN, open === 'move' && 'bg-muted')} disabled={actions.busy} aria-expanded={open === 'move'} onClick={() => toggle('move')}>Verschieben</button>
               )}
               {actions.restore && <button className={BTN} disabled={actions.busy} onClick={actions.restore}>Zurück zum Plan</button>}
+              {!rest && <WatchWorkout session={s!} className={BTN} />}
             </div>
             {open === 'fit' && actions.fit && (
               <TodayFit session={actions.fit.session} preview={actions.fit.preview} busy={actions.busy} onApply={(f) => { actions.fit!.apply(f); setOpen(null) }} />

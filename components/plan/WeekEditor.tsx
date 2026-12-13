@@ -16,6 +16,7 @@ import { cn } from '@/lib/utils'
 import { TypeTag } from './ui'
 import { useIsPhone } from '@/lib/use-media'
 import { SessionDetails } from './SessionDetails'
+import { WatchWorkout } from './WatchWorkout'
 import { SessionEditor } from './SessionEditor'
 import { PauseControl } from './PauseControl'
 import { strengthDetail, strengthMark, strengthWeek, type KbMark } from '@/lib/plan/strength'
@@ -303,6 +304,11 @@ function DayPanel({ day, why, edited, today, sessions, actualKm, actual, saving,
         )}
       </div>
       {s && <SessionDetails session={s} why={why} />}
+      {s && day.actualKm === 0 && day.date >= today && (
+        <div className="mt-3 flex flex-wrap gap-2 text-xs empty:hidden">
+          <WatchWorkout session={s} className="tap inline-flex items-center gap-1.5 rounded-lg border border-border px-2.5 py-1 font-medium text-muted-foreground hover:text-foreground" />
+        </div>
+      )}
       {z2 && day.actualKm === 0 && day.date >= today && (
         <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
           <span className="font-medium">Laufen als</span>

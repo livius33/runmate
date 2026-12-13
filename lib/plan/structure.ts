@@ -128,7 +128,7 @@ export function fitSession<T extends { type: string; km?: number; notes?: string
 }
 
 export function stridesCount(notes?: string): number | null {
-  const m = notes?.match(/(\d+)\s*Steigerungen/)
+  const m = notes?.match(/(\d+)\s*(?:×\s*\d+\s*s\s*)?Steigerungen/)
   return m ? Number(m[1]) : null
 }
 
