@@ -17,6 +17,8 @@ import type { RacePrediction } from '@/lib/insights/prediction'
 import type { ReadinessLine, ReadinessTone } from '@/lib/insights/readiness'
 import type { RaceInfo } from '@/lib/plan/types'
 import { TYPE_LABEL } from './ui'
+import { TodayFit } from './TodayFit'
+import type { TodayFit as TodayFitResult } from '@/lib/plan/today-fit'
 
 const day = (d: string, f: string) => format(parseISO(d), f, { locale: de })
 const km1 = (n: number) => fmtKm(Math.round(n * 10) / 10)
@@ -102,6 +104,8 @@ function Metric({ value, unit, label }: { value: string; unit: string; label: st
 export interface TodayActions {
   lighter?: { label: string; run: () => void }        // Zone 2 instead of the quality part, or 25 % shorter
   move?: { targets: { date: string; label: string }[]; run: (date: string) => void }
+  fit?: { session: PlanSession; preview?: boolean; apply: (fit: TodayFitResult) => void }   // time, body, heat (TodayFit.tsx)
+  restore?: () => void                                // today carries a manual edit: back to the plan
   busy?: boolean
 }
 
@@ -112,7 +116,8 @@ export function TodayPanel({ v, insight, actions, children }: { v: PlanView; ins
   const hr = insight.targets.find((t) => /HF/.test(t))?.replace(/^HF\s*/, '')
   const pace = s?.pace ?? insight.targets.find((t) => /\/km/.test(t))?.match(/\d+:\d{2}/)?.[0]
   const others = insight.targets.filter((t) => !/HF|\/km/.test(t))
-  const [moving, setMoving] = useState(false)
+  const [open, setOpen] = useState<'fit' | 'move' | null>(null)
+  const toggle = (x: 'fit' | 'move') => setOpen(open === x ? null : x)
   const nk = kind(v.next)
   return (
     <section className={cx(CARD, 'relative flex flex-col overflow-hidden')}>
@@ -148,19 +153,24 @@ export function TodayPanel({ v, insight, actions, children }: { v: PlanView; ins
             </p>
           )}
         </div>
-        {(actions?.lighter || actions?.move) && (
+        {(actions?.lighter || actions?.move || actions?.fit || actions?.restore) && (
           <div className="space-y-3">
             <div className="flex flex-wrap gap-2">
+              {actions.fit && <button className={cx(BTN, open === 'fit' && 'bg-muted')} aria-expanded={open === 'fit'} onClick={() => toggle('fit')}>Heute anpassen</button>}
               {actions.lighter && <button className={BTN} disabled={actions.busy} onClick={actions.lighter.run}>{actions.lighter.label}</button>}
               {actions.move && actions.move.targets.length > 0 && (
-                <button className={cx(BTN, moving && 'bg-muted')} disabled={actions.busy} aria-expanded={moving} onClick={() => setMoving(!moving)}>Verschieben</button>
+                <button className={cx(BTN, open === 'move' && 'bg-muted')} disabled={actions.busy} aria-expanded={open === 'move'} onClick={() => toggle('move')}>Verschieben</button>
               )}
+              {actions.restore && <button className={BTN} disabled={actions.busy} onClick={actions.restore}>Zurück zum Plan</button>}
             </div>
-            {moving && actions.move && (
+            {open === 'fit' && actions.fit && (
+              <TodayFit session={actions.fit.session} preview={actions.fit.preview} busy={actions.busy} onApply={(f) => { actions.fit!.apply(f); setOpen(null) }} />
+            )}
+            {open === 'move' && actions.move && (
               <div className="flex flex-wrap items-center gap-2 text-sm">
                 <span className="text-muted-foreground">Auf</span>
                 {actions.move.targets.map((t) => (
-                  <button key={t.date} className={BTN} disabled={actions.busy} onClick={() => { actions.move!.run(t.date); setMoving(false) }}>{t.label}</button>
+                  <button key={t.date} className={BTN} disabled={actions.busy} onClick={() => { actions.move!.run(t.date); setOpen(null) }}>{t.label}</button>
                 ))}
               </div>
             )}
