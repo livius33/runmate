@@ -49,3 +49,12 @@ about: "runmate"
 - Farbrollen: Rot nur für heute/jetzt und die Marke, Qualität violett, Longrun blau, locker türkis (Tailwind `quality`, `long`). Schrift Geist app-weit (`--font-sans`).
 - Entfernt: PlanHeader, TodayCard, VolumeCard sowie alle Vorschau-Teile (Vorlagen, Entwürfe, Theme-Umschalter, Shim, sechs Vorschau-Themes, heroicons).
 - Offen für später: Pausen-Assistent mit Grund, stabile Woche mit Änderungsprotokoll, Long-Run-Treppe (siehe Recherche).
+
+## Schritt 3: Läufe (2026-12-17)
+
+- Liste `/running/activities`: Kopf wie auf der Plan-Seite (Zahl der Läufe, km, dazu diese Woche, Ø der vier Wochen davor, längster Lauf der letzten fünf Wochen). Nach Datum sortiert ist die Liste ein Trainingstagebuch: Gruppen pro Woche mit Wochen-km. Ein Farbstreifen pro Lauf zeigt den Typ. Auf dem Handy Zeilen in einer Karte statt einer Karte pro Lauf.
+- Detail `/running/activities/[id]`: Laufkarte wie „Heute“ (Streifen in Typfarbe, Typ, Plan-Status, vier große Zahlen, Rest als Fakten, geplante Einheit als Fußzeile). Danach Fazit und „Wie war's?“ nebeneinander, dann Diagramme in Karten.
+- Gemeinsame Teile in `components/ui/surface.tsx` (CARD, BTN, chip, Section, Pill, RUN_KIND). `RunTypeTag` folgt den Farbrollen: Qualität violett, Longrun blau, locker türkis. Rot nur noch für heute und die Marke (auch in Analyse sichtbar).
+- `Fazit` und `Rennanalyse` nutzen Section und Theme-Tokens statt `amber`/`brand`. Das feste „HFmax 200“ im Herzfrequenz-Untertitel ist entfernt.
+- Links in Liste und Detail laufen über `useAppHref`, damit sie auch in der Demo stimmen.
+- Checks: tsc grün; vitest 1503/1504 unter PowerShell. Der eine Fehler (`live-blocks.test.ts`) braucht `grep` und läuft unter Bash grün. Nicht im Browser geprüft: Lokal fehlt eine Datenbank.
