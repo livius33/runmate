@@ -10,9 +10,14 @@ import type { HrMaxObservation } from '@/lib/analytics/hrmax-observed'
 export const ZONE_MODELS = ['hrmax', 'lthr'] as const
 export type ZoneModel = (typeof ZONE_MODELS)[number]
 
-// The 'lthr' model (Friel's shares) has no note in methodologies/research/ yet ("research before generator rules"):
-// the form hides it, validateProfile rejects it and a stored 'lthr' resolves to 'hrmax' until this is true.
-export const LTHR_ZONES_ENABLED = false
+// The 'lthr' model (Friel's running zones as shares of LTHR): researched in methodologies/research/hr-model.md §3, which
+// found the shares match the source. Its two preconditions hold: race caps stay HFmax-based and the race-cap view names
+// the HFmax source ("Beispielwert" while it is the example default, caveat 2), and an implausible LTHR/HFmax ratio warns
+// (LTHR_RATIO, caveat 4). False hides the model again: the form hides it, validateProfile rejects it and a stored
+// 'lthr' resolves to 'hrmax'.
+export const LTHR_ZONES_ENABLED = true
+// LTHR / HFmax outside this range is implausible for a trained runner (hr-model.md §3.3 caveat 4, convention): warn, never block.
+export const LTHR_RATIO = [0.80, 0.95] as const
 
 // Zone limits the runner (or their Garmin profile) set themselves: the lower limits of Z2..Z5 in bpm. `source` says who
 // set them ('own' always wins over 'garmin'); `at` = unix seconds of the last change.
@@ -178,7 +183,8 @@ const PACE = /^\d{1,2}:[0-5]\d$/
 const CLOCK = /^\d{1,2}:[0-5]\d(:[0-5]\d)?$/
 
 // Form input → a profile to store, or a German error. Empty fields are stored as null (= default).
-export function validateProfile(raw: unknown, age: number | null = null, observed: HrMaxObservation | null = null): { ok: true; profile: UserProfile } | { ok: false; error: string } {
+// `warnings`: German hints that do not block the save (an implausible LTHR/HFmax ratio).
+export function validateProfile(raw: unknown, age: number | null = null, observed: HrMaxObservation | null = null): { ok: true; profile: UserProfile; warnings: string[] } | { ok: false; error: string } {
   if (!raw || typeof raw !== 'object') return { ok: false, error: 'Profil fehlt.' }
   const r = raw as Record<string, unknown>
   // `whole`: heart rates are stored in integer columns.
@@ -209,8 +215,9 @@ export function validateProfile(raw: unknown, age: number | null = null, observe
   const max = (hrMax as number | null) ?? fallbackHrMax(age, observed).hrMax, rest = (hrRest as number | null) ?? DEFAULT_PROFILE.hrRest
   if (rest >= max - 40) return { ok: false, error: 'Ruhepuls und HFmax passen nicht zusammen.' }
   if (lthr != null && (lthr as number) >= max) return { ok: false, error: 'Die LTHR muss unter der HFmax liegen.' }
+  const warnings = lthr != null ? lthrWarnings(lthr as number, max) : []
   return {
-    ok: true,
+    ok: true, warnings,
     profile: {
       hrMax: hrMax as number | null, hrRest: hrRest as number | null,
       lthr: lthr as number | null, zoneModel: r.zoneModel == null || r.zoneModel === '' ? null : zoneModel as ZoneModel,
@@ -219,6 +226,14 @@ export function validateProfile(raw: unknown, age: number | null = null, observe
       timezone: timezone as string | null, locale: locale as string | null,
     },
   }
+}
+
+// LTHR / HFmax plausibility (hr-model.md §3.3 caveat 4): outside LTHR_RATIO → one German hint, the value is kept.
+export function lthrWarnings(lthr: number, hrMax: number): string[] {
+  const r = lthr / hrMax
+  if (r >= LTHR_RATIO[0] && r <= LTHR_RATIO[1]) return []
+  const pct = Math.round(r * 100)
+  return [`Deine LTHR (${lthr}) liegt bei ${pct} % deiner HFmax (${hrMax}); üblich sind ${Math.round(LTHR_RATIO[0] * 100)}–${Math.round(LTHR_RATIO[1] * 100)} %. Bitte beide Werte prüfen – gespeichert ist sie trotzdem.`]
 }
 
 // Where the effective HFmax comes from, in words the UI shows next to zones and race HR (German).

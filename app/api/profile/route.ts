@@ -36,5 +36,5 @@ export const PUT = withUser(async (req: Request) => {
   // The new effective value is the new baseline, without a note: the next ingest must not report "before <old own value>".
   const now = resolveProfile(parsed.profile, age, observed)
   await mergeSettingJson(HRMAX_STATE_KEY, { reported: { value: now.hrMax, source: now.hrMaxSource }, notice: null })
-  return NextResponse.json(await view(parsed.profile))
+  return NextResponse.json({ ...await view(parsed.profile), warnings: parsed.warnings })
 })

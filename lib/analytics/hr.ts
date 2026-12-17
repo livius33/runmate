@@ -13,7 +13,9 @@ export const hrRest = (p: HrModel = profile()) => p.hrRest
 const NAMES = [['Z1', 'Regeneration'], ['Z2', 'Grundlage'], ['Z3', 'Aerob'], ['Z4', 'Schwelle'], ['Z5', 'VO2max']] as const
 // Zone limits as shares of the anchor. 'hrmax': Z3/Z4 = 0.87, Z4/Z5 = 0.92 (Seiler 2010, Daniels 2014, measured VT2);
 // Z1/Z2 = 0.70, Z2/Z3 = 0.80 (Daniels' easy band, mean VT1) — research/hr-zones-default.md §2 (was 0.65/0.71/0.775/0.85).
-// 'lthr': Friel's running zones as shares of lactate-threshold HR (Friel 2009, The Triathlete's Training Bible).
+// 'lthr': Friel's running zones as shares of lactate-threshold HR (Friel 2009, "A Quick Guide to Setting Zones",
+// trainingbible.com / TrainingPeaks; The Triathlete's Training Bible, 3rd ed.): Z1 < 85, Z2 85–89, Z3 90–94, Z4 95–99,
+// Z5 ≥ 100 % (5a–c merged) — research/hr-model.md §3.2. Not Friel's bike shares.
 const SHARES = { hrmax: [0.70, 0.80, 0.87, 0.92], lthr: [0.85, 0.90, 0.95, 1.0] } as const
 
 // Engine caps (easy runs, threshold blocks) use own/Garmin zone floors only inside these windows (shares of HFmax,
