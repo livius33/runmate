@@ -1,7 +1,7 @@
 // AC-6 (Phase 2): zones, race caps, athlete facts and "today" derive from the runner's profile; a missing profile
 // gives marked example defaults.
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_PROFILE, LTHR_ZONES_ENABLED, resolveProfile, validateProfile } from '@/lib/profile'
+import { DEFAULT_PROFILE, LTHR_ZONES_ENABLED, describeHrMax, lthrWarnings, resolveProfile, validateProfile } from '@/lib/profile'
 import { hrZones, raceHr, zonesFor } from '@/lib/analytics/hr'
 import { athlete } from '@/lib/athlete'
 import { createScope } from '@/lib/scope'
@@ -38,18 +38,58 @@ describe('Profil → Zonen', () => {
   })
 
   it('LTHR-Modell: Zonen als Anteile der LTHR (Friel), ohne LTHR zurück auf HFmax', () => {
-    // The code path stays (hidden behind LTHR_ZONES_ENABLED until researched).
     expect(zonesFor({ hrMax: 195, hrRest: 60, lthr: 172, zoneModelUsed: 'lthr' }).map((z) => z.max)).toEqual([146, 155, 163, 172, 999])
     const noLt = resolveProfile({ hrMax: 195, zoneModel: 'lthr' })
     expect(noLt.zoneModelUsed).toBe('hrmax')
     expect(zonesFor(noLt)).toEqual(zonesFor(resolveProfile({ hrMax: 195 })))
   })
 
-  it('LTHR-Modell gesperrt: gespeichertes "lthr" ergibt HFmax-Zonen', () => {
-    expect(LTHR_ZONES_ENABLED).toBe(false)
+  it('LTHR-Modell freigeschaltet (hr-model.md §3): gespeichertes "lthr" mit LTHR ergibt Friel-Zonen', () => {
+    expect(LTHR_ZONES_ENABLED).toBe(true)
     const lt = resolveProfile({ hrMax: 195, lthr: 172, zoneModel: 'lthr' })
-    expect(lt.zoneModelUsed).toBe('hrmax')
-    expect(zonesFor(lt)).toEqual(zonesFor(resolveProfile({ hrMax: 195 })))
+    expect(lt.zoneModelUsed).toBe('lthr')
+    expect(lt.zonesSourceUsed).toBe('lthr')
+    expect(hrZones(lt).map((z) => z.max)).toEqual([146, 155, 163, 172, 999])
+    expect(validateProfile({ hrMax: 195, lthr: 172, zoneModel: 'lthr' })).toMatchObject({ ok: true, profile: { zoneModel: 'lthr', lthr: 172 } })
+    expect(validateProfile({ hrMax: 195, zoneModel: 'lthr' })).toMatchObject({ ok: false })
+  })
+
+  it('LTHR 170: Grenzen 145 / 153 / 162 / 170 (hr-model.md §7.6)', () => {
+    const z = zonesFor({ hrMax: 190, hrRest: 60, lthr: 170, zoneModelUsed: 'lthr' })
+    expect(z.map((x) => [x.min, x.max])).toEqual([[0, 145], [145, 153], [153, 162], [162, 170], [170, 999]])
+  })
+
+  it('jede LTHR 130–200: Grenzen = Friel-Anteil ± 0,5, L liegt in Z5, L − 1 in Z4 (hr-model.md §7.7)', () => {
+    const S = [0.85, 0.90, 0.95, 1.0]
+    for (let L = 130; L <= 200; L++) {
+      const z = zonesFor({ hrMax: 210, hrRest: 50, lthr: L, zoneModelUsed: 'lthr' })
+      for (let i = 0; i < 4; i++) expect(Math.abs(z[i].max - S[i] * L)).toBeLessThanOrEqual(0.5)
+      expect(z.findIndex((x) => L >= x.min && L < x.max)).toBe(4)
+      expect(z.findIndex((x) => L - 1 >= x.min && L - 1 < x.max)).toBe(3)
+    }
+  })
+
+  it('Renn-Grenzen bleiben im LTHR-Modell an der HFmax; Beispiel-HFmax bleibt als solche markiert (hr-model.md §3.3.2, §7.8)', () => {
+    const lt = resolveProfile({ lthr: 165, zoneModel: 'lthr' })
+    expect(lt.zoneModelUsed).toBe('lthr')
+    expect(raceHr(42.195, lt)).toEqual(raceHr(42.195, resolveProfile(null)))
+    expect(lt.hrMaxSource).toBe('default')
+    expect(describeHrMax(lt).source).toContain('Beispielwert')
+  })
+
+  it('LTHR/HFmax außerhalb 0,80–0,95 warnt, blockiert aber nicht (hr-model.md §3.3.4)', () => {
+    const ok = validateProfile({ hrMax: 190, lthr: 170, zoneModel: 'lthr' })
+    expect(ok).toMatchObject({ ok: true, warnings: [] })
+    const low = validateProfile({ hrMax: 190, lthr: 140, zoneModel: 'lthr' })
+    expect(low).toMatchObject({ ok: true, profile: { lthr: 140 } })
+    expect(low.ok && low.warnings[0]).toMatch(/74 %.*80–95 %/)
+    const high = validateProfile({ hrMax: 190, lthr: 185 })
+    expect(high.ok && high.warnings).toHaveLength(1)
+    expect(lthrWarnings(152, 190)).toEqual([])          // exactly 0.80
+    expect(lthrWarnings(180, 190)).toEqual([])          // 0.947
+    // without an own HFmax the effective one (age estimate) is the reference: age 40 → 180, LTHR 175 = 0.97
+    const est = validateProfile({ lthr: 175 }, 40)
+    expect(est.ok && est.warnings[0]).toContain('HFmax (180)')
   })
 
   it('"heute" in der Zeitzone des Profils', () => {
@@ -63,20 +103,19 @@ describe('Profil → Zonen', () => {
 describe('Profil-Formular', () => {
   it('leere Felder werden null (= Standard), gültige Werte gespeichert', () => {
     const r = validateProfile({ hrMax: '198', hrRest: '', lthr: null, pbTime: '3:05:30', easyPace: '5:15', timezone: 'Europe/Lisbon', zoneModel: '' })
-    expect(r).toEqual({ ok: true, profile: expect.objectContaining({ hrMax: 198, hrRest: null, lthr: null, zoneModel: null, pbTime: '3:05:30', easyPace: '5:15', timezone: 'Europe/Lisbon' }) })
+    expect(r).toEqual({ ok: true, warnings: [], profile: expect.objectContaining({ hrMax: 198, hrRest: null, lthr: null, zoneModel: null, pbTime: '3:05:30', easyPace: '5:15', timezone: 'Europe/Lisbon' }) })
   })
 
   // hr_max, hr_rest, lthr and pb_hr are integer columns: a decimal made Postgres reject the save (500).
   it('Pulswerte werden ganze Zahlen, Gewicht und VO2max behalten eine Nachkommastelle', () => {
     const r = validateProfile({ hrMax: 185.5, hrRest: '50.4', lthr: 160.5, pbHr: 170.2, weightKg: 70.25, vo2max: 55.55 })
-    expect(r).toEqual({ ok: true, profile: expect.objectContaining({ hrMax: 186, hrRest: 50, lthr: 161, pbHr: 170, weightKg: 70.3, vo2max: 55.6 }) })
+    expect(r).toEqual({ ok: true, warnings: [], profile: expect.objectContaining({ hrMax: 186, hrRest: 50, lthr: 161, pbHr: 170, weightKg: 70.3, vo2max: 55.6 }) })
   })
 
   it.each([
     [{ hrMax: 300 }, 'HFmax'],
     [{ hrMax: 130, hrRest: 100 }, 'Ruhepuls und HFmax'],
     [{ zoneModel: 'lthr' }, 'LTHR'],
-    [{ zoneModel: 'lthr', lthr: 170 }, 'noch nicht verfügbar'],
     [{ hrMax: 180, lthr: 185 }, 'LTHR muss unter'],
     [{ easyPace: '5:75' }, 'Lockeres Tempo'],
     [{ timezone: 'Nowhere/City' }, 'Zeitzone'],
