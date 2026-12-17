@@ -1,5 +1,6 @@
 import { cn } from '@/lib/utils'
 import type { RunType } from '@/lib/analytics/run-metrics'
+import { Pill, RUN_KIND } from '@/components/ui/surface'
 
 // Value at a percentile of a sorted copy — for axis ranges that ignore glitchy outliers.
 export function percentile(values: number[], p: number) {
@@ -18,22 +19,10 @@ export const fmtClock = (s: number) => {
 export const fmtNum = (n: number | null | undefined, digits = 0) =>
   n == null ? '–' : n.toLocaleString('de-DE', { minimumFractionDigits: digits, maximumFractionDigits: digits })
 
-const TONE: Record<RunType, string> = {
-  Locker: 'bg-teal-soft text-teal',
-  Regeneration: 'bg-teal-soft text-teal',
-  Tempo: 'bg-brand-soft text-brand',
-  Intervalle: 'bg-brand-soft text-brand',
-  Rennen: 'bg-brand text-white',
-  Longrun: 'bg-amber-50 text-amber-700',
-  Laufband: 'bg-secondary text-muted-foreground',
-}
-
+// Colour roles as on the Plan page (components/ui/surface.tsx): quality purple, long blue, easy teal.
 export function RunTypeTag({ type, className }: { type: RunType; className?: string }) {
-  return (
-    <span className={cn('inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap', TONE[type], className)}>
-      {type}
-    </span>
-  )
+  const k = RUN_KIND[type]
+  return <Pill color={k.text} bg={k.soft} className={className}>{type}</Pill>
 }
 
 export function Panel({ title, sub, children, className }: { title?: string; sub?: React.ReactNode; children: React.ReactNode; className?: string }) {
