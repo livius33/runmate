@@ -26,7 +26,7 @@ const btn = (on: boolean, danger = false) => cn('tap rounded-md px-2 py-1 text-x
   on ? (danger ? 'bg-brand text-white' : 'bg-foreground text-background') : 'text-muted-foreground hover:text-foreground')
 
 export function RunFeedback({ id, value, onSaved, title = 'Wie war’s?', className }: {
-  id: string; value: FeedbackValue; onSaved?: () => void; title?: string; className?: string
+  id: string; value: FeedbackValue; onSaved?: () => void; title?: string | null; className?: string
 }) {
   const [v, setV] = useState<FeedbackValue>(value)
   const [note, setNote] = useState(value.note ?? '')
@@ -46,8 +46,9 @@ export function RunFeedback({ id, value, onSaved, title = 'Wie war’s?', classN
 
   return (
     <div className={cn('flex flex-col gap-2', className)}>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-        <span className="text-sm font-medium">{title}</span>
+      {/* title null: the surrounding card already has the heading; the row then only shows the save state. */}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 empty:hidden">
+        {title && <span className="text-sm font-medium">{title}</span>}
         {m.isPending ? <span className="text-xs text-muted-foreground">Speichert…</span>
           : m.isError ? <span className="inline-flex items-center gap-1 text-xs text-brand"><AlertTriangle className="h-3.5 w-3.5" />{(m.error as Error).message}</span>
           : m.isSuccess ? <span className="inline-flex items-center gap-1 text-xs text-teal"><Check className="h-3.5 w-3.5" />Gespeichert</span> : null}

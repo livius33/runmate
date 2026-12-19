@@ -205,8 +205,8 @@ export default function RunPage({ params }: { params: Promise<{ id: string }> })
 
       <div className="grid gap-6 lg:grid-cols-12">
         <div className="lg:col-span-7"><RunInsights lines={insights} hasMetrics={!!m} /></div>
-        <Section title="Wie war's?" aside="fließt in „Plan anpassen“ ein" className="lg:col-span-5">
-          <RunFeedback id={run.id} value={data.feedback} onSaved={() => ['run-feedback', 'workshop'].forEach((key) => qc.invalidateQueries({ queryKey: [key] }))} />
+        <Section title="Wie war’s?" aside="fließt in „Plan anpassen“ ein" className="lg:col-span-5">
+          <RunFeedback id={run.id} value={data.feedback} title={null} onSaved={() => ['run-feedback', 'workshop'].forEach((key) => qc.invalidateQueries({ queryKey: [key] }))} />
         </Section>
       </div>
 
