@@ -45,9 +45,34 @@ describe('Rechtstexte', () => {
     }
   })
 
+  it('alle Angaben gesetzt: Impressum ohne Platzhalter, im Datenschutz fehlt nur noch Vercel', () => {
+    const set = { LEGAL_NAME: 'Muster', LEGAL_STREET: 'Musterweg 1', LEGAL_CITY: '12345 Musterstadt', LEGAL_EMAIL: 'kontakt@example.com',
+      LEGAL_PHONE: '+49 30 000000', LEGAL_AUTHORITY: 'Musterbehörde', LEGAL_SOURCE_URL: 'https://example.com/repo' }
+    const html = (p: keyof typeof pages) => renderToStaticMarkup(createElement(pages[p]))
+    try {
+      Object.assign(process.env, set)
+      expect(html('impressum')).not.toContain('PLATZHALTER')
+      expect(html('impressum')).not.toMatch(/Umsatzsteuer|Registereintrag/)
+      expect(html('datenschutz').match(/PLATZHALTER: [^\]]*/g)).toEqual([expect.stringContaining('Vercel-Protokolle'), expect.stringContaining('AVV abgeschlossen')])
+      process.env.LEGAL_VAT = 'DE000000000'
+      process.env.LEGAL_REGISTER = 'Amtsgericht Musterstadt, HRB 1'
+      expect(html('impressum')).toContain('<h2>Umsatzsteuer</h2><p>DE000000000</p>')
+      expect(html('impressum')).toContain('<h2>Registereintrag</h2><p>Amtsgericht Musterstadt, HRB 1</p>')
+    } finally {
+      for (const k of [...Object.keys(set), 'LEGAL_VAT', 'LEGAL_REGISTER']) delete process.env[k]
+    }
+  })
+
+  it('Paddle steht nur mit Abrechnung in Impressum und Datenschutz', () => {
+    const html = () => (['impressum', 'datenschutz'] as const).map((p) => renderToStaticMarkup(createElement(pages[p])))
+    for (const h of html()) expect(h).not.toMatch(/Paddle|Abonnement|laufendes Abo/)
+    process.env.BILLING_ENABLED = '1'
+    try { for (const h of html()) expect(h).toContain('Paddle') } finally { delete process.env.BILLING_ENABLED }
+  })
+
   it('Datenschutz nennt die Auftragsverarbeiter, Art. 9 und die Rechte', () => {
     const html = renderToStaticMarkup(createElement(pages.datenschutz))
-    for (const s of ['Vercel', 'Neon', 'Frankfurt', 'Clerk', 'Paddle', 'Garmin', 'Art. 9', 'Art. 20', 'Art. 77', 'widerrufen']) expect(html).toContain(s)
+    for (const s of ['Vercel', 'Neon', 'Frankfurt', 'Clerk', 'Garmin', 'Art. 9', 'Art. 20', 'Art. 77', 'widerrufen']) expect(html).toContain(s)
   })
 
   it('AGB: Testphase, Widerrufsbelehrung mit Muster-Formular, Kündigungsbutton, kein Medizinprodukt', () => {

@@ -1,16 +1,20 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { LegalPage, Op, Ph } from '@/components/legal/Template'
+import { billingEnabled } from '@/lib/billing/config'
 import { HEALTH_CONSENT_VERSION } from '@/lib/legal/consent-text'
 
 export const metadata: Metadata = { title: 'Datenschutzerklärung – runmate' }
 
 // Template (Phase 4): information under Art. 13 GDPR for the hosted runmate. Processors and regions as planned in
-// docs/LAUNCH-PLAN.md (Vercel fra1, Neon aws-eu-central-1, Clerk auth only, Paddle merchant of record). Transfer bases
-// and retention periods are placeholders until the DPAs are signed.
+// docs/LAUNCH-PLAN.md (Vercel fra1, Neon aws-eu-central-1, Clerk auth only, Paddle merchant of record, shown with billing
+// only). Checked 2026-12-19: Neon's contract partner is Databricks, whose DPA uses the SCCs; Clerk's DPA uses the DPF and
+// falls back to the SCCs; Neon Free keeps at most 6 hours of history (paid plans longer: change section 4 then).
+// Vercel stays a placeholder: its DPA names Pro and Enterprise only, so the text depends on the plan or host chosen.
 export default function DatenschutzPage() {
+  const billing = billingEnabled()
   return (
-    <LegalPage title="Datenschutzerklärung" updated="02.11.2026">
+    <LegalPage title="Datenschutzerklärung" updated="19.12.2026">
       <p>
         Diese Erklärung beschreibt, welche personenbezogenen Daten runmate verarbeitet, wofür, auf welcher Rechtsgrundlage und
         welche Rechte du hast. Sie gilt für die gehostete Version von runmate. Wer runmate selbst betreibt, ist für die
@@ -19,8 +23,7 @@ export default function DatenschutzPage() {
 
       <h2>1. Verantwortlicher</h2>
       <p>
-        <Op field="name">Name bzw. Firma</Op>, <Op field="address">Anschrift</Op>, E-Mail: <Op field="privacyEmail">Datenschutz-Kontaktadresse</Op>.<br />
-        <Ph>Datenschutzbeauftragter, falls benannt – sonst Satz entfernen</Ph>
+        <Op field="name">Name bzw. Firma</Op>, <Op field="address">Anschrift</Op>, E-Mail: <Op field="privacyEmail">Datenschutz-Kontaktadresse</Op>.
       </p>
 
       <h2>2. Was wir verarbeiten und warum</h2>
@@ -97,6 +100,7 @@ export default function DatenschutzPage() {
       </ul>
       <p>Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO, für Gesundheitswerte zusätzlich deine Einwilligung (2.4).</p>
 
+      {billing && <>
       <h3>2.6 Abo und Zahlung</h3>
       <p>
         Abos verkauft Paddle.com Market Limited (Judd House, 18–29 Mora Street, London EC1V 8BT, Vereinigtes Königreich) als
@@ -105,21 +109,23 @@ export default function DatenschutzPage() {
         Abo-Kennung, keine Zahlungsdaten. Das Bezahlfenster (Paddle.js) wird erst geladen, wenn du auf einen Kaufknopf
         tippst. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO. Die 30-tägige Testphase braucht keine Zahlungsdaten.
       </p>
+      </>}
 
       <h2>3. Empfänger und Auftragsverarbeiter</h2>
       <ul>
         <li><b>Vercel Inc.</b> (USA) – Hosting, Rechenzentrum Frankfurt (fra1). <Ph>AVV abgeschlossen am …; Grundlage der Übermittlung in die USA (EU-US Data Privacy Framework oder Standardvertragsklauseln)</Ph></li>
-        <li><b>Neon Inc.</b> (USA) – Datenbank, Speicherort Frankfurt (AWS eu-central-1). <Ph>AVV; Übermittlungsgrundlage</Ph></li>
-        <li><b>Clerk Inc.</b> (USA) – Anmeldung, nur Konto- und Anmeldedaten. <Ph>AVV; Übermittlungsgrundlage</Ph></li>
-        <li><b>Paddle.com Market Limited</b> (Vereinigtes Königreich) – Verkauf und Zahlung, eigene Verantwortung (2.6); für das Vereinigte Königreich besteht ein Angemessenheitsbeschluss der EU-Kommission.</li>
+        <li><b>Databricks, Inc.</b> (USA), Anbieter von Neon – Datenbank, Speicherort Frankfurt (AWS eu-central-1). Es gilt der Auftragsverarbeitungsvertrag von Databricks; Grundlage einer Übermittlung in die USA sind die Standardvertragsklauseln der EU-Kommission (Art. 46 Abs. 2 lit. c DSGVO).</li>
+        <li><b>Clerk Inc.</b> (USA) – Anmeldung, nur Konto- und Anmeldedaten. Es gilt der Auftragsverarbeitungsvertrag von Clerk; Grundlage der Übermittlung in die USA ist das EU-US Data Privacy Framework (Art. 45 DSGVO), hilfsweise die Standardvertragsklauseln der EU-Kommission.</li>
+        {billing && <li><b>Paddle.com Market Limited</b> (Vereinigtes Königreich) – Verkauf und Zahlung, eigene Verantwortung (2.6); für das Vereinigte Königreich besteht ein Angemessenheitsbeschluss der EU-Kommission.</li>}
       </ul>
       <p>Wir verkaufen keine Daten und geben sie nicht für Werbung weiter.</p>
 
       <h2>4. Speicherdauer</h2>
       <p>
         Deine Daten bleiben gespeichert, solange dein Konto besteht. Löschst du dein Konto (Einstellungen → Meine Daten),
-        löschen wir alle deine Daten sofort und kündigen ein laufendes Abo. Rechnungsdaten bewahrt Paddle nach den
-        gesetzlichen Fristen auf. <Ph>Löschfristen von Backups bei Neon (Point-in-Time-Recovery-Zeitraum)</Ph>
+        löschen wir alle deine Daten sofort{billing && ' und kündigen ein laufendes Abo. Rechnungsdaten bewahrt Paddle nach den gesetzlichen Fristen auf'}.
+        Im Änderungsverlauf der Datenbank, mit dem sich Fehler rückgängig machen lassen, können gelöschte Daten noch bis zu
+        6 Stunden enthalten sein.
       </p>
 
       <h2>5. Automatisierte Entscheidungen</h2>
