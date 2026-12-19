@@ -10,6 +10,8 @@ instance running first, follow **[SELF-HOST.md](SELF-HOST.md)**.
 |---|---|---|
 | `DATABASE_URL` | yes (not with Compose) | Neon/Postgres connection string; Docker Compose builds it from `POSTGRES_PASSWORD` |
 | `POSTGRES_PASSWORD` | Compose only | Password of the Compose Postgres (letters and digits) |
+| `COMPOSE_FILE` | public server | `docker-compose.yml:docker-compose.server.yml` adds HTTPS and daily backups to Compose ([SELF-HOST.md](SELF-HOST.md#on-a-public-server)) |
+| `REDIRECT_HOSTS` | no | With that setup: other names that lead to `APP_HOST`, comma-separated (e.g. `www.example.com`) |
 | `DATABASE_DRIVER` | no | `neon` or `pg` to override the driver guess (`*.neon.tech` → Neon HTTP, else node-postgres) |
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | yes | Clerk publishable key |
 | `CLERK_SECRET_KEY` | yes | Clerk secret key |

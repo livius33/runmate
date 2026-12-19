@@ -14,6 +14,13 @@ export function driverFor(url: string, override = process.env.DATABASE_DRIVER): 
   try { return new URL(url).hostname.endsWith('.neon.tech') ? 'neon' : 'pg' } catch { return 'pg' }
 }
 
+// A database restart ends the idle connections; without a listener that is an uncaught exception. The pool reconnects.
+function pgPool(url: string): Pool {
+  const pool = new Pool({ connectionString: url, max: 10 })
+  pool.on('error', (e: Error & { code?: string }) => console.error('[db] idle connection lost:', e.code ?? e.name))
+  return pool
+}
+
 // Connects on first use, not on import: `next build` loads every route module and must work without DATABASE_URL.
 let instance: DB | null = null
 function connect(): DB {
@@ -21,7 +28,7 @@ function connect(): DB {
     const url = process.env.DATABASE_URL
     if (!url) throw new Error('DATABASE_URL is not set (see .env.example)')
     // Both drivers share drizzle's query API; the app uses no transactions or batches, so one type covers both.
-    instance = driverFor(url) === 'neon' ? drizzle(neon(url), { schema }) : drizzlePg(new Pool({ connectionString: url, max: 10 }), { schema }) as unknown as DB
+    instance = driverFor(url) === 'neon' ? drizzle(neon(url), { schema }) : drizzlePg(pgPool(url), { schema }) as unknown as DB
   }
   return instance
 }
