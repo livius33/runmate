@@ -9,7 +9,7 @@ import { Theme } from '@astryxdesign/core/theme'
 import { LinkProvider } from '@astryxdesign/core/Link'
 import { runmateTheme } from '@/lib/ui/theme/runmate.js'
 
-const MARKETING = /^\/(en|preise|methoden(\/.*)?|warteliste)?$/
+const MARKETING = /^\/(en|preise|methoden(\/.*)?)?$/
 
 export function AstryxRoot({ children }: { children: React.ReactNode }) {
   const path = usePathname() ?? '/'

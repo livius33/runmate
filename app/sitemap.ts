@@ -3,7 +3,7 @@ import { methodCatalogue } from '@/lib/marketing/methods'
 import { abs, PAGES } from '@/lib/marketing/site'
 
 // Every public, indexable page (Phase 6): the landing and pricing pages in de/en (with their alternates), the
-// methodology pages and the legal pages. The app, the API and the waitlist status pages are not listed.
+// methodology pages and the legal pages. The app and the API are not listed.
 export const dynamic = 'force-static'
 
 export default function sitemap(): MetadataRoute.Sitemap {

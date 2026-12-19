@@ -1,4 +1,4 @@
-// AC-1 (12-04): /sign-up shows Clerk's sign-up once billing is live and leads to the waitlist before; the variable
+// AC-1 (12-04): /sign-up shows Clerk's sign-up once billing is live and leads to the landing page before; the variable
 // that tells Clerk where it lives is documented.
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
@@ -23,16 +23,16 @@ function types(node: unknown, out: unknown[] = []): unknown[] {
   return out
 }
 
-afterEach(() => { delete process.env.BILLING_ENABLED; delete process.env.ALLOWED_EMAILS; nav.to = null })
+afterEach(() => { delete process.env.BILLING_ENABLED; delete process.env.SIGN_UP_OPEN; delete process.env.ALLOWED_EMAILS; nav.to = null })
 
 describe('Registrierung /sign-up', () => {
-  it('Billing aus: weiter zur Warteliste, kein Clerk-Formular', () => {
+  it('geschlossen: weiter zur Startseite, kein Clerk-Formular', () => {
     expect(() => SignUpPage()).toThrow('NEXT_REDIRECT')
-    expect(nav.to).toBe('/#warteliste')
+    expect(nav.to).toBe('/')
   })
 
-  it('Billing an: Clerks Registrierung', () => {
-    process.env.BILLING_ENABLED = '1'
+  it.each(['BILLING_ENABLED', 'SIGN_UP_OPEN'])('%s: Clerks Registrierung', (name) => {
+    process.env[name] = '1'
     const tree = SignUpPage()
     expect(nav.to).toBeNull()
     expect(types(tree)).toContain(SignUp)

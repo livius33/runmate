@@ -14,7 +14,7 @@ instance running first, follow **[SELF-HOST.md](SELF-HOST.md)**.
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | yes | Clerk publishable key |
 | `CLERK_SECRET_KEY` | yes | Clerk secret key |
 | `NEXT_PUBLIC_CLERK_SIGN_IN_URL` | recommended | `/sign-in` |
-| `NEXT_PUBLIC_CLERK_SIGN_UP_URL` | recommended | `/sign-up` (open with `BILLING_ENABLED` or when `ALLOWED_EMAILS` is set, otherwise it leads to the waitlist) |
+| `NEXT_PUBLIC_CLERK_SIGN_UP_URL` | recommended | `/sign-up` (open with `BILLING_ENABLED`, `SIGN_UP_OPEN` or when `ALLOWED_EMAILS` is set, otherwise it leads to the landing page) |
 | `ALLOWED_EMAILS` | no | Comma-separated emails allowed to use the app; empty = any signed-in Clerk user. Setting it also opens `/sign-up` without `BILLING_ENABLED` (invite mode, stage A); accounts not on the list see a "not unlocked yet" page |
 | `COMP_EMAILS` | no | With `BILLING_ENABLED`: comma-separated emails with every Plus feature for free and no subscription (operator, testers); case-insensitive, only verified addresses count, a change applies with the next request |
 | `ENCRYPTION_KEY` | for Garmin | 32 random bytes (`openssl rand -base64 32`); encrypts each user's Garmin login and session at rest (AES-256-GCM). Changing it makes stored logins unreadable: users enter them again |
@@ -22,6 +22,7 @@ instance running first, follow **[SELF-HOST.md](SELF-HOST.md)**.
 | `APP_HOST` | no | Public host for calendar and Health links (e.g. `www.example.com`); default: the request host |
 | `CLERK_WEBHOOK_SECRET` | recommended | Signing secret of the Clerk webhook endpoint `/api/webhooks/clerk` (event `user.deleted` deletes the user's data) |
 | `BILLING_ENABLED` | hosted only | `1` turns on Free + Plus, the 30-day Plus trial and the Art. 9 consent prompt. Unset = self-host: every feature, no billing |
+| `SIGN_UP_OPEN` | no | `1` lets anyone create an account without billing: every feature is free, the landing page links to `/sign-up` and the health-data consent is asked. Remove `ALLOWED_EMAILS` too, otherwise the landing page stays closed. Read at build time: redeploy after a change |
 | `REQUIRE_HEALTH_CONSENT` | no | `1` asks for the health-data consent without billing (a self-hosted instance serving other people) |
 | `PADDLE_ENV` | with billing | `sandbox` or `production` |
 | `PADDLE_API_KEY` | with billing | Paddle API key (cancel, customer portal); server only |

@@ -3,9 +3,8 @@
 // both files (drizzle.config.ts).
 import { index, integer, pgTable, text } from 'drizzle-orm/pg-core'
 
-// Waitlist for the hosted version, until sign-up opens. Double opt-in: an entry counts once confirmed_at is set.
-// Only the SHA-256 of the confirm token is stored; the same token is the "leave" link afterwards. Unconfirmed entries
-// are purged after WAITLIST.confirmDays (lib/waitlist).
+// Former waitlist for the hosted version. Nothing writes to it any more; the daily cron deletes unconfirmed entries after
+// 7 days (lib/waitlist.ts). Drop the table once it is empty.
 export const waitlist = pgTable('waitlist', {
   email: text('email').primaryKey(),              // trimmed, lower case
   locale: text('locale').notNull(),               // 'de' | 'en' (language of the mails)

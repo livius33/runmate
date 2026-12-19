@@ -28,8 +28,9 @@ export const en: Dict = {
   cta: {
     trial: 'Try it for 30 days',
     trialNote: 'No card. After that it stays free – or continue with Plus for €9 a month.',
-    waitlist: 'Join the waitlist',
-    waitlistNote: 'The hosted version opens soon. We will email you once when it does.',
+    free: 'Start for free',
+    freeNote: 'No card. Every feature is free at the moment.',
+    closedNote: 'The hosted version opens to everyone soon. Until then you can run runmate yourself.',
     github: 'Code on GitHub',
     methods: 'See the methods',
   },
@@ -107,6 +108,7 @@ export const en: Dict = {
     perMonth: '/ month',
     perYear: '/ year',
     trial: '30 days with every Plus feature, no card. After that you continue for free. Plus is billed through Paddle; cancel any month.',
+    openNow: 'Every feature is free at the moment, including those of Plus. The prices only apply once Plus starts. Then you continue for free or with Plus.',
     selfHost: {
       name: 'Self-host',
       price: '€0',
@@ -164,21 +166,6 @@ export const en: Dict = {
   final: {
     title: 'Your next block starts Monday.',
     sub: 'Pick a method, enter your race, and runmate works out the weeks to the start line.',
-  },
-  waitlist: {
-    label: 'Email address',
-    placeholder: 'you@example.com',
-    submit: 'Join the waitlist',
-    privacy: 'You will get an email with a confirmation link (double opt-in). Without confirmation we delete the address after 7 days. More in the privacy policy (German).',
-    status: {
-      sent: { title: 'Almost there.', text: 'We sent you a confirmation link. You are on the list once you open it.' },
-      confirmed: { title: 'You are on the list.', text: 'We will email you when the hosted version opens. Every email has an unsubscribe link.' },
-      removed: { title: 'Removed.', text: 'Your address has been deleted.' },
-      invalid: { title: 'That did not work.', text: 'Please check the email address and try again.' },
-      expired: { title: 'This link has expired.', text: 'Confirmation links are valid for 7 days. Just sign up again.' },
-      error: { title: 'Not available right now.', text: 'The waitlist is unavailable at the moment. Please try again later.' },
-    },
-    back: 'Back to the home page',
   },
   footer: {
     tagline: 'Adaptive running plans built on real methodologies. Open source under AGPL-3.0.',

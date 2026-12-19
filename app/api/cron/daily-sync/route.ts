@@ -4,6 +4,7 @@ import { usersToSync } from '@/lib/sources/registry'
 import { runAsUser } from '@/lib/server/scope'
 import { cronUnauthorized } from '@/lib/server/cron-auth'
 import { intakeAllowed } from '@/lib/legal/intake'
+import { purgeWaitlist } from '@/lib/waitlist'
 
 export const runtime = 'nodejs'
 export const maxDuration = 60
@@ -18,6 +19,8 @@ export async function GET(req: NextRequest) {
   if (unauthorized) return unauthorized
 
   const started = Date.now()
+  // Housekeeping first; a failure must not stop the sync.
+  await purgeWaitlist().catch(() => console.error('[cron/daily-sync] waitlist purge failed'))
   const users = await usersToSync()
   let ok = 0, failed = 0, skipped = 0, inactive = 0
   for (let i = 0; i < users.length; i += BATCH) {

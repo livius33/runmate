@@ -3,7 +3,6 @@
 // Content-Length over it is refused before anything is read, a stream that runs past it is cancelled.
 import { NextResponse } from 'next/server'
 
-export const WAITLIST_BODY_BYTES = 8 * 1024                // email, locale, honeypot
 export const HEALTH_BODY_BYTES = 1024 * 1024               // one day of Apple Health values and up to 200 workouts
 export const JSON_BODY_BYTES = 256 * 1024                  // every other JSON body of a signed-in route (12-06)
 

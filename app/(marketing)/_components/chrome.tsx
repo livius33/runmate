@@ -1,10 +1,9 @@
-// Header, footer, CTAs and the waitlist form of the marketing pages (Phase 6). Server components; the waitlist is a
-// plain HTML form (works without JS). Analytics events ride on data-track attributes (see Analytics).
+// Header, footer and CTAs of the marketing pages (Phase 6). Server components. Analytics events ride on data-track attributes (see Analytics).
 import Link from 'next/link'
 import { Logo } from '@/components/Logo'
 import { DISCLAIMER_TEXT } from '@/components/legal/Disclaimer'
 import type { Dict } from '@/lib/i18n'
-import { repoUrl, publicSignUp, SIGN_UP_PATH } from '@/lib/marketing/site'
+import { repoUrl, signUpState, SIGN_UP_PATH } from '@/lib/marketing/site'
 import { cn } from '@/lib/utils'
 
 const home = (t: Dict) => (t.locale === 'en' ? '/en' : '/')
@@ -39,13 +38,12 @@ export function Header({ t }: { t: Dict }) {
 
 const btn = 'inline-flex items-center justify-center rounded-full font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background'
 
-// Trial (billing live) or waitlist (until then). The waitlist CTA jumps to the form at the end of the landing page.
+// Trial (billing live) or a free account (SIGN_UP_OPEN). Nothing while sign-up is closed (signUpState).
 export function PrimaryCta({ t, size = 'md', className }: { t: Dict; size?: 'sm' | 'md'; className?: string }) {
-  const open = publicSignUp()
+  const state = signUpState()
+  if (state === 'closed') return null
   const cls = cn(btn, 'bg-brand text-white hover:bg-brand/90', size === 'sm' ? 'h-9 px-4 text-sm' : 'h-12 px-6 text-[15px]', className)
-  return open
-    ? <Link href={SIGN_UP_PATH} data-track="cta_trial" className={cls}>{t.cta.trial}</Link>
-    : <a href={`${home(t)}#warteliste`} data-track="cta_waitlist" className={cls}>{t.cta.waitlist}</a>
+  return <Link href={SIGN_UP_PATH} data-track={`cta_${state}`} className={cls}>{state === 'trial' ? t.cta.trial : t.cta.free}</Link>
 }
 
 export function SecondaryCta({ t, className }: { t: Dict; className?: string }) {
@@ -56,25 +54,15 @@ export function SecondaryCta({ t, className }: { t: Dict; className?: string }) 
     : <Link href="/methoden" className={cls}>{t.cta.methods}</Link>
 }
 
-export const ctaNote = (t: Dict) => (publicSignUp() ? t.cta.trialNote : t.cta.waitlistNote)
+export const ctaNote = (t: Dict) => ({ trial: t.cta.trialNote, free: t.cta.freeNote, closed: t.cta.closedNote })[signUpState()]
 
-export function WaitlistForm({ t, className }: { t: Dict; className?: string }) {
-  if (publicSignUp()) return <div className={className}><PrimaryCta t={t} /></div>
+// The closing call to action. Closed: where to go instead, and no form, so no address is collected that nobody writes to.
+export function SignUpCta({ t, className }: { t: Dict; className?: string }) {
   return (
-    <form id="warteliste" action="/api/waitlist" method="post" className={cn('grid max-w-md gap-2 scroll-mt-24', className)}>
-      <input type="hidden" name="locale" value={t.locale} />
-      {/* Honeypot: people never see or fill it */}
-      <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
-        <label>Website<input type="text" name="website" tabIndex={-1} autoComplete="off" /></label>
-      </div>
-      <label htmlFor="wl-email" className="text-sm font-medium">{t.waitlist.label}</label>
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <input id="wl-email" name="email" type="email" required maxLength={254} autoComplete="email" placeholder={t.waitlist.placeholder}
-          className="h-12 min-w-0 flex-1 rounded-full border border-input bg-card px-5 text-[15px] placeholder:text-muted-foreground/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
-        <button type="submit" data-track="waitlist_submit" className={cn(btn, 'h-12 bg-brand px-6 text-[15px] text-white hover:bg-brand/90')}>{t.waitlist.submit}</button>
-      </div>
-      <p className="text-xs leading-relaxed text-muted-foreground">{t.waitlist.privacy}</p>
-    </form>
+    <div className={className}>
+      {signUpState() === 'closed' ? <SecondaryCta t={t} /> : <PrimaryCta t={t} />}
+      <p className="mt-4 max-w-[46ch] text-sm text-muted-foreground">{ctaNote(t)}</p>
+    </div>
   )
 }
 

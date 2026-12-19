@@ -27,8 +27,9 @@ export const de = {
   cta: {
     trial: '30 Tage testen',
     trialNote: 'Ohne Karte. Danach kostenlos weiter – oder mit Plus für 9 € im Monat.',
-    waitlist: 'Auf die Warteliste',
-    waitlistNote: 'Die gehostete Version startet bald. Wir schreiben dir einmal, wenn es losgeht.',
+    free: 'Kostenlos starten',
+    freeNote: 'Ohne Karte. Im Moment sind alle Funktionen kostenlos.',
+    closedNote: 'Die gehostete Version öffnet bald für alle. Bis dahin kannst du runmate selbst betreiben.',
     github: 'Code auf GitHub',
     methods: 'Methoden ansehen',
   },
@@ -106,6 +107,7 @@ export const de = {
     perMonth: '/ Monat',
     perYear: '/ Jahr',
     trial: '30 Tage alle Plus-Funktionen, ohne Karte. Danach geht es kostenlos weiter. Plus wird über Paddle abgerechnet und ist monatlich kündbar.',
+    openNow: 'Im Moment sind alle Funktionen kostenlos, auch die von Plus. Die Preise gelten erst, wenn Plus startet. Dann geht es für dich kostenlos weiter oder mit Plus.',
     selfHost: {
       name: 'Selbst hosten',
       price: '0 €',
@@ -163,21 +165,6 @@ export const de = {
   final: {
     title: 'Dein nächster Block beginnt Montag.',
     sub: 'Wähl eine Methode, trag dein Rennen ein, und runmate rechnet dir die Wochen bis zur Startlinie.',
-  },
-  waitlist: {
-    label: 'E-Mail-Adresse',
-    placeholder: 'du@beispiel.de',
-    submit: 'Auf die Warteliste',
-    privacy: 'Du bekommst eine Mail mit einem Bestätigungslink (Double-Opt-in). Ohne Bestätigung löschen wir die Adresse nach 7 Tagen. Mehr in der Datenschutzerklärung.',
-    status: {
-      sent: { title: 'Fast geschafft.', text: 'Wir haben dir einen Bestätigungslink geschickt. Erst wenn du ihn öffnest, stehst du auf der Liste.' },
-      confirmed: { title: 'Du stehst auf der Liste.', text: 'Wir schreiben dir, sobald die gehostete Version startet. Abmelden geht über den Link in jeder Mail.' },
-      removed: { title: 'Ausgetragen.', text: 'Deine Adresse ist gelöscht.' },
-      invalid: { title: 'Das hat nicht geklappt.', text: 'Bitte prüf die E-Mail-Adresse und versuch es noch einmal.' },
-      expired: { title: 'Der Link ist abgelaufen.', text: 'Bestätigungslinks gelten 7 Tage. Trag dich einfach noch einmal ein.' },
-      error: { title: 'Gerade nicht erreichbar.', text: 'Die Warteliste ist im Moment nicht verfügbar. Bitte versuch es später noch einmal.' },
-    },
-    back: 'Zur Startseite',
   },
   footer: {
     tagline: 'Adaptive Laufpläne nach echten Methoden. Open Source unter AGPL-3.0.',

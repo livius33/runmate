@@ -5,7 +5,7 @@ import path from 'node:path'
 import type { Dict } from '@/lib/i18n'
 import { methodCatalogue } from '@/lib/marketing/methods'
 import { cn } from '@/lib/utils'
-import { Footer, Header, PrimaryCta, SecondaryCta, WaitlistForm, ctaNote } from './chrome'
+import { Footer, Header, PrimaryCta, SecondaryCta, SignUpCta, ctaNote } from './chrome'
 import { Analytics, CourseLine, Faq, JsonLd, MethodTabs, Pricing } from './sections'
 import {
   BlockPanel, ChangesPanel, FatiguePanel, Frame, LongRunPanel, PausePanel, RaceWeekPanel, ReviewPanel, SplitsPanel,
@@ -178,7 +178,7 @@ export function Landing({ t }: { t: Dict }) {
           <div className="lg:col-span-6">
             <h2 className={H2}>{t.final.title}</h2>
             <p className={SUB}>{t.final.sub}</p>
-            <WaitlistForm t={t} className="mt-8" />
+            <SignUpCta t={t} className="mt-8" />
           </div>
           <Frame tone="teal" className="lg:col-span-6">
             <div lang="de" className="overflow-x-auto"><div className="min-w-[340px]"><WeekPanel days={WEEK_DONE} done={WEEK_DONE.reduce((a, d) => a + (d.run ?? 0), 0)} animate={false} /></div></div>
@@ -208,7 +208,7 @@ export function PricingPage({ t }: { t: Dict }) {
             <div className="lg:col-span-8"><Faq t={t} /></div>
           </div>
         </Section>
-        <Section><WaitlistForm t={t} /></Section>
+        <Section><SignUpCta t={t} /></Section>
       </main>
       <Footer t={t} />
       <Analytics />

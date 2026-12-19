@@ -2,20 +2,23 @@
 // GET /api/billing (client token, environment, price ids), never the API key or the webhook secret.
 import type { Interval, Tier } from './entitlements'
 
+const on = (name: string) => ['1', 'true', 'yes'].includes((process.env[name] ?? '').trim().toLowerCase())
+
 // Off unless set: a self-hosted install has no prices, no trial, no Paddle and every feature (lib/billing/entitlements.ts).
 export function billingEnabled(): boolean {
-  const v = (process.env.BILLING_ENABLED ?? '').trim().toLowerCase()
-  return v === '1' || v === 'true' || v === 'yes'
+  return on('BILLING_ENABLED')
 }
+
+// SIGN_UP_OPEN: anyone may create an account although billing is off; every feature is free then.
+export const signUpOpen = () => on('SIGN_UP_OPEN')
 
 // COMP_EMAILS: raw comma-separated list of accounts with free Plus (isCompEmail in lib/billing/entitlements.ts). Read on
 // every request, so a change takes effect with the next one.
 export const compEmailsRaw = () => process.env.COMP_EMAILS ?? ''
 
-// Art. 9 consent is asked on hosted instances (billing on) or when a self-hoster serving others turns it on.
+// Art. 9 consent is asked on hosted instances (billing on, or sign-up open to everyone) or when a self-hoster serving others turns it on.
 export function healthConsentRequired(): boolean {
-  const v = (process.env.REQUIRE_HEALTH_CONSENT ?? '').trim().toLowerCase()
-  return billingEnabled() || v === '1' || v === 'true'
+  return billingEnabled() || signUpOpen() || on('REQUIRE_HEALTH_CONSENT')
 }
 
 export type PaddleEnv = 'sandbox' | 'production'
