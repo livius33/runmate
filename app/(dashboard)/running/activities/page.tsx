@@ -231,9 +231,9 @@ export default function RunsPage() {
               <thead>
                 <tr className="border-b border-border text-left text-xs text-muted-foreground">
                   {COLUMNS.map((c, i) => (
-                    <th key={c.label} className={cx('py-3 font-medium whitespace-nowrap', i === 0 ? 'pl-6 pr-3' : 'px-3', i === COLUMNS.length - 1 && 'pr-6', c.align === 'right' && 'text-right')}>
+                    <th key={c.label} aria-sort={c.key && sort.key === c.key ? (sort.dir === 1 ? 'ascending' : 'descending') : undefined} className={cx('py-3 font-medium whitespace-nowrap', i === 0 ? 'pl-6 pr-3' : 'px-3', i === COLUMNS.length - 1 && 'pr-6', c.align === 'right' && 'text-right')}>
                       {c.key ? (
-                        <button onClick={() => toggleSort(c.key!)} aria-sort={sort.key === c.key ? (sort.dir === 1 ? 'ascending' : 'descending') : undefined}
+                        <button onClick={() => toggleSort(c.key!)}
                           className={cx('inline-flex items-center gap-1 hover:text-foreground', sort.key === c.key && 'text-foreground')}>
                           {c.label}
                           {sort.key === c.key && (sort.dir === 1 ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />)}
