@@ -8,9 +8,11 @@ this repo, a chat or an issue.
 
 **Stage A — live without billing.** `BILLING_ENABLED` unset: every account has every feature, no prices are shown
 in the app. Set `REQUIRE_HEALTH_CONSENT=1` (the Art. 9 consent is asked anyway) and, while the circle is small,
-`ALLOWED_EMAILS`. The landing page's button is the waitlist until billing is on; people you invite sign up at `/sign-up` (open while `ALLOWED_EMAILS` is set; the landing page keeps the waitlist) and sign in at
-`/sign-in`. Needs: steps 1–5, Impressum and Datenschutz filled, **and a decision on the waitlist** (step 8): today it
-promises a confirmation mail that nobody sends.
+`ALLOWED_EMAILS`: invited people sign up at `/sign-up`, and the landing page says that sign-up is not open yet. Needs:
+steps 1–5, Impressum and Datenschutz filled.
+
+**Open to everyone, still free.** Fill Impressum and Datenschutz first. Then set `SIGN_UP_OPEN=1`, remove
+`ALLOWED_EMAILS` and redeploy (the landing page reads both at build time). The landing page then links to `/sign-up`.
 
 **Stage B — Free + Plus.** `BILLING_ENABLED=1` once the business is registered, Paddle has verified the account
 and the AGB are filled. Needs: step 6 and the remaining legal placeholders. Existing accounts start their 30 days
@@ -45,14 +47,15 @@ the daily sync at 06:00 UTC and, with billing on, the reconciliation with Paddle
 | `DATABASE_URL` | Neon connection string (pooled) | A |
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` | Clerk production instance | A |
 | `NEXT_PUBLIC_CLERK_SIGN_IN_URL` | `/sign-in` | A |
-| `NEXT_PUBLIC_CLERK_SIGN_UP_URL` | `/sign-up` (leads to the waitlist until `BILLING_ENABLED` is set) | A |
+| `NEXT_PUBLIC_CLERK_SIGN_UP_URL` | `/sign-up` (leads to the landing page until `ALLOWED_EMAILS`, `SIGN_UP_OPEN` or `BILLING_ENABLED` is set) | A |
 | `CLERK_WEBHOOK_SECRET` | from step 2 | A |
 | `ENCRYPTION_KEY` | `openssl rand -base64 32` — new, never reused from another project; losing it makes stored Garmin logins unreadable | A |
 | `CRON_SECRET` | `openssl rand -hex 32` | A |
 | `APP_HOST` | `runmate.dev` (also pins Clerk's authorized parties and refuses cross-site writes to signed-in routes) | A |
 | `NEXT_PUBLIC_SITE_URL` | `https://runmate.dev` | A |
 | `REQUIRE_HEALTH_CONSENT` | `1` | A (not needed in B) |
-| `ALLOWED_EMAILS` | comma-separated, while the instance is invite-only; opens `/sign-up` for invited addresses in stage A; unset = waitlist (A) or anyone (B) | A, optional |
+| `ALLOWED_EMAILS` | comma-separated, while the instance is invite-only; opens `/sign-up` for invited addresses in stage A; unset = anyone with an account | A, optional |
+| `SIGN_UP_OPEN` | `1` opens sign-up to everyone without billing; remove `ALLOWED_EMAILS` at the same time | when opening |
 | `NEXT_PUBLIC_REPO_URL` | `https://github.com/livius33/runmate` once the repo is public | with go-public |
 | `NEXT_PUBLIC_VERCEL_ANALYTICS` | `1` for cookieless analytics on the marketing pages | optional |
 | `BILLING_ENABLED` | `1` | B |
@@ -119,10 +122,6 @@ with their transfer basis, Neon's backup retention, the liability clause (have i
 
 ## 8 · Not wired yet
 
-- **Waitlist mail.** `lib/waitlist/index.ts` → `pendingMailer` sends nothing in production, while the page says "Wir
-  haben dir einen Bestätigungslink geschickt". Before the landing page is public either a mail provider (EU) is wired
-  as `WaitlistMailer`, or sign-up opens without billing (`publicSignUp()` in `lib/marketing/site.ts`, with a note that
-  fits a version without prices). Until then keep the landing page off the public domain or go straight to stage B.
 - Retention of idle Free accounts (reminder after 12 months, deletion 30 days later) needs a mailer; until one exists
   the cron is not scheduled and nothing is deleted (`README.md` → Retention).
 - **Cancellation mail.** A request through `/kuendigen` is not yet confirmed by e-mail to the account's address

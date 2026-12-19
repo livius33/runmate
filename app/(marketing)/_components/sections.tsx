@@ -6,7 +6,7 @@ import { TypeTag } from '@/components/plan/ui'
 import type { Dict } from '@/lib/i18n'
 import type { MethodEntry, SampleWeek } from '@/lib/marketing/methods'
 import { portoCourse } from '@/lib/marketing/course'
-import { abs, analyticsEnabled, repoUrl } from '@/lib/marketing/site'
+import { abs, analyticsEnabled, repoUrl, signUpState } from '@/lib/marketing/site'
 import { cn } from '@/lib/utils'
 import { PrimaryCta } from './chrome'
 
@@ -123,7 +123,7 @@ export function Pricing({ t }: { t: Dict }) {
             <Points items={p.plus.points} />
           </div>
           <div className="grid gap-3 border-t border-border pt-5 sm:col-span-2 sm:grid-cols-[1fr_auto] sm:items-center">
-            <p className="text-sm text-muted-foreground">{p.trial} {p.always}</p>
+            <p className="text-sm text-muted-foreground">{signUpState() === 'trial' ? p.trial : p.openNow} {p.always}</p>
             <PrimaryCta t={t} />
           </div>
         </div>

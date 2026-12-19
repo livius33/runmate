@@ -1,6 +1,6 @@
 // Site-wide settings of the marketing pages (Phase 6), read at build time (the pages are static).
 import type { Metadata } from 'next'
-import { billingEnabled } from '@/lib/billing/config'
+import { billingEnabled, signUpOpen } from '@/lib/billing/config'
 import type { Locale } from '@/lib/i18n'
 
 const clean = (v: string | undefined) => v?.trim().replace(/\/$/, '') || null
@@ -11,12 +11,16 @@ export const siteUrl = () => clean(process.env.NEXT_PUBLIC_SITE_URL) ?? 'https:/
 export const repoUrl = () => clean(process.env.NEXT_PUBLIC_REPO_URL)
 // Cookieless Vercel Web Analytics, only when asked for.
 export const analyticsEnabled = () => ['1', 'true'].includes((process.env.NEXT_PUBLIC_VERCEL_ANALYTICS ?? '').trim().toLowerCase())
-// Marketing CTAs: until billing is live the CTA is the waitlist; with BILLING_ENABLED it is the Clerk sign-up (trial starts there).
-// Invite mode (ALLOWED_EMAILS) opens only the /sign-up page itself (lib/server/invite.ts), never the public CTAs.
-export const publicSignUp = () => billingEnabled()
+// What the marketing pages offer. 'trial': billing is live, sign-up starts 30 days of Plus. 'free': SIGN_UP_OPEN without
+// billing, everything is free. 'closed': no public sign-up, the pages say so and collect nothing. With ALLOWED_EMAILS a
+// stranger's account would not get in, so SIGN_UP_OPEN stays 'closed' until the list is removed; the /sign-up page itself
+// is open for invited people (lib/server/invite.ts).
+export type SignUpState = 'trial' | 'free' | 'closed'
+export function signUpState(): SignUpState {
+  if (billingEnabled()) return 'trial'
+  return signUpOpen() && !(process.env.ALLOWED_EMAILS ?? '').replace(/[\s,]/g, '') ? 'free' : 'closed'
+}
 export const SIGN_UP_PATH = '/sign-up'
-// The waitlist form at the end of the landing page (/warteliste itself has no page, only its status pages).
-export const WAITLIST_PATH = '/#warteliste'
 
 export const abs = (path: string) => `${siteUrl()}${path}`
 

@@ -1,12 +1,13 @@
-// Invite mode: ALLOWED_EMAILS opens the /sign-up page without billing; the marketing CTAs follow billing only.
+// Who may sign up: ALLOWED_EMAILS opens only the /sign-up page (invite mode), SIGN_UP_OPEN everything without billing.
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@clerk/nextjs/server', () => ({ clerkClient: vi.fn() }))
 
 const { signUpPageOpen, inviteMode } = await import('@/lib/server/invite')
-const { publicSignUp } = await import('@/lib/marketing/site')
+const { signUpState } = await import('@/lib/marketing/site')
+const { healthConsentRequired } = await import('@/lib/billing/config')
 
-afterEach(() => { delete process.env.BILLING_ENABLED; delete process.env.ALLOWED_EMAILS })
+afterEach(() => { delete process.env.BILLING_ENABLED; delete process.env.SIGN_UP_OPEN; delete process.env.ALLOWED_EMAILS })
 
 const set = (billing: boolean, list: string) => {
   if (billing) process.env.BILLING_ENABLED = '1'
@@ -31,13 +32,25 @@ describe('signUpPageOpen', () => {
   })
 })
 
-describe('publicSignUp (Marketing)', () => {
-  it('bleibt bei der Warteliste, solange Billing aus ist, auch im Einladungsmodus', () => {
-    set(false, 'a@example.com')
-    expect(publicSignUp()).toBe(false)
+describe('signUpState (Marketing)', () => {
+  it.each([
+    [false, false, '', 'closed'],
+    [false, false, 'a@example.com', 'closed'],
+    [false, true, '', 'free'],
+    [false, true, ' , ', 'free'],
+    [false, true, 'a@example.com', 'closed'],
+    [true, false, '', 'trial'],
+    [true, true, '', 'trial'],
+  ])('Billing %s, offen %s, Liste "%s" -> %s', (billing, open, list, state) => {
+    set(billing, list)
+    if (open) process.env.SIGN_UP_OPEN = '1'
+    expect(signUpState()).toBe(state)
   })
-  it('öffnet mit Billing', () => {
-    set(true, '')
-    expect(publicSignUp()).toBe(true)
+
+  it('offen für alle: /sign-up ist offen und die Einwilligung für Gesundheitsdaten Pflicht', () => {
+    expect(healthConsentRequired()).toBe(false)
+    process.env.SIGN_UP_OPEN = '1'
+    expect(signUpPageOpen()).toBe(true)
+    expect(healthConsentRequired()).toBe(true)
   })
 })

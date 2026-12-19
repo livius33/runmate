@@ -25,7 +25,7 @@ describe('Landing page', () => {
   it('alle Abschnitte des Plans, auf Deutsch', () => {
     const html = render()
     for (const s of [de.hero.line1, de.hero.line2, de.open.title, de.how.title, de.methods.title, de.engine.title, de.insights.title, de.race.title, de.pricing.title, de.faq.title, de.final.title]) expect(html).toContain(text(s))
-    for (const id of ['id="methoden"', 'id="anpassung"', 'id="preise"', 'id="faq"', 'id="warteliste"']) expect(html).toContain(id)
+    for (const id of ['id="methoden"', 'id="anpassung"', 'id="preise"', 'id="faq"']) expect(html).toContain(id)
     expect(html).toContain(text(DISCLAIMER_TEXT))
     expect(html).toContain('Beispieldaten')
     for (const p of ['/impressum', '/datenschutz', '/agb', '/kuendigen']) expect(html).toContain(`href="${p}"`)
@@ -47,16 +47,32 @@ describe('Landing page', () => {
     expect(data.offers.map((o: { name: string }) => o.name).slice(1)).toEqual(['runmate Free', 'runmate Plus', 'runmate Plus'])
   })
 
-  it('ohne Abrechnung: Warteliste als Formular; mit BILLING_ENABLED: Link zur Anmeldung, kein Formular', () => {
-    const off = render()
-    expect(off).toContain('action="/api/waitlist"')
-    expect(off).toContain('name="website"')
-    expect(off).not.toContain('href="/sign-up"')
+  it('geschlossen: kein Formular, kein Link zur Anmeldung, kein Versprechen einer Mail', () => {
+    for (const [t, html] of [[de, render()], [en, render(en)]] as const) {
+      expect(html).toContain(text(t.cta.closedNote))
+      expect(html).not.toMatch(/<form|type="email"|href="\/sign-up"|warteliste|waitlist/i)
+    }
+  })
+
+  it('SIGN_UP_OPEN: kostenlos starten, alles frei, keine Testphase', () => {
+    vi.stubEnv('SIGN_UP_OPEN', '1')
+    const html = render()
+    expect(html).toContain('href="/sign-up"')
+    for (const s of [de.cta.free, de.cta.freeNote, de.pricing.openNow]) expect(html).toContain(text(s))
+    for (const s of [de.cta.trial, de.pricing.trial]) expect(html).not.toContain(text(s))
+  })
+
+  it('SIGN_UP_OPEN mit ALLOWED_EMAILS: bleibt geschlossen (Fremde kämen nicht hinein)', () => {
+    vi.stubEnv('SIGN_UP_OPEN', '1')
+    vi.stubEnv('ALLOWED_EMAILS', 'a@example.com')
+    expect(render()).not.toContain('href="/sign-up"')
+  })
+
+  it('BILLING_ENABLED: 30 Tage testen', () => {
     vi.stubEnv('BILLING_ENABLED', '1')
-    const on = render()
-    expect(on).toContain('href="/sign-up"')
-    expect(on).not.toContain('action="/api/waitlist"')
-    expect(on).toContain(text(de.cta.trial))
+    const html = render()
+    expect(html).toContain('href="/sign-up"')
+    for (const s of [de.cta.trial, de.pricing.trial]) expect(html).toContain(text(s))
   })
 
   it('keine GitHub-Links und keine Sterne, solange kein Repo gesetzt ist; mit Repo der Link', () => {
@@ -68,9 +84,10 @@ describe('Landing page', () => {
   it('Analytics nur mit NEXT_PUBLIC_VERCEL_ANALYTICS, cookielos über das Vercel-Skript', () => {
     expect(render()).not.toContain('/_vercel/insights/script.js')
     vi.stubEnv('NEXT_PUBLIC_VERCEL_ANALYTICS', '1')
+    vi.stubEnv('SIGN_UP_OPEN', '1')
     const html = render()
     expect(html).toContain('/_vercel/insights/script.js')
-    expect(html).toContain('data-track="cta_waitlist"')
+    expect(html).toContain('data-track="cta_free"')
   })
 
   it('Marketing-Code lädt weder Clerk noch React Query und ist statisch', () => {
@@ -85,7 +102,7 @@ describe('Landing page', () => {
 
   it('öffentlich in der Middleware; angemeldet geht / zu /plan', () => {
     const mw = src('middleware.ts')
-    for (const p of ['/', '/en(.*)', '/preise', '/methoden(.*)', '/warteliste(.*)', '/api/waitlist(.*)', '/sitemap.xml', '/robots.txt', '/opengraph-image(.*)', '/demo(.*)', '/sign-up(.*)']) expect(mw).toContain(`'${p}'`)
+    for (const p of ['/', '/en(.*)', '/preise', '/methoden(.*)', '/sitemap.xml', '/robots.txt', '/opengraph-image(.*)', '/demo(.*)', '/sign-up(.*)']) expect(mw).toContain(`'${p}'`)
     expect(mw).toMatch(/pathname === '\/'[\s\S]{0,200}new URL\('\/plan'/)
   })
 

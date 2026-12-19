@@ -1,7 +1,7 @@
-// AC-6 (12-04): /api/waitlist and /api/health/:token (and /api/import) stop reading a body at their byte limit and
+// AC-6 (12-04): /api/health/:token and /api/import stop reading a body at their byte limit and
 // answer 413.
 import { afterAll, describe, expect, it, vi } from 'vitest'
-import { HEALTH_BODY_BYTES, WAITLIST_BODY_BYTES, readBody, readJson } from '@/lib/server/body'
+import { HEALTH_BODY_BYTES, readBody, readJson } from '@/lib/server/body'
 import { MAX_IMPORT_BODY_BYTES } from '@/lib/sources/file'
 import { useFakeDb } from '../scope/fake-db'
 
@@ -44,17 +44,6 @@ describe('readBody', () => {
 })
 
 describe('Routen', () => {
-  it('Warteliste: über 8 KB → 413; ein normales Formular wie bisher', async () => {
-    const { POST } = await import('@/app/api/waitlist/route')
-    const big = new URLSearchParams({ email: 'a@example.com', website: 'x'.repeat(WAITLIST_BODY_BYTES) }).toString()
-    const form = { 'content-type': 'application/x-www-form-urlencoded' }
-    expect((await POST(post('https://runmate.test/api/waitlist', big, form))).status).toBe(413)
-    const { body } = streamed(100, 1024)
-    expect((await POST(post('https://runmate.test/api/waitlist', body, form))).status).toBe(413)
-    const ok = await POST(post('https://runmate.test/api/waitlist', 'email=a%40example.com&locale=de', form))
-    expect(ok.status).toBe(303)                                 // no DATABASE_URL here: the status page "error"
-  })
-
   it('Apple-Health-Link: über 1 MB → 413, nichts geschrieben; kleiner Body wird geprüft wie bisher', async () => {
     const { POST } = await import('@/app/api/health/[token]/route')
     const params = { params: Promise.resolve({ token: 'a'.repeat(32) }) }
