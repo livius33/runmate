@@ -19,8 +19,7 @@ services:
 
   # One-shot: applies drizzle/*.sql that are not applied yet, then exits. Runs on every `up`.
   migrate:
-    build: { context: ., target: builder }
-    command: ["npx", "drizzle-kit", "migrate"]
+    build: { context: ., target: migrate }
     environment:
       DATABASE_URL: postgres://runmate:${POSTGRES_PASSWORD}@db:5432/runmate
     depends_on:
@@ -32,8 +31,25 @@ services:
       args:
         NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY:-}
         NEXT_PUBLIC_CLERK_SIGN_IN_URL: ${NEXT_PUBLIC_CLERK_SIGN_IN_URL:-/sign-in}
+        NEXT_PUBLIC_CLERK_SIGN_UP_URL: ${NEXT_PUBLIC_CLERK_SIGN_UP_URL:-/sign-up}
         NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-}
         NEXT_PUBLIC_REPO_URL: ${NEXT_PUBLIC_REPO_URL:-}
+        NEXT_PUBLIC_PADDLE_CLIENT_TOKEN: ${NEXT_PUBLIC_PADDLE_CLIENT_TOKEN:-}
+        APP_HOST: ${APP_HOST:-}
+        SIGN_UP_OPEN: ${SIGN_UP_OPEN:-}
+        ALLOWED_EMAILS: ${ALLOWED_EMAILS:-}
+        BILLING_ENABLED: ${BILLING_ENABLED:-}
+        LEGAL_NAME: ${LEGAL_NAME:-}
+        LEGAL_STREET: ${LEGAL_STREET:-}
+        LEGAL_CITY: ${LEGAL_CITY:-}
+        LEGAL_EMAIL: ${LEGAL_EMAIL:-}
+        LEGAL_PHONE: ${LEGAL_PHONE:-}
+        LEGAL_PRIVACY_EMAIL: ${LEGAL_PRIVACY_EMAIL:-}
+        LEGAL_VAT: ${LEGAL_VAT:-}
+        LEGAL_REGISTER: ${LEGAL_REGISTER:-}
+        LEGAL_AUTHORITY: ${LEGAL_AUTHORITY:-}
+        LEGAL_SOURCE_URL: ${LEGAL_SOURCE_URL:-}
+        LEGAL_REVIEWED: ${LEGAL_REVIEWED:-}
     restart: unless-stopped
     env_file: .env
     environment:
@@ -43,6 +59,12 @@ services:
       - "${PORT:-3000}:3000"
     depends_on:
       migrate: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:3000/robots.txt"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
 
   # Daily sync of every user with a connected pull source (Garmin login), 06:00 UTC like the Vercel cron.
   cron:

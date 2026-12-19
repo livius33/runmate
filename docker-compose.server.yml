@@ -1,0 +1,67 @@
+# On a public server, on top of docker-compose.yml: HTTPS, daily backups, log and memory limits. See docs/SELF-HOST.md.
+# Put this line into .env, then every `docker compose` command uses both files:
+#   COMPOSE_FILE=docker-compose.yml:docker-compose.server.yml
+x-limits: &limits
+  logging:
+    driver: json-file
+    options: { max-size: 10m, max-file: "3" }
+
+services:
+  db:
+    <<: *limits
+
+  migrate:
+    <<: *limits
+
+  app:
+    <<: *limits
+    mem_limit: 1500m
+    ports: !reset []                   # only Caddy is reachable from outside (Docker bypasses the ufw firewall)
+
+  cron:
+    <<: *limits
+
+  # HTTPS with automatic Let's Encrypt certificates. No access log, so no visitor IP addresses are stored.
+  caddy:
+    <<: *limits
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    mem_limit: 256m
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      APP_HOST: ${APP_HOST:?set APP_HOST in .env, e.g. runmate.example.com}
+      REDIRECT_HOSTS: ${REDIRECT_HOSTS:-redirect.localhost}
+      CADDY_TLS: ${CADDY_TLS:-}
+    volumes:
+      - ./deploy:/etc/caddy:ro         # the folder, not the file: `git pull` replaces files
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on: [app]
+
+  # 02:30 UTC dump, then restored into a throwaway database and compared (deploy/backup.sh). Kept for 14 days.
+  backup:
+    <<: *limits
+    image: postgres:17-alpine
+    restart: unless-stopped
+    mem_limit: 512m
+    environment:
+      PGHOST: db
+      PGUSER: runmate
+      PGDATABASE: runmate
+      PGPASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - ./deploy:/deploy:ro
+      - backups:/backups
+    entrypoint:
+      - sh
+      - -c
+      - |
+        echo '30 2 * * * sh /deploy/backup.sh >/proc/1/fd/1 2>&1' > /etc/crontabs/root
+        exec crond -f -l 8
+    depends_on:
+      db: { condition: service_healthy }
+
+volumes:
+  caddy-data:
+  caddy-config:
+  backups:

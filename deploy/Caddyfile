@@ -1,0 +1,17 @@
+# HTTPS in front of runmate (docker-compose.server.yml). APP_HOST, REDIRECT_HOSTS and CADDY_TLS come from .env.
+{$APP_HOST} {
+	{$CADDY_TLS}
+	encode zstd gzip
+	header Strict-Transport-Security "max-age=31536000"
+
+	# The cron container calls the app directly.
+	respond /api/cron/* 404
+
+	reverse_proxy app:3000
+}
+
+# Other names (e.g. www) lead to APP_HOST. Unset: a .localhost name, for which no certificate is requested.
+{$REDIRECT_HOSTS} {
+	{$CADDY_TLS}
+	redir https://{$APP_HOST}{uri} permanent
+}

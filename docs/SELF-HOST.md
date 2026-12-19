@@ -55,8 +55,33 @@ docker compose up -d --build
 - `cron`: calls `/api/cron/daily-sync` at 06:00 UTC, which fetches new Garmin activities for every user with a
   connected Garmin login.
 
-Put a reverse proxy with TLS in front (Caddy, Traefik, nginx) before exposing it to the internet, and set
-`APP_HOST=runmate.example.com` so calendar and Apple Health links use your public host.
+Do not expose port 3000 to the internet as it is: use the [public server](#on-a-public-server) setup below, or put your
+own reverse proxy with TLS in front and set `APP_HOST=runmate.example.com`.
+
+After a change in `.env`, run `docker compose up -d --build`: the marketing and legal pages read it at build time.
+
+### On a public server
+
+`docker-compose.server.yml` adds HTTPS (Caddy, automatic certificates), a daily tested backup, and log and memory
+limits; only ports 80 and 443 are open. It needs a server with 4 GB RAM (Ubuntu 24.04) and a domain whose A record
+points to it.
+
+1. Prepare the server (updates, firewall, Docker, swap, the user `runmate`, SSH with keys only):
+   `ssh root@<ip> 'sh -s' < deploy/setup-server.sh`
+2. As `runmate` on the server: `git clone https://github.com/livius33/runmate.git && cd runmate`, then
+   `cp .env.example .env && chmod 600 .env` and fill it in. In addition to the values above:
+
+   ```bash
+   COMPOSE_FILE=docker-compose.yml:docker-compose.server.yml
+   APP_HOST=runmate.example.com
+   REDIRECT_HOSTS=www.runmate.example.com   # optional; needs its own DNS record
+   ```
+3. `docker compose up -d --build`
+4. `docker compose exec backup sh /deploy/backup.sh` must end with a line that starts with `OK`.
+
+Updates: `sh deploy/update.sh` (backup, `git pull`, build, migration, start). The last backup result is in
+`docker compose exec backup cat /backups/status`. The dumps stay on the same server for 14 days, so also turn on your
+host's server backups or copy them elsewhere.
 
 ### Update
 
@@ -71,6 +96,15 @@ docker compose up -d --build
 docker compose exec db pg_dump -U runmate -Fc runmate > runmate-$(date +%F).dump
 # restore into an empty database:
 docker compose exec -T db pg_restore -U runmate -d runmate --clean --if-exists < runmate-2026-11-04.dump
+```
+
+With `docker-compose.server.yml`, restore one of the daily dumps like this (it replaces the current data):
+
+```bash
+docker compose exec backup ls /backups
+docker compose stop app cron
+docker compose exec backup pg_restore -d runmate --clean --if-exists --no-owner --exit-on-error /backups/<file>.dump
+docker compose up -d
 ```
 
 Keep `.env` with the backup: without the same `ENCRYPTION_KEY`, stored Garmin logins have to be entered again.
