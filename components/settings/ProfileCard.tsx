@@ -10,9 +10,9 @@ import type { HrZone } from '@/lib/analytics/hr'
 import { HrMaxNotice, type HrMaxHints } from '@/components/plan/HrMaxNotice'
 import { LTHR_ZONES_ENABLED, HRMAX_TEST_NOTE, describeHrMax, type ProfileField, type ResolvedProfile, type UserProfile } from '@/lib/profile'
 
-type View = Pick<HrMaxHints, 'hrMaxSuggestion' | 'hrMaxNotice'> & { stored: UserProfile | null; resolved: ResolvedProfile; zones: HrZone[]; raceHr: Record<'marathon' | 'half' | 'tenK', { cap: number; hard: number }> }
+type View = Pick<HrMaxHints, 'hrMaxSuggestion' | 'hrMaxNotice'> & { stored: UserProfile | null; resolved: ResolvedProfile; zones: HrZone[]; warnings?: string[]; raceHr: Record<'marathon' | 'half' | 'tenK', { cap: number; hard: number }> }
 
-// The LTHR field and the zone-model choice stay hidden until the LTHR model is researched (LTHR_ZONES_ENABLED).
+// LTHR_ZONES_ENABLED = false hides the LTHR field and the zone-model choice.
 const ALL_FIELDS: { key: ProfileField; label: string; hint?: string; type?: 'number' | 'text' }[] = [
   { key: 'hrMax', label: 'HFmax', type: 'number' },
   { key: 'hrRest', label: 'Ruhepuls', type: 'number' },
@@ -102,6 +102,8 @@ export function ProfileCard() {
           {save.isError && <span className="text-xs text-red-400">{(save.error as Error).message}</span>}
           {save.isSuccess && !save.isPending && <span className="text-xs text-muted-foreground">Gespeichert</span>}
         </div>
+        {/* Hints that do not block the save (an implausible LTHR/HFmax ratio). */}
+        {!save.isPending && save.data?.warnings?.map((w) => <p key={w} role="status" className="sm:col-span-2 text-xs text-amber-700">{w}</p>)}
       </form>
       <p className="mt-4 text-xs text-muted-foreground">
         Marathon-Block unter {data.raceHr.marathon.cap} (Pulszonen: siehe unten)
