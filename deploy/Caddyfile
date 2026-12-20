@@ -1,4 +1,15 @@
 # HTTPS in front of runmate (docker-compose.server.yml). APP_HOST, REDIRECT_HOSTS and CADDY_TLS come from .env.
+
+# No visitor data in the logs: there is no access log, and error lines leave out the request (IP address, URL with
+# private links, browser). The privacy policy says so (section 2.1).
+{
+	log {
+		format filter {
+			request delete
+		}
+	}
+}
+
 {$APP_HOST} {
 	{$CADDY_TLS}
 	encode zstd gzip
