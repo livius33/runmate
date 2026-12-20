@@ -1,20 +1,20 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { LegalPage, Op, Ph } from '@/components/legal/Template'
+import { LegalPage, Op } from '@/components/legal/Template'
 import { billingEnabled } from '@/lib/billing/config'
 import { HEALTH_CONSENT_VERSION } from '@/lib/legal/consent-text'
 
 export const metadata: Metadata = { title: 'Datenschutzerklärung – runmate' }
 
-// Template (Phase 4): information under Art. 13 GDPR for the hosted runmate. Processors and regions as planned in
-// docs/LAUNCH-PLAN.md (Vercel fra1, Neon aws-eu-central-1, Clerk auth only, Paddle merchant of record, shown with billing
-// only). Checked 2026-12-19: Neon's contract partner is Databricks, whose DPA uses the SCCs; Clerk's DPA uses the DPF and
-// falls back to the SCCs; Neon Free keeps at most 6 hours of history (paid plans longer: change section 4 then).
-// Vercel stays a placeholder: its DPA names Pro and Enterprise only, so the text depends on the plan or host chosen.
+// Template (Phase 4): information under Art. 13 GDPR for the hosted runmate: app, database and backups on a server at
+// Hetzner in Germany (docker-compose.server.yml), Clerk for sign-in only, Paddle as merchant of record (shown with
+// billing only). Clerk's DPA uses the DPF and falls back to the SCCs (checked 2026-12-19). The text depends on the setup:
+// no visitor data in logs (deploy/Caddyfile), dumps kept 14 days (deploy/backup.sh), and Hetzner's 7 daily server backups
+// contain those dumps, so deleted data is gone after 14 + 7 = 21 days.
 export default function DatenschutzPage() {
   const billing = billingEnabled()
   return (
-    <LegalPage title="Datenschutzerklärung" updated="19.12.2026">
+    <LegalPage title="Datenschutzerklärung" updated="20.12.2026">
       <p>
         Diese Erklärung beschreibt, welche personenbezogenen Daten runmate verarbeitet, wofür, auf welcher Rechtsgrundlage und
         welche Rechte du hast. Sie gilt für die gehostete Version von runmate. Wer runmate selbst betreibt, ist für die
@@ -30,10 +30,9 @@ export default function DatenschutzPage() {
 
       <h3>2.1 Aufruf der Website</h3>
       <p>
-        Beim Aufruf verarbeitet unser Hoster technisch notwendige Daten (IP-Adresse, Zeitpunkt, aufgerufene Adresse,
-        Browserkennung) in Server-Protokollen, um die Seite auszuliefern und Angriffe abzuwehren. Rechtsgrundlage: Art. 6
-        Abs. 1 lit. f DSGVO (berechtigtes Interesse an einem sicheren Betrieb). Speicherdauer: <Ph>Aufbewahrung der
-          Vercel-Protokolle laut Vertrag/Einstellung</Ph>.
+        Beim Aufruf verarbeitet unser Server technisch notwendige Daten (IP-Adresse, Zeitpunkt, aufgerufene Adresse,
+        Browserkennung), um die Seite auszuliefern. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an
+        einem sicheren Betrieb). Wir führen kein Zugriffsprotokoll; auch in Fehlerprotokollen speichern wir diese Daten nicht.
       </p>
 
       <h3>2.2 Konto und Anmeldung</h3>
@@ -113,8 +112,7 @@ export default function DatenschutzPage() {
 
       <h2>3. Empfänger und Auftragsverarbeiter</h2>
       <ul>
-        <li><b>Vercel Inc.</b> (USA) – Hosting, Rechenzentrum Frankfurt (fra1). <Ph>AVV abgeschlossen am …; Grundlage der Übermittlung in die USA (EU-US Data Privacy Framework oder Standardvertragsklauseln)</Ph></li>
-        <li><b>Databricks, Inc.</b> (USA), Anbieter von Neon – Datenbank, Speicherort Frankfurt (AWS eu-central-1). Es gilt der Auftragsverarbeitungsvertrag von Databricks; Grundlage einer Übermittlung in die USA sind die Standardvertragsklauseln der EU-Kommission (Art. 46 Abs. 2 lit. c DSGVO).</li>
+        <li><b>Hetzner Online GmbH</b> (Industriestr. 25, 91710 Gunzenhausen) – Server für App, Datenbank und Sicherungen, Rechenzentrum in Deutschland. Es besteht ein Auftragsverarbeitungsvertrag (Art. 28 DSGVO).</li>
         <li><b>Clerk Inc.</b> (USA) – Anmeldung, nur Konto- und Anmeldedaten. Es gilt der Auftragsverarbeitungsvertrag von Clerk; Grundlage der Übermittlung in die USA ist das EU-US Data Privacy Framework (Art. 45 DSGVO), hilfsweise die Standardvertragsklauseln der EU-Kommission.</li>
         {billing && <li><b>Paddle.com Market Limited</b> (Vereinigtes Königreich) – Verkauf und Zahlung, eigene Verantwortung (2.6); für das Vereinigte Königreich besteht ein Angemessenheitsbeschluss der EU-Kommission.</li>}
       </ul>
@@ -124,8 +122,8 @@ export default function DatenschutzPage() {
       <p>
         Deine Daten bleiben gespeichert, solange dein Konto besteht. Löschst du dein Konto (Einstellungen → Meine Daten),
         löschen wir alle deine Daten sofort{billing && ' und kündigen ein laufendes Abo. Rechnungsdaten bewahrt Paddle nach den gesetzlichen Fristen auf'}.
-        Im Änderungsverlauf der Datenbank, mit dem sich Fehler rückgängig machen lassen, können gelöschte Daten noch bis zu
-        6 Stunden enthalten sein.
+        In Sicherungskopien, mit denen sich die Datenbank nach einem Fehler wiederherstellen lässt, können gelöschte Daten
+        noch bis zu 21 Tage enthalten sein.
       </p>
 
       <h2>5. Automatisierte Entscheidungen</h2>
