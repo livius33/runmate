@@ -215,8 +215,8 @@ function NewPlan() {
                     : 'Läufe und geplante Läufe, ohne Rennen'} />
               <Input label="Spitze" unit="km/Woche" field="peakKm" text={text} setText={setText} draft={draft} hint={draft ? `Empfehlung ${km(draft.skeleton.peak.recommendedKm)} km` : undefined} />
               <label className="grid gap-1">
-                <span className="text-muted-foreground">Zielzeit</span>
-                <input value={text.goalS ?? ''} onChange={(e) => setText({ ...text, goalS: e.target.value })} placeholder={goal?.goalS ? clockText(goal.goalS) : 'h:mm:ss'}
+                <span className="text-muted-foreground">Zielzeit{goal?.goalS ? '' : ' (optional)'}</span>
+                <input value={text.goalS ?? ''} onChange={(e) => setText({ ...text, goalS: e.target.value })} placeholder={goal?.goalS ? clockText(goal.goalS) : draft?.goalFrom ? `geschätzt ${clockText(draft.inputs.goalS.value)}` : 'h:mm:ss'}
                   className="rounded-lg border border-border bg-background px-3 py-2 tabular-nums" />
               </label>
               <p className="text-xs text-muted-foreground">

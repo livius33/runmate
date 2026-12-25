@@ -39,10 +39,9 @@ describe('Entwurf in einem Aufruf (AC-2)', () => {
     expect(d.skeleton.peakKm).toBe(90)
     expect(d.skeleton.peak.why.join(' ')).toContain('von dir gesetzt')
   })
-  it('Fehler: Backyard ohne Vorlage, zu kurz, zu wenige Lauftage, Zielzeit fehlt', () => {
+  it('Fehler: Backyard ohne Vorlage, zu kurz, zu wenige Lauftage', () => {
     expect(generateDraft({ ...choice, goal: EXAMPLE_GOALS.find((g) => g.kind === 'backyard')! })).toEqual({ ok: false, error: 'Für Backyard Ultra gibt es noch keine Vorlage.' })
     expect(generateDraft({ ...choice, start: '2027-02-08' })).toMatchObject({ ok: false, error: expect.stringContaining('Mindestens') })
     expect(generateDraft({ ...choice, profile: { ...RUNNER, availableDays: [6] } })).toMatchObject({ ok: false, error: expect.stringContaining('Zu wenige Lauftage') })
-    expect(generateDraft({ ...choice, goal: { ...hm, goalS: null } })).toMatchObject({ ok: false, error: expect.stringContaining('Zielzeit fehlt') })
   })
 })

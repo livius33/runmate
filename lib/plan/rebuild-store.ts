@@ -140,7 +140,7 @@ export async function rebuildState(today: string, blockId?: string) {
   return {
     block: {
       id: entry.block.id, name: entry.block.race.name, raceDate: goal.date, planStart: entry.block.planStart, cut,
-      goalS: choice.overrides.goalS ?? goal.goalS, templateId: choice.templateId, templateLabel: tuned?.ok ? tuned.label : null,
+      goalS: choice.overrides.goalS ?? goal.goalS ?? entry.block.race.goalS, templateId: choice.templateId, templateLabel: tuned?.ok ? tuned.label : null,
       peakKm: choice.overrides.peakKm ?? null, short: isShort(goal.kind),
     },
     blocks: live.map((x) => ({ id: x.block.id, name: x.block.race.name, raceDate: x.block.race.date })),

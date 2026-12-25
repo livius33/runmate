@@ -22,8 +22,8 @@ import { EXPERIENCE_LABEL, WEEKDAYS, type Experience, type Weekday } from '@/lib
 import type { HealthConsentStatus } from '@/lib/legal/consent-text'
 import type { SourcesResponse } from '@/lib/sources/types'
 import type { DraftResult } from '@/lib/plan/generator/draft'
-import { fmtPace } from '@/lib/plan/generator/paces'
-import { parseClock, type SeasonGoal } from '@/lib/season/goals'
+import { RACE_KM, fmtPace } from '@/lib/plan/generator/paces'
+import { clockText, parseClock, type SeasonGoal } from '@/lib/season/goals'
 
 type View = OnboardingView & { notes?: string[] }
 const box = 'w-full rounded-lg border border-border bg-background px-3 py-2 text-sm tabular-nums outline-none focus:border-foreground/60'
@@ -181,7 +181,7 @@ function ProfileStep({ view, busy, onSave }: { view: View; busy: boolean; onSave
           </label>
           <label className="grid gap-1 text-sm">Zeit
             <input className={box} value={raceTime} onChange={(e) => setRaceTime(e.target.value)} placeholder="h:mm:ss oder mm:ss" disabled={!raceDistance} />
-            <span className="text-xs text-muted-foreground">Daraus schätzen wir dein Schwellentempo. Ohne Zeit kommen die Trainingstempi aus deiner Zielzeit.</span>
+            <span className="text-xs text-muted-foreground">Daraus schätzen wir dein Schwellentempo. Ohne Zeit kommen die Trainingstempi aus deiner Zielzeit oder werden geschätzt.</span>
           </label>
           <label className="grid gap-1 text-sm">Kilometer pro Woche zurzeit
             <input inputMode="decimal" className={box} value={weeklyKm} onChange={(e) => setWeeklyKm(e.target.value)} placeholder="z. B. 35" />
@@ -283,7 +283,7 @@ function GoalStep({ view, busy, onLive, onBase }: { view: View; busy: boolean; o
   const saveGoal = useMutation({
     mutationFn: async () => {
       const goalS = parseClock(goalTime)
-      if (!goalS) throw new Error('Zielzeit bitte als h:mm oder h:mm:ss.')
+      if (goalTime.trim() && !goalS) throw new Error('Zielzeit bitte als h:mm oder h:mm:ss.')
       const r = await json<{ goals: SeasonGoal[] }>('/api/season', 'PUT', { goal: { kind, priority: 'A', name: name.trim(), date, confirmed: true, distanceKm: null, goalS, loops: null } })
       const g = r.goals.find((x) => x.name === name.trim() && x.date === date && x.priority === 'A')
       if (!g) throw new Error('Ziel nicht gespeichert.')
@@ -315,7 +315,7 @@ function GoalStep({ view, busy, onLive, onBase }: { view: View; busy: boolean; o
         <button onClick={() => setMode('race')} aria-pressed={mode === 'race'}
           className={cn('rounded-2xl border p-4 text-left', mode === 'race' ? 'border-brand bg-brand-soft' : 'border-border bg-card')}>
           <span className="block text-sm font-semibold">Auf ein Rennen hin</span>
-          <span className="mt-1 block text-xs text-muted-foreground">Rennen, Zielzeit und Methode wählen; runmate rechnet den Plan bis zum Renntag.</span>
+          <span className="mt-1 block text-xs text-muted-foreground">Rennen und Methode wählen, mit oder ohne Zielzeit; runmate rechnet den Plan bis zum Renntag.</span>
         </button>
         <button onClick={() => setMode('base')} aria-pressed={mode === 'base'}
           className={cn('rounded-2xl border p-4 text-left', mode === 'base' ? 'border-brand bg-brand-soft' : 'border-border bg-card')}>
@@ -345,7 +345,10 @@ function GoalStep({ view, busy, onLive, onBase }: { view: View; busy: boolean; o
                 {GOAL_KINDS.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
               </select>
             </label>
-            <label className="grid gap-1 text-sm">Zielzeit<input className={box} value={goalTime} onChange={(e) => setGoalTime(e.target.value)} required placeholder="h:mm oder h:mm:ss" /></label>
+            <label className="grid content-start gap-1 text-sm">Zielzeit (optional)
+              <input className={box} value={goalTime} onChange={(e) => setGoalTime(e.target.value)} placeholder="h:mm oder h:mm:ss" />
+              <span className="text-xs text-muted-foreground">Leer: runmate schätzt sie aus deinen Läufen und deinem Profil.</span>
+            </label>
             <button type="submit" disabled={saveGoal.isPending || !!goalId} className={cn(primary, 'w-fit')}>{goalId ? 'Gespeichert' : 'Rennen speichern'}</button>
           </form>
           {goalId && ctx.data && (
@@ -390,7 +393,7 @@ function DraftPreview({ draft }: { draft: Extract<DraftResult, { ok: true }> }) 
   const de = (n: number) => String(n).replace('.', ',')
   return (
     <div className="mt-5 grid gap-3 border-t border-border pt-4">
-      <p className="text-sm">{weeks.length} Wochen, Spitze {de(peak)} km{long ? `, längster Longrun ${de(long)} km` : ''}. Renntempo {fmtPace(draft.paces.racePaceS)}/km, locker {draft.paces.fmt.easy}/km.</p>
+      <p className="text-sm">{weeks.length} Wochen, Spitze {de(peak)} km{long ? `, längster Longrun ${de(long)} km` : ''}. {draft.goalFrom ? `Geplant auf etwa ${clockText(Math.round((draft.paces.racePaceS * RACE_KM[draft.distance]) / 60) * 60)} (geschätzt), ` : ''}Renntempo {fmtPace(draft.paces.racePaceS)}/km, locker {draft.paces.fmt.easy}/km.</p>
       <ul className="grid gap-1.5 text-sm">
         {weeks.map((w, i) => (
           <li key={w.start} className="grid grid-cols-[3rem_1fr] gap-2">
