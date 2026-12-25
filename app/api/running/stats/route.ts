@@ -13,7 +13,7 @@ import { logText } from '@/lib/server/log'
 const races = () => blocks().filter((b) => !b.base).map((b) => ({ name: b.race.name, date: b.race.date }))
 
 import { hrZones } from '@/lib/analytics/hr'
-import { acwr as acwrOf, acwrSeries } from '@/lib/analytics/load'
+import { acwr as acwrOf, acwrSeries, firstDate } from '@/lib/analytics/load'
 import { localDate } from '@/lib/dates'
 
 function computeHrZones(hr: number[]): Record<string, number> {
@@ -102,8 +102,13 @@ export const GET = withUser(async () => {
     ? Math.round(weekCadenceRuns.reduce((s, r) => s + (r.avgCadence ?? 0), 0) / weekCadenceRuns.length)
     : null
 
-  // ACWR (shared model, lib/analytics/load.ts)
-  const { acwr, acuteKm, chronicKm } = acwrOf(runs6m, now)
+  // Every run (cross-training rows carry no detail data): the first one ever for the load ratio, the counts for the enrichment status
+  const allRuns = await db.select({ total: activities.id, date: activities.date, detail: activities.hasDetailedData, streams: activities.hasStreams }).from(activities)
+    .where(own(activities, inArray(activities.type, RUN_TYPES)))
+
+  // ACWR (shared model, lib/analytics/load.ts); unknown in a runner's first 4 weeks
+  const firstRun = firstDate(allRuns)
+  const { acwr, known, acuteKm, chronicKm } = acwrOf(runs6m, now, firstRun)
 
   // Race countdowns
   const today = now
@@ -149,9 +154,7 @@ export const GET = withUser(async () => {
     }
   }
 
-  // Enrichment status (runs: cross-training rows carry no detail data)
-  const allRuns = await db.select({ total: activities.id, detail: activities.hasDetailedData, streams: activities.hasStreams }).from(activities)
-    .where(own(activities, inArray(activities.type, RUN_TYPES)))
+  // Enrichment status
   const totalActivities = allRuns.length
   const withDetail = allRuns.filter((r) => r.detail).length
   const withStreams = allRuns.filter((r) => r.streams).length
@@ -162,8 +165,8 @@ export const GET = withUser(async () => {
     weeklyPlannedKm,
     weeklyElevationM,
     weeklyAvgCadence,
-    acwr: Math.round(acwr * 100) / 100,
-    acwrRecent: acwrSeries(runs6m, now).map((v) => (v == null ? null : Math.round(v * 100) / 100)),   // today first (07-23)
+    acwr: known ? Math.round(acwr * 100) / 100 : null,
+    acwrRecent: acwrSeries(runs6m, now, 3, firstRun).map((v) => (v == null ? null : Math.round(v * 100) / 100)),   // today first (07-23)
     acuteKm: Math.round(acuteKm * 10) / 10,
     chronicKm: Math.round(chronicKm * 10) / 10,
     weekDays,

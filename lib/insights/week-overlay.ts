@@ -44,7 +44,7 @@ export function feedbackDue({ today, weeks = planWeeks(), byWeek, dismissed }: {
 
 // ─── The finished week in one view ────────────────────────────────────────────
 
-export interface LoadPoint { date: string; ctl: number; atl: number; tsb: number }
+export interface LoadPoint { date: string; ctl: number; atl: number; tsb: number; early?: true }
 
 export interface DayStrip {
   date: string
@@ -151,8 +151,8 @@ export function weekOverview({ week, today, sessions, runs, fitness, engineLog, 
     ctlStart: start ? Math.round(start.ctl) : null,
     ctlEnd: end ? Math.round(end.ctl) : null,
     atlEnd: end ? Math.round(end.atl) : null,
-    tsbEnd: end ? Math.round(end.tsb) : null,
-    acwr: acwrEnd && acwrEnd.chronicKm > 0 ? Math.round(acwrEnd.acwr * 100) / 100 : null,
+    tsbEnd: end && !end.early ? Math.round(end.tsb) : null,
+    acwr: acwrEnd?.known ? Math.round(acwrEnd.acwr * 100) / 100 : null,
   }
 
   const nextWeek = planWeeks().find((w) => w.start > week.end) ?? null

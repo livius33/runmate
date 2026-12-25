@@ -19,7 +19,7 @@ export interface MeasureInput {
 }
 export interface MeasuredInputs {
   currentKm: number
-  currentKmSource: 'mean4' | 'recoveryBlock' | 'plan' | 'runs2' | 'return'   // runs2, return: a rebuild (lib/plan/rebuild.ts)
+  currentKmSource: 'mean4' | 'profile' | 'recoveryBlock' | 'plan' | 'runs2' | 'return'   // profile: less than 4 weeks of runs; runs2, return: a rebuild (lib/plan/rebuild.ts)
   provenKm: number
   longest30Km: number
   longest30Source?: 'measured' | 'profile' | 'estimate' | 'none'   // profile, estimate: no run known (long-run.md 2.3); missing = measured
@@ -59,6 +59,11 @@ export function measureInputs(input: MeasureInput): MeasuredInputs {
     const last = start > monday(today) ? monday(today) : start
     const ks = Array.from({ length: MEAN_WEEKS }, (_, i) => weekKm(plus(last, -7 * (i + 1))))
     currentKm = ks.reduce((a, b) => a + b, 0) / MEAN_WEEKS
+    // The first run ever is younger than the 4 weeks: the missing weeks are unknown, not zero, so the runner's stated week
+    // stands in when it is higher. After a break there are older runs, and the mean counts.
+    const first = runs.reduce<string | null>((m, r) => (m == null || r.date < m ? r.date : m), null)
+    const stated = input.profile?.weeklyKm ?? 0
+    if ((first == null || first > plus(last, -7 * MEAN_WEEKS + 6)) && stated > currentKm) { currentKm = stated; currentKmSource = 'profile' }
   }
 
   // P: highest 4-week rolling mean of run km in the 52 weeks before min(start, today).

@@ -10,6 +10,7 @@ import { applyFit } from '@/lib/plan/today-fit'
 import { applyMove, effectiveSessions, moveTargets, restoreDay, setDayKm, setZone2, z2State, type Overrides } from '@/lib/plan/effective'
 import { format, parseISO } from 'date-fns'
 import { de } from 'date-fns/locale'
+import { formOf } from '@/lib/analytics/load'
 import { planView } from '@/lib/plan/view'
 import { CARD, FormPanel, NotesPanel, PlanTop, RacePanel, TodayPanel, WeekStrip, TONE, type TodayActions } from '@/components/plan/PlanOverview'
 import { useAppBase } from '@/components/AppBase'
@@ -57,11 +58,11 @@ export default function PlanPage() {
     queryKey: ['plan-actuals'],
     queryFn: () => fetch('/api/running/plan-actuals').then((r) => (r.ok ? r.json() : [])),
   })
-  const { data: stats } = useQuery<{ acwr?: number; acwrRecent?: (number | null)[] }>({
+  const { data: stats } = useQuery<{ acwr?: number | null; acwrRecent?: (number | null)[] }>({
     queryKey: ['running-stats'],
     queryFn: () => fetch('/api/running/stats').then((r) => r.json()),
   })
-  const { data: fitness = [] } = useQuery<{ date: string; ctl: number; atl: number; tsb: number }[]>({
+  const { data: fitness = [] } = useQuery<{ date: string; ctl: number; atl: number; tsb: number; early?: true }[]>({
     queryKey: ['running-fitness'],
     queryFn: () => fetch('/api/running/fitness').then((r) => r.json()),
     staleTime: 30 * 60 * 1000,
@@ -184,7 +185,7 @@ export default function PlanPage() {
     staleTime: 60_000,
   })
   const syncedThrough = syncedThroughOf(sources?.lastSync, (d) => todayLocal(d))
-  const tsb = fitness.length ? fitness[fitness.length - 1].tsb : null
+  const tsb = formOf(fitness.at(-1))
   const runs: DatedRun[] = useMemo(() => actualList.flatMap((a) => a.runs.map((r) => ({ ...r, date: a.date }))), [actualList])
   const insight = useMemo(
     () => todayInsight({ today, sessions, manual: overrides, engineLog: engine.log, runs, tsb, acwr: stats?.acwr ?? null, acwrRecent: stats?.acwrRecent, recovery: recoveryToday }),

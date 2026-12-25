@@ -1,6 +1,7 @@
 // Wochenrückblick: one plan week in numbers, its key sessions, and one focus for the next week.
 // Pure and rule-based.
 import { addDays, format, parseISO } from 'date-fns'
+import { formOf } from '@/lib/analytics/load'
 import { type PlanSession, type PlanWeek } from '@/lib/plan/types'
 import { fmtKm, fmtPace } from '@/lib/plan/format'
 import { dayLabel, planWeeks, weekSummary } from '@/lib/plan/effective'
@@ -42,7 +43,7 @@ export function weekReview({ week, today, sessions, runs, fitness, engineLog }: 
   today: string
   sessions: PlanSession[]
   runs: DatedRun[]
-  fitness: { date: string; tsb: number }[]
+  fitness: { date: string; tsb: number; early?: true }[]
   engineLog: EngineChange[]
 }): WeekReviewResult {
   const running = week.end >= today
@@ -80,9 +81,9 @@ export function weekReview({ week, today, sessions, runs, fitness, engineLog }: 
   }
   keys.sort((a, b) => a.date.localeCompare(b.date))
 
-  const tsbAt = (d: string) => fitness.find((p) => p.date === d)?.tsb ?? null
+  const tsbAt = (d: string) => formOf(fitness.find((p) => p.date === d))
   const tsbStart = tsbAt(week.start)
-  const tsbEnd = tsbAt(running ? today : week.end) ?? (fitness.length ? fitness[fitness.length - 1].tsb : null)
+  const tsbEnd = tsbAt(running ? today : week.end) ?? formOf(fitness.at(-1))
 
   const engineChanges = engineLog.filter((c) => c.status === 'active' && Object.keys(c.after).some(inWeek)).length
 

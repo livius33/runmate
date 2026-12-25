@@ -51,7 +51,7 @@ export function raceReadiness({ today, sessions, runs, prediction, fitness, acwr
   sessions: PlanSession[]
   runs: DatedRun[]
   prediction: RacePrediction
-  fitness: { date: string; ctl: number; atl: number; tsb: number }[]
+  fitness: { date: string; ctl: number; atl: number; tsb: number; early?: true }[]
   acwr: number | null
   wellness?: WellnessNight[]   // nights from a wellness source; undefined = no wellness data (no line)
 }): { verdict: ReadinessVerdict; lines: ReadinessLine[]; note?: string } {
@@ -137,7 +137,9 @@ export function raceReadiness({ today, sessions, runs, prediction, fitness, acwr
   if (now) {
     const t = Math.round(now.tsb)
     const base = `TSB ${signed(t)} (Fitness minus Ermüdung)`
-    lines.push(t < TSB_RED
+    lines.push(now.early
+      ? { tone: 'open', label: 'Form', text: 'noch zu wenig Trainingsdaten: ab 6 Wochen aussagekräftig.' }
+      : t < TSB_RED
       ? { tone: 'bad', label: 'Form', text: `${base}: sehr müde. Erholung zuerst.` }
       : t < -10
         ? { tone: taper ? 'warn' : 'ok', label: 'Form', text: `${base}: müde${taper ? ', im Taper mehr Ruhe.' : ', normal in einer Aufbauwoche.'}` }
