@@ -178,6 +178,9 @@ export function buildWorkouts(days: DaysPlan, sk: Skeleton, input: WorkoutsInput
     let block = 0
     let blockEntry: { from: number; to: number } | undefined
     if (long?.key && !long.test && !t.week.long_run.race_pace) long.key = false   // template keeps long runs aerobic
+    // The last hard day before the race counts for the long run too (phases-and-taper.md 2.4: marathon 8 days): with a short taper
+    // the last peak long run can fall inside it and is then run easy.
+    if (long?.key && !long.test && long.date >= lastHardFrom) { long.key = false; long.title = 'Longrun' }
     if (long?.key && !long.test) {
       blockEntry = list.find((e) => e.kind === 'long_with_pace') ?? (w.phase === 'peak' && raceKind ? list.find((e) => e.kind === raceKind) : undefined)
       const twoBefore = longBlocks[i - 1] && longBlocks[i - 2]
