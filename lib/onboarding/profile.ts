@@ -41,6 +41,8 @@ const hms = (s: number) => `${Math.floor(s / 3600)}:${String(Math.floor((s % 360
 export const MIN_RUN_DAYS = 2
 export const RUN_DAYS_HINT = 'Bitte mindestens zwei Lauftage wählen: ein Plan braucht einen Longrun und einen lockeren Lauf.'
 
+export const TWO_DAYS_NOTE = 'Mit zwei Lauftagen plant runmate 10 km oder die Grundlage ohne Ziel. Für Halbmarathon und Marathon brauchst du mindestens drei.'
+
 export type BuiltProfile = { ok: true; user: UserProfile; athlete: AthleteProfile; notes: string[] } | { ok: false; error: string }
 
 export function buildProfiles(i: ProfileInput, existing: AthleteProfile | null = null): BuiltProfile {

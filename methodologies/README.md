@@ -37,6 +37,7 @@ Anteile sind Zahlen von 0 bis 1 (0,25 = 25 %). „Spitze“ = die Woche mit den 
 | `week.key_sessions` | Schlüsseleinheiten pro Woche je Phase |
 | `week.key_gap_days` | Mindestabstand zwischen zwei Schlüsseleinheiten in Tagen |
 | `week.long_run` | langer Lauf: höchstens `share` der Woche, `max_km`, `max_minutes` |
+| `week.few_runs` | optional: mit höchstens `up_to` Lauftagen darf der lange Lauf bis `long_run_max_km` wachsen (statt `long_run.max_km`) |
 | `workouts.<phase>` | erlaubte Einheiten je Phase: `kind`, `unit` (`km`, `reps`, `minutes`), Steigerung `from` → `to`, optional `note` |
 | `paces.source` | woraus die Tempi kommen: `goal_time` (Zielzeit), `vdot` (Wettkampfergebnis), `threshold` (Schwellentempo) |
 | `paces.offsets` | Tempi als Abstand zum Renntempo in s/km (+ = langsamer): `easy`, `recovery`, `long`, `marathon_pace`, `half_marathon_pace`, `threshold`, `intervals_vo2`, `strides` |

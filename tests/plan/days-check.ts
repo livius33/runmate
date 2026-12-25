@@ -67,7 +67,7 @@ export function checkDays(plan: DaysPlan, sk: Skeleton, input: DaysInput): strin
     const km = week.reduce((a, s) => a + runKm(s), 0)
     const kw = `KW ${w.kw}`
     if (km > w.km + 1e-9) out.push(`${kw}: ${km} km über dem Gerüst (${w.km} km)`)
-    if (km < w.km - 1e-9 && !plan.warnings.some((x) => x.includes(kw) || x.startsWith('Kein Lauf ist länger als der Longrun'))) out.push(`${kw}: ${km} statt ${w.km} km ohne Hinweis`)
+    if (km < w.km - 1e-9 && !plan.warnings.some((x) => x.includes(kw) || /^(Kein Lauf ist länger|Die anderen Läufe bleiben kürzer) als der Longrun/.test(x))) out.push(`${kw}: ${km} statt ${w.km} km ohne Hinweis`)
     const long = week.find((s) => s?.type === 'long')
     if (i === raceIdx) { if (long) out.push(`${kw}: Longrun in der Rennwoche`); continue }
     if (profile.longRunDay && avail.has(profile.longRunDay) && long && getISODay(parseISO(long.date)) !== profile.longRunDay) {

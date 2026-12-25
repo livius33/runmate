@@ -108,6 +108,28 @@ what does not fit lowers the week; one warning per plan names the number of week
   so instead of putting 60 km into one run. Lowering the target in the skeleton (so that the ramp is planned on what
   the days can carry) is the cleaner fix and stays open (suggestion 3 below).
 
+### 1.4 The method follows the run days (2026-12-26)
+
+The books are written for 6–7 runs. Until now `runs = min(template, |A|)` cut runs but kept the template's long-run
+share and weekly km. A 3-day Hansons plan from 60 km/week came out as 24 + 24 + 24 km: the "easy" run as long as the long run.
+
+| Source | Finding | Use |
+|---|---|---|
+| Furman FIRST (Pierce, Murr & Moss, *Run Less, Run Faster*; programme pages of furman.edu) | A marathon programme on 3 runs a week: long run, tempo, speed, plus 2 cross-training sessions; long runs up to 20 miles | 3 runs can carry a marathon plan, with a long run well above Hansons' 16 miles |
+| Hansons 2012 | The 16-mile limit rests on the cumulative fatigue of 6 runs a week | With 3 runs that reason is gone |
+
+```text
+fewest run days: 10 km 2, half 3, marathon 3; below: reason + ways out (add a day, 10 km, no goal)
+long-run share ≥ 0.40 (3 days and fewer), 0.33 (4), 0.30 (5); never below the template's own
+peak km ≤ min(max_km, max_minutes / long pace) / share      // what these days carry without oversized runs
+key sessions ≤ runs − 2 (as before); with one slot its content alternates week by week
+≤ 4 days: key run ≤ 0.9, easy run ≤ 0.8 of the longest run of 1.3; no medium-long run in a key slot
+template field week.few_runs: long run may grow to long_run_max_km with ≤ up_to days (Hansons: 30 km with 3)
+```
+
+All shares and limits are **convention**; no trial compares them. FIRST makes all three runs hard; runmate keeps one of
+them easy (hard/easy, section 2). Its small studies are not verified here. `lib/plan/generator/run-days.ts`.
+
 ---
 
 ## 2. Key-session spacing and hard days

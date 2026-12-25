@@ -1,7 +1,7 @@
 ---
 id: hansons-marathon
 name: Hansons – Marathon
-version: 2
+version: 3
 distances: [marathon]
 summary: >-
   Hansons Marathon Method: kumulative Ermüdung statt Riesen-Longrun. Sechs Läufe pro Woche, drei „SOS“-Einheiten
@@ -38,6 +38,7 @@ week:
   key_sessions: { base: 0, build: 3, peak: 3, taper: 2 }
   key_gap_days: 2
   long_run: { share: 0.30, max_km: 26, max_minutes: 180, race_pace: false }
+  few_runs: { up_to: 3, long_run_max_km: 30 }
 
 workouts:
   base:
@@ -103,6 +104,10 @@ Montag locker · Dienstag SOS 1 (Speed bzw. Strength) · Mittwoch Ruhe · Donner
 Freitag locker · Samstag locker · Sonntag SOS 3 (langer Lauf). Der Tag vor dem langen Lauf ist bewusst nicht frei.
 Der lange Lauf ist höchstens 25–30 % der Woche und höchstens 2,5–3 Stunden; bei höherem Umfang wird er also nicht
 länger, die Woche wird dichter.
+
+**Mit weniger Lauftagen:** Bei vier Tagen bleiben beide SOS-Einheiten und der lange Lauf, es entfallen lockere Läufe.
+Bei drei Tagen fehlt die kumulative Ermüdung, die den kurzen langen Lauf begründet: runmate plant dann eine SOS-Einheit
+im Wechsel und lässt den langen Lauf bis 30 km wachsen (`few_runs`). Das ist eine Anpassung von runmate, nicht aus dem Buch.
 
 ## Phasen
 

@@ -5,11 +5,12 @@ import type { Distance, Methodology } from '../methodology/schema'
 import { profileMaxKm, type AthleteProfile } from '../athlete-profile'
 import { KIND_LABEL, type GoalKind, type SeasonGoal } from '@/lib/season/goals'
 import { buildSkeleton, type Skeleton } from './skeleton'
-import { buildDays, type DaysPlan } from './days'
+import { availableRunDays, buildDays, type DaysPlan } from './days'
 import { trainingPaces, type GoalFrom, type Paces } from './paces'
 import { estimateGoal } from './goal-estimate'
 import { buildWorkouts, type WorkoutPlan } from './workouts'
 import type { MeasuredInputs } from './inputs'
+import { fitToRunDays, runDaysFit, tooFewDays } from './run-days'
 import { recoveryAfterRace } from './recovery'
 import type { PlanSession, PlanWeek, RaceInfo } from '../types'
 import type { Weekday } from '../athlete-profile'
@@ -30,6 +31,7 @@ export interface Draft {
   distance: Distance
   inputs: { currentKm: InputField; provenKm: InputField; longest30Km: InputField; peakKm: InputField; goalS: InputField; currentKmSource: MeasuredInputs['currentKmSource']; longest30Source?: MeasuredInputs['longest30Source']; recentRace: MeasuredInputs['recentRace'] }
   goalFrom?: GoalFrom | null       // the goal time is an estimate from this source; missing or null = the runner's own
+  fitNote?: string | null          // what the run days change about the method (run-days.ts); null = as written
   paces: Paces
   skeleton: Skeleton
   days: DaysPlan
@@ -39,7 +41,7 @@ export interface Draft {
 }
 // What the runner can change to get a plan after all: the race (date, distance), the run days, the weekly km, the method,
 // or start without a goal.
-export type DraftFix = 'race' | 'runDays' | 'weeklyKm' | 'method' | 'base'
+export type DraftFix = 'race' | 'runDays' | 'weeklyKm' | 'method' | 'distance' | 'base'
 export type DraftResult = Draft | { ok: false; error: string; fix?: DraftFix }
 
 export const GOAL_DISTANCE: Partial<Record<GoalKind, Distance>> = { marathon: 'marathon', half: 'half', '10k': '10k' }
@@ -47,6 +49,8 @@ export const GOAL_DISTANCE: Partial<Record<GoalKind, Distance>> = { marathon: 'm
 export function generateDraft(c: DraftChoice): DraftResult {
   const distance = GOAL_DISTANCE[c.goal.kind]
   if (!distance) return { ok: false, error: `Für ${KIND_LABEL[c.goal.kind]} gibt es noch keine Vorlage.` }
+  const few = tooFewDays(distance, availableRunDays(c.profile).length)
+  if (few) return { ok: false, fix: 'runDays', error: few }
   const o = c.overrides ?? {}
   const field = (measured: number | null, override?: number | null): InputField =>
     override != null ? { value: override, measured, override: true } : { value: measured, measured, override: false }
@@ -61,8 +65,11 @@ export function generateDraft(c: DraftChoice): DraftResult {
   const goalFrom = guess?.from ?? null
   if (!inputs.currentKm.value) return { ok: false, fix: 'weeklyKm', error: 'Kein aktueller Wochenumfang bekannt: der Plan braucht einen Startwert. Trag ein, wie viele Kilometer du zurzeit pro Woche läufst.' }
 
-  const base = { template: c.template, distance, raceDate: c.goal.date, raceName: c.goal.name, profile: c.profile, goalS, goalFrom, recentRace: c.measured.recentRace }
-  const paces = trainingPaces(base)
+  const given = { template: c.template, distance, raceDate: c.goal.date, raceName: c.goal.name, profile: c.profile, goalS, goalFrom, recentRace: c.measured.recentRace }
+  const paces = trainingPaces(given)
+  // The method follows the run days, not the other way round (week-layout.md 1.4).
+  const fitNote = runDaysFit(c.template, c.profile).text
+  const base = { ...given, template: fitToRunDays(c.template, c.profile, paces.paces.long) }
   const skeleton = buildSkeleton({
     ...base, start: c.start, currentKm: inputs.currentKm.value, currentKmSource: o.currentKm != null ? 'manual' : c.measured.currentKmSource,
     provenKm: inputs.provenKm.value, peakKm: inputs.peakKm.value, experience: c.profile?.experience, age: c.profile?.age,
@@ -80,7 +87,7 @@ export function generateDraft(c: DraftChoice): DraftResult {
   const recovery = recoveryOf({ distance, days, workouts, paces, raceDate: c.goal.date, profile: c.profile })
   // Kettlebell markers after the workouts: the tests (Generalprobe) are placed there and keep 2 days free.
   const kb = markDraft({ weeks: days.weeks, sessions: workouts.sessions, recovery, raceDate: c.goal.date }, kbDaysOf(c.profile))
-  return { ok: true, distance, inputs, goalFrom, paces, skeleton, days, workouts: { ...workouts, sessions: kb.sessions }, recovery: kb.recovery, warnings }
+  return { ok: true, distance, inputs, goalFrom, fitNote, paces, skeleton, days, workouts: { ...workouts, sessions: kb.sessions }, recovery: kb.recovery, warnings }
 }
 
 // Markers on the draft's days and recovery weeks, by the same rules as every block (lib/plan/strength.ts).

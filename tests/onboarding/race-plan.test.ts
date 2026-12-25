@@ -7,13 +7,15 @@ import { buildProfiles, type ProfileInput } from '@/lib/onboarding/profile'
 import { RACE_KINDS, methodsFor, raceProblem, type MethodOption, type RaceKind } from '@/lib/onboarding/race-plan'
 import { listMethodologies, listOwnBases } from '@/lib/plan/methodology/load'
 import { generateDraft } from '@/lib/plan/generator/draft'
+import { runDaysFit } from '@/lib/plan/generator/run-days'
 import { measureInputs } from '@/lib/plan/generator/inputs'
-import type { Weekday } from '@/lib/plan/athlete-profile'
+import type { AthleteProfile, Weekday } from '@/lib/plan/athlete-profile'
 
 const TODAY = '2026-11-18', START = '2026-11-23'
-const option = (own: boolean) => (m: ReturnType<typeof listMethodologies>['valid'][number]): MethodOption =>
-  ({ id: m.id, name: m.meta.name, summary: m.meta.summary, distances: m.meta.distances, taperWeeks: m.params.phases.taper.weeks, ...(own ? { own: {} } : {}) })
-const ALL = [...listMethodologies().valid.map(option(false)), ...listOwnBases().valid.map(option(true))]
+const option = (own: boolean, profile: AthleteProfile | null = null) => (m: ReturnType<typeof listMethodologies>['valid'][number]): MethodOption =>
+  ({ id: m.id, name: m.meta.name, summary: m.meta.summary, distances: m.meta.distances, taperWeeks: m.params.phases.taper.weeks, fit: { ...runDaysFit(m.params, profile), longMinutes: m.params.week.long_run.max_minutes }, ...(own ? { own: {} } : {}) })
+const all = (p: AthleteProfile | null) => [...listMethodologies().valid.map(option(false, p)), ...listOwnBases().valid.map(option(true, p))]
+const ALL = all(null)
 const params = (id: string) => [...listMethodologies().valid, ...listOwnBases().valid].find((m) => m.id === id)!.params
 const PROFILE: ProfileInput = {
   hrMax: 188, hrMaxUnknown: false, age: null, hrRest: null, race: null, weightKg: null, timezone: null,
@@ -38,12 +40,22 @@ describe('Ziel-Schritt ohne Sackgasse', () => {
   })
 
   it('keine Methode oder zu kurz: Grund, frühester Termin und ein Ausweg', () => {
-    expect(raceProblem({ kind: '10k', date: '2027-04-04', methods: methodsFor(ALL, '10k', START, '2027-04-04', false) })).toMatchObject({ fixes: ['race', 'base'], text: expect.stringContaining('noch keine Trainingsmethode') })
+    expect(raceProblem({ days: 4, tenK: false, kind: '10k', date: '2027-04-04', methods: methodsFor(ALL, '10k', START, '2027-04-04', false) })).toMatchObject({ fixes: ['race', 'base'], text: expect.stringContaining('noch keine Trainingsmethode') })
     const soon = methodsFor(ALL, 'marathon', START, '2026-12-06', true)
-    const p = raceProblem({ kind: 'marathon', date: '2026-12-06', methods: soon })
+    const p = raceProblem({ days: 4, tenK: true, kind: 'marathon', date: '2026-12-06', methods: soon })
     expect(p).toMatchObject({ fixes: ['race', 'base'], text: expect.stringMatching(/ab dem \d+\.\d+\.\d{4}/) })
     const from = soon.map((m) => m.from).sort()[0]
-    expect(raceProblem({ kind: 'marathon', date: from, methods: methodsFor(ALL, 'marathon', START, from, true) })).toBeNull()
+    expect(raceProblem({ days: 4, tenK: true, kind: 'marathon', date: from, methods: methodsFor(ALL, 'marathon', START, from, true) })).toBeNull()
+  })
+
+  it('zwei Lauftage: 10 km geht, Halbmarathon und Marathon nennen Grund und Auswege', () => {
+    const p = buildProfiles({ ...PROFILE, runDays: [3, 7] })
+    const methods = (k: RaceKind) => methodsFor(all(p.ok ? p.athlete : null), k, START, '2027-04-04', true)
+    for (const kind of ['half', 'marathon'] as const) {
+      expect(raceProblem({ kind, date: '2027-04-04', methods: methods(kind), days: 2, tenK: true })).toMatchObject({ fixes: ['runDays', 'distance', 'base'], text: expect.stringContaining('mindestens 3 Lauftage') })
+      expect(raceProblem({ kind, date: '2027-04-04', methods: methods(kind), days: 3, tenK: true })).toBeNull()
+    }
+    expect(raceProblem({ kind: '10k', date: '2027-04-04', methods: methods('10k'), days: 2, tenK: true })).toBeNull()
   })
 
   it('beliebige Eingaben: ein Plan – oder ein Grund mit Lösung', () => {
@@ -53,8 +65,8 @@ describe('Ziel-Schritt ohne Sackgasse', () => {
         const date = plus(TODAY, inDays)
         const built = buildProfiles({ ...PROFILE, runDays, longRunDay, weeklyKm })
         if (!built.ok) { expect(built.error).toMatch(/Bitte|bitte/); return }
-        const methods = methodsFor(ALL, kind, START, date, true)
-        const problem = raceProblem({ kind, date, methods })
+        const methods = methodsFor(all(built.athlete), kind, START, date, true)
+        const problem = raceProblem({ kind, date, methods, days: runDays.length, tenK: true })
         if (problem) { expect(problem.fixes).toContain('base'); expect(problem.text.length).toBeGreaterThan(40); return }
         const fits = methods.filter((m) => m.fits)
         const template = params(fits[pick % fits.length].id)

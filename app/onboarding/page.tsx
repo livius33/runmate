@@ -3,7 +3,7 @@
 // Einrichten (Phase 5): consent (hosted only) → profile → data source → goal and first plan, or a base block without a
 // goal. Every step is saved on the server (/api/onboarding), so a reload or a later visit resumes at the same step.
 // The source and goal steps reuse the Settings cards and the plan generator's routes (/api/season, /api/running/drafts).
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { format, parseISO } from 'date-fns'
 import { de } from 'date-fns/locale'
@@ -16,7 +16,7 @@ import { HealthCard } from '@/components/settings/HealthCard'
 import { ImportCard } from '@/components/settings/ImportCard'
 import { useEntitlements } from '@/components/billing/Entitlements'
 import { SKIPPABLE, STEP_LABEL, type Step } from '@/lib/onboarding/flow'
-import { HRMAX_AGE, RACE_LABEL, MIN_RUN_DAYS, RUN_DAYS_HINT, estimateHrMax, type ProfileInput, type RaceDistance } from '@/lib/onboarding/profile'
+import { HRMAX_AGE, RACE_LABEL, MIN_RUN_DAYS, RUN_DAYS_HINT, TWO_DAYS_NOTE, estimateHrMax, type ProfileInput, type RaceDistance } from '@/lib/onboarding/profile'
 import type { OnboardingView } from '@/lib/onboarding/store'
 import { EXPERIENCE_LABEL, WEEKDAYS, type Experience, type Weekday } from '@/lib/plan/athlete-profile'
 import type { HealthConsentStatus } from '@/lib/legal/consent-text'
@@ -239,6 +239,7 @@ function ProfileStep({ view, busy, onSave }: { view: View; busy: boolean; onSave
             <span className="text-xs text-muted-foreground">Von deinem Browser übernommen; bestimmt, wann für dich „heute“ ist.</span>
           </label>
         </fieldset>
+        {runDays.length === MIN_RUN_DAYS && <p className="text-xs text-muted-foreground">{TWO_DAYS_NOTE}</p>}
         {runDays.length < MIN_RUN_DAYS && <p className="text-sm text-red-600">{RUN_DAYS_HINT}</p>}
         <button type="submit" disabled={busy || runDays.length < MIN_RUN_DAYS} className={cn(primary, 'w-fit')}>Speichern und weiter</button>
       </form>
@@ -283,6 +284,10 @@ async function json<T>(url: string, method: string, body?: unknown): Promise<T> 
 
 type GoalProps = { view: View; busy: boolean; onLive: () => void; onBase: () => void; onProfile: () => void }
 
+// What is typed in the race form, saved or not: a detour to the profile ("Lauftag hinzufügen") must not lose it.
+interface RaceInput { name: string; date: string; kind: RaceKind; goalTime: string; currentKm: string; longestKm: string; editKm: boolean }
+const RACE_INPUT = ['onboarding-race-input']
+
 function GoalStep(props: GoalProps) {
   const { view, busy, onLive, onBase } = props
   const qc = useQueryClient()
@@ -291,7 +296,7 @@ function GoalStep(props: GoalProps) {
   // A race saved before (an earlier try, a reload) is opened again instead of standing in the way of a new one.
   const saved = ctx.data?.goals.find((g) => isRaceKind(g.kind)) ?? null
   const [picked, setPicked] = useState<'race' | 'base' | null>(null)
-  const mode = picked ?? (saved ? 'race' : null)
+  const mode = picked ?? (saved || qc.getQueryData(RACE_INPUT) ? 'race' : null)
   const discard = useMutation({
     mutationFn: () => json('/api/running/drafts', 'POST', { action: 'offline', blockId: view.live[0].id }),
     onSuccess: () => Promise.all([qc.invalidateQueries({ queryKey: ['onboarding'] }), qc.invalidateQueries({ queryKey: ['drafts'] })]),
@@ -315,7 +320,7 @@ function GoalStep(props: GoalProps) {
         <button onClick={() => setPicked('race')} aria-pressed={mode === 'race'}
           className={cn('rounded-2xl border p-4 text-left', mode === 'race' ? 'border-brand bg-brand-soft' : 'border-border bg-card')}>
           <span className="block text-sm font-semibold">Auf ein Rennen hin</span>
-          <span className="mt-1 block text-xs text-muted-foreground">Rennen eintragen, mit oder ohne Zielzeit; runmate schlägt eine Methode vor und rechnet den Plan bis zum Renntag.</span>
+          <span className="mt-1 block text-xs text-muted-foreground">Rennen eintragen, mit oder ohne Zielzeit; runmate rechnet den Plan bis zum Renntag, passend zu deinen Lauftagen.</span>
         </button>
         <button onClick={() => setPicked('base')} aria-pressed={mode === 'base'}
           className={cn('rounded-2xl border p-4 text-left', mode === 'base' ? 'border-brand bg-brand-soft' : 'border-border bg-card')}>
@@ -346,19 +351,22 @@ function RaceForm({ view, busy, onLive, onBase, onProfile, ctx, saved }: GoalPro
   const { features } = useEntitlements()
   const qc = useQueryClient()
   const [goalId, setGoalId] = useState(saved?.id)
-  const [name, setName] = useState(saved?.name ?? '')
-  const [date, setDate] = useState(saved?.date ?? '')
-  const [kind, setKind] = useState<RaceKind>(saved && isRaceKind(saved.kind) ? saved.kind : 'half')
-  const [goalTime, setGoalTime] = useState(clockText(saved?.goalS ?? null))
+  const [typed] = useState(() => qc.getQueryData<RaceInput>(RACE_INPUT))
+  const [name, setName] = useState(typed?.name ?? saved?.name ?? '')
+  const [date, setDate] = useState(typed?.date ?? saved?.date ?? '')
+  const [kind, setKind] = useState<RaceKind>(typed ? typed.kind : saved && isRaceKind(saved.kind) ? saved.kind : 'half')
+  const [goalTime, setGoalTime] = useState(typed?.goalTime ?? clockText(saved?.goalS ?? null))
   const [templateId, setTemplateId] = useState('')
-  const [currentKm, setCurrentKm] = useState('')
-  const [longestKm, setLongestKm] = useState('')
-  const [editKm, setEditKm] = useState(false)
+  const [currentKm, setCurrentKm] = useState(typed?.currentKm ?? '')
+  const [longestKm, setLongestKm] = useState(typed?.longestKm ?? '')
+  const [editKm, setEditKm] = useState(typed?.editKm ?? false)
+  useEffect(() => { qc.setQueryData<RaceInput>(RACE_INPUT, { name, date, kind, goalTime, currentKm, longestKm, editKm }) }, [qc, name, date, kind, goalTime, currentKm, longestKm, editKm])
   const start = ctx.defaultStart
   const kinds = RACE_KINDS.filter(([k]) => methodsFor(ctx.templates, k, start, '', features.ownMethod).length > 0 || k === kind)
   const methods = methodsFor(ctx.templates, kind, start, date, features.ownMethod)
   const method = methods.find((m) => m.id === templateId && m.fits) ?? methods.find((m) => m.fits)
-  const problem = raceProblem({ kind, date, methods })
+  const problem = raceProblem({ kind, date, methods, days: ctx.templates[0]?.fit.days ?? 0, tenK: kinds.some(([k]) => k === '10k') })
+  const [pickMethod, setPickMethod] = useState(false)
   const askKm = editKm || (!view.hasRuns && view.athlete?.weeklyKm == null)
   const km = (t: string) => Number(t.replace(',', '.'))
 
@@ -409,12 +417,22 @@ function RaceForm({ view, busy, onLive, onBase, onProfile, ctx, saved }: GoalPro
             <input className={box} value={goalTime} onChange={(e) => change(setGoalTime)(e.target.value)} placeholder="h:mm oder h:mm:ss" />
             <span className="text-xs text-muted-foreground">Leer: runmate schätzt sie aus deinen Läufen und deinem Profil.</span>
           </label>
-          {method && (
+          {method && !problem && !pickMethod && (
+            <div className="grid gap-1 text-xs text-muted-foreground sm:col-span-2">
+              <p>
+                Trainingsmethode: <span className="text-foreground">{method.name}</span>, von runmate passend zu Distanz, Termin und Lauftagen gewählt.
+                {methods.length > 1 && <>{' '}<button type="button" onClick={() => setPickMethod(true)} className="underline hover:text-foreground">Andere Methode wählen</button></>}
+              </p>
+              {method.note && <p>{method.note}</p>}
+            </div>
+          )}
+          {method && !problem && pickMethod && (
             <label className="grid gap-1 text-sm sm:col-span-2">Methode
               <select className={box} value={method.id} onChange={(e) => change(setTemplateId)(e.target.value)}>
                 {methods.map((m) => <option key={m.id} value={m.id} disabled={!m.fits}>{m.name}{m.fits ? '' : ` – erst für Rennen ab ${dmy(m.from)}`}</option>)}
               </select>
               <span className="text-xs text-muted-foreground">{method.summary}</span>
+              {method.note && <span className="rounded-lg bg-muted px-3 py-2 text-xs">{method.note}</span>}
             </label>
           )}
           {askKm ? (
@@ -438,8 +456,8 @@ function RaceForm({ view, busy, onLive, onBase, onProfile, ctx, saved }: GoalPro
           {!problem && <button type="submit" className={cn(result?.ok ? secondary : primary, 'w-fit')}>{calculate.isPending ? 'Rechnet…' : result?.ok ? 'Neu berechnen' : 'Plan berechnen'}</button>}
         </fieldset>
       </form>
-      {problem ? <ProblemNote problem={problem} fix={{ onBase, onProfile, onKm: () => setEditKm(true) }} busy={pending} />
-        : failed && <ProblemNote problem={failed} fix={{ onBase, onProfile, onKm: () => { setEditKm(true); calculate.reset() } }} busy={pending} />}
+      {problem ? <ProblemNote problem={problem} fix={{ onBase, onProfile, onTenK: () => change(setKind)('10k'), onKm: () => setEditKm(true) }} busy={pending} />
+        : failed && <ProblemNote problem={failed} fix={{ onBase, onProfile, onTenK: () => change(setKind)('10k'), onKm: () => { setEditKm(true); calculate.reset() } }} busy={pending} />}
       {result?.ok && <DraftPreview draft={result} />}
       {result?.ok && <button onClick={() => goLive.mutate()} disabled={pending} className={cn(primary, 'mt-4')}>{goLive.isPending ? 'Übernimmt…' : 'Plan übernehmen'}</button>}
       {error && <p className="mt-3 text-sm text-red-600">{error.message}</p>}
@@ -448,11 +466,12 @@ function RaceForm({ view, busy, onLive, onBase, onProfile, ctx, saved }: GoalPro
 }
 
 // Why there is no plan, and a button for each way out.
-function ProblemNote({ problem, fix, busy }: { problem: Problem; fix: { onBase: () => void; onProfile: () => void; onKm: () => void }; busy: boolean }) {
+function ProblemNote({ problem, fix, busy }: { problem: Problem; fix: { onBase: () => void; onProfile: () => void; onTenK: () => void; onKm: () => void }; busy: boolean }) {
   const action: Record<DraftFix, { label: string; run: () => void } | null> = {
     race: { label: 'Datum ändern', run: () => document.getElementById('race-date')?.focus() },
-    runDays: { label: 'Lauftage im Profil ändern', run: fix.onProfile },
+    runDays: { label: 'Lauftag hinzufügen', run: fix.onProfile },
     weeklyKm: { label: 'Kilometer eintragen', run: fix.onKm },
+    distance: { label: 'Zu 10 km wechseln', run: fix.onTenK },
     method: null,                                        // the select is right above
     base: { label: 'Ohne Ziel starten', run: fix.onBase },
   }

@@ -15,6 +15,7 @@ import { loadPlan } from './load'
 import { loadProfile } from './workshop-store'
 import { measureInputs, type RunRow } from './generator/inputs'
 import { GOAL_DISTANCE, generateDraft, type DraftFix, type DraftOverrides, type DraftResult } from './generator/draft'
+import { runDaysFit, type RunDaysFit } from './generator/run-days'
 import { freezeDraft, goLiveError } from './generator/freeze'
 import { LIVE_BLOCKS_KEY, ensureLiveBlocks, parseLive, readLiveEntries, type LiveEntry, type StoredLive } from './live-blocks'
 import { fieldValue, templateKeys, tuneFields, tuneTemplate, type Tuning } from './methodology/tune'
@@ -67,7 +68,7 @@ export async function context(today: string) {
     const tuned = tuneTemplate(m.params, tuning[m.id] ?? {})
     const params = tuned.ok ? tuned.template : m.params
     return {
-      id: m.id, name: m.meta.name, summary: m.meta.summary, distances: m.meta.distances, taperWeeks: params.phases.taper.weeks, tuning: tuning[m.id] ?? {},
+      id: m.id, name: m.meta.name, summary: m.meta.summary, distances: m.meta.distances, taperWeeks: params.phases.taper.weeks, fit: fitOf(params, profile), tuning: tuning[m.id] ?? {},
       keys: templateKeys(params, m.meta.distances[0]),
       fields: tuneFields(m.params).map((f) => ({ ...f, template: fieldValue(m.params, f.path) as number | boolean })),
     }
@@ -80,7 +81,7 @@ export async function context(today: string) {
     const built = buildOwn(b.params, values, own.name)
     const fields = ownFields(b.params)
     templates.push({
-      id: b.id, name: OWN_NAME, summary: b.meta.summary, distances: b.meta.distances, taperWeeks: (built.ok ? built.template : b.params).phases.taper.weeks, tuning: values,
+      id: b.id, name: OWN_NAME, summary: b.meta.summary, distances: b.meta.distances, taperWeeks: (built.ok ? built.template : b.params).phases.taper.weeks, fit: fitOf(built.ok ? built.template : b.params, profile), tuning: values,
       keys: templateKeys(built.ok ? built.template : b.params, d),
       fields: fields.map((f) => ({ ...f, template: ownValue(b.params, f.path) as number | boolean })),
       own: { name: own.name, compare: templates.filter((t) => !isOwn(t.id) && t.distances.includes(d)).map((t) => {
@@ -95,9 +96,11 @@ export async function context(today: string) {
   return { runs, plan, profile, goals, templates, defaultStart, tuning, own }
 }
 export type Ctx = Awaited<ReturnType<typeof context>>
+export type MethodRunFit = RunDaysFit & { longMinutes: number }
+const fitOf = (t: Methodology, profile: Awaited<ReturnType<typeof loadProfile>>): MethodRunFit => ({ ...runDaysFit(t, profile), longMinutes: t.week.long_run.max_minutes })
 type FieldOut = ReturnType<typeof tuneFields>[number] & { template: number | boolean }
 interface TemplateEntry {
-  id: string; name: string; summary: string; distances: string[]; taperWeeks: Methodology['phases']['taper']['weeks']; tuning: Tuning; keys: ReturnType<typeof templateKeys>; fields: FieldOut[]
+  id: string; name: string; summary: string; distances: string[]; taperWeeks: Methodology['phases']['taper']['weeks']; fit: MethodRunFit; tuning: Tuning; keys: ReturnType<typeof templateKeys>; fields: FieldOut[]
   own?: { name: string; compare: { id: string; name: string; values: Record<string, number | boolean | string | null> }[] }
 }
 
