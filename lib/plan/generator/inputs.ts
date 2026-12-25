@@ -25,12 +25,17 @@ export interface MeasuredInputs {
   longest30Source?: 'measured' | 'profile' | 'estimate' | 'none'   // profile, estimate: no run known (long-run.md 2.3); missing = measured
   longest12mKm: number
   recentRace: { distanceKm: number; timeS: number; date: string } | null
+  runPaceS?: number | null      // median pace of the recent runs, s/km; estimates the race pace when nothing better is known
 }
 
 const PROVEN_WEEKS = 52             // a race older than a year does not count
 const MEAN_WEEKS = 4
 const SPIKE_DAYS = 30
 const RACE_MONTHS_DAYS = 183
+const PACE_DAYS = 42                // runs that tell the current everyday pace
+const PACE_MIN_RUNS = 3
+const PACE_MIN_KM = 3
+const PACE_RANGE = [180, 720]       // s/km; outside: a wrong recording or a walk
 const RACE_DISTANCE_TOLERANCE = 0.03
 const STANDARD_KM = [5, 10, RACE_KM.half, RACE_KM.marathon]
 
@@ -95,8 +100,12 @@ export function measureInputs(input: MeasureInput): MeasuredInputs {
     if (t < best) { best = t; recentRace = { distanceKm: r1(km), timeS: r.durationS, date: r.date } }
   }
 
+  const paces = runs.filter((r) => !isRace(r) && r.date < today && r.date >= plus(today, -PACE_DAYS) && r.distanceM >= PACE_MIN_KM * 1000)
+    .map((r) => r.durationS / (r.distanceM / 1000)).filter((p) => p >= PACE_RANGE[0] && p <= PACE_RANGE[1]).sort((a, b) => a - b)
+  const runPaceS = paces.length >= PACE_MIN_RUNS ? Math.round(paces[Math.floor(paces.length / 2)]) : null
+
   return {
     currentKm: r1(currentKm), currentKmSource, provenKm: r1(provenKm),
-    longest30Km: r1(longest30Km), longest30Source, longest12mKm: r1(longest12mKm), recentRace,
+    longest30Km: r1(longest30Km), longest30Source, longest12mKm: r1(longest12mKm), recentRace, runPaceS,
   }
 }

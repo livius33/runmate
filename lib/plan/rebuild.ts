@@ -249,8 +249,9 @@ export function rebuild(a: RebuildInput): RebuildResult {
   if (late) return { ok: false, error: late, base, data }
   if (base.km <= 0 && change.currentKm == null) return { ok: false, error: data.base.text, base, data, needs: 'currentKm' }
 
+  // An open goal time stays open in the Saison; the rest is built for the time the plan already has, not a new estimate.
   const draft = generateDraft({
-    goal, template: a.template, start: cut, profile: a.profile,
+    goal: { ...goal, goalS: goal.goalS ?? block.race.goalS }, template: a.template, start: cut, profile: a.profile,
     measured: { ...measured, currentKm: base.km, currentKmSource: base.source },
     overrides: { currentKm: change.currentKm ?? null, provenKm: a.carried.provenKm ?? null, peakKm: change.peakKm !== undefined ? change.peakKm : a.carried.peakKm ?? null },
   })

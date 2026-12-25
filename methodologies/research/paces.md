@@ -71,6 +71,8 @@ Plausibility (warnings only, shown in the draft review)
   RP_goal faster than RP_pred by > 3 %           → "Ziel {G} liegt {x} % über deiner aktuellen Form ({pred})"
   RP_goal faster than RP_pred by > 6 %           → stronger warning + suggest Plan-B goal (fallback pace, exists)
   |T_pace − VDOT T-pace| > 8 s/km                → "Schwellentest und Wettkampf-VDOT passen nicht zusammen"
+  no goal time (it is optional)                  → estimate, named as one: RP_pred, else the profile's race time, else the
+                                                   median pace of the last 42 days read as 70 % VDOT, else VDOT 30 (assumption)
   no race ≤ 6 months and no TT                   → "Tempi aus Zielzeit – Test in Woche 2–3 einplanen" (test session)
 ```
 

@@ -8,10 +8,20 @@ import { PACE_NAMES } from '../methodology/schema'
 import type { AthleteProfile } from '../athlete-profile'
 import { FRACTION, REPETITION_BELOW_INTERVALS_S, fractionOf, paceAt, racePaceAt, vdot } from './vdot'
 
+// Where an estimated goal time comes from (goal-estimate.ts); the runner gave none.
+export type GoalFrom = 'race' | 'profile' | 'runs' | 'assumed'
+const GOAL_FROM: Record<GoalFrom, string> = {
+  race: 'Ohne Zielzeit: das Renntempo ist aus deinem letzten Wettkampf geschätzt.',
+  profile: 'Ohne Zielzeit: das Renntempo ist aus der Rennzeit in deinem Profil geschätzt.',
+  runs: 'Ohne Zielzeit: das Renntempo ist aus dem Tempo deiner letzten Läufe geschätzt. Ein Testlauf in Woche 2–3 zeigt, ob es passt.',
+  assumed: 'Ohne Zielzeit und ohne bekannte Rennzeit: die Tempi sind eine vorsichtige Annahme. Lauf nach Gefühl und mach in Woche 2–3 einen Testlauf.',
+}
+
 export interface PacesInput {
   template: Methodology
   distance: Distance
   goalS: number                                     // goal finish time, s
+  goalFrom?: GoalFrom | null                        // set when goalS is an estimate
   profile: AthleteProfile | null
   recentRace?: { distanceKm: number; timeS: number; date: string } | null   // best recent race (≤ 6 months)
 }
@@ -111,8 +121,9 @@ export function trainingPaces(input: PacesInput): Paces {
   const v = source === 'race' && input.recentRace ? vdot(input.recentRace.distanceKm * 1000, input.recentRace.timeS) : vdot(D * 1000, racePace * D)
 
   // Plausibility: goal vs. the prediction from a recent race; threshold test vs. that prediction; nothing measured.
+  if (input.goalFrom && source !== 'race') warnings.push(GOAL_FROM[input.goalFrom])
   if (predictedPaceS != null && predictedS != null) {
-    const faster = 1 - goalPaceS / predictedPaceS
+    const faster = input.goalFrom ? 0 : 1 - goalPaceS / predictedPaceS
     const pct = Math.round(faster * 100)
     if (faster > GOAL_WARN[1]) warnings.push(`Ziel ${clock(input.goalS)} liegt ${pct} % über deiner aktuellen Form (${clock(predictedS)}) – Plan B prüfen.`)
     else if (faster > GOAL_WARN[0]) warnings.push(`Ziel ${clock(input.goalS)} liegt ${pct} % über deiner aktuellen Form (${clock(predictedS)}).`)
@@ -120,11 +131,13 @@ export function trainingPaces(input: PacesInput): Paces {
     if (tt && off.threshold != null && Math.abs(tt - (predictedPaceS + off.threshold)) > THRESHOLD_DIFF_S) {
       warnings.push(`Schwellentest (${fmtPace(tt)}) und Wettkampf (${fmtPace(predictedPaceS + off.threshold)}) passen nicht zusammen.`)
     }
+  } else if (input.goalFrom) {
+    fromGoal = null
   } else if (fromGoal) {
     warnings.push(`${fromGoal}: die Tempi kommen aus deiner Zielzeit. Ein Testlauf in Woche 2–3 zeigt, ob sie passen.`)
     fromGoal = null
   } else if (!input.profile?.thresholdPaceS) warnings.push('Keine aktuelle Zeit: Tempi aus der Zielzeit – Test in Woche 2–3 einplanen.')
-  if (fromGoal) warnings.push(`${fromGoal}: die Tempi kommen aus deiner Zielzeit.`)
+  if (fromGoal && !input.goalFrom) warnings.push(`${fromGoal}: die Tempi kommen aus deiner Zielzeit.`)
 
   const paces: Record<string, number> = {}
   for (const name of PACE_NAMES) {

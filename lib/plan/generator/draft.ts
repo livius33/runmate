@@ -6,7 +6,8 @@ import { profileMaxKm, type AthleteProfile } from '../athlete-profile'
 import { KIND_LABEL, type GoalKind, type SeasonGoal } from '@/lib/season/goals'
 import { buildSkeleton, type Skeleton } from './skeleton'
 import { buildDays, type DaysPlan } from './days'
-import { trainingPaces, type Paces } from './paces'
+import { trainingPaces, type GoalFrom, type Paces } from './paces'
+import { estimateGoal } from './goal-estimate'
 import { buildWorkouts, type WorkoutPlan } from './workouts'
 import type { MeasuredInputs } from './inputs'
 import { recoveryAfterRace } from './recovery'
@@ -28,6 +29,7 @@ export interface Draft {
   ok: true
   distance: Distance
   inputs: { currentKm: InputField; provenKm: InputField; longest30Km: InputField; peakKm: InputField; goalS: InputField; currentKmSource: MeasuredInputs['currentKmSource']; longest30Source?: MeasuredInputs['longest30Source']; recentRace: MeasuredInputs['recentRace'] }
+  goalFrom?: GoalFrom | null       // the goal time is an estimate from this source; missing or null = the runner's own
   paces: Paces
   skeleton: Skeleton
   days: DaysPlan
@@ -45,16 +47,18 @@ export function generateDraft(c: DraftChoice): DraftResult {
   const o = c.overrides ?? {}
   const field = (measured: number | null, override?: number | null): InputField =>
     override != null ? { value: override, measured, override: true } : { value: measured, measured, override: false }
+  // No goal time: the plan is built for an estimate, and the draft says where it comes from.
+  const guess = c.goal.goalS || o.goalS ? null : estimateGoal(distance, c.measured, c.profile)
   const inputs = {
     currentKm: field(c.measured.currentKm, o.currentKm), provenKm: field(c.measured.provenKm, o.provenKm),
-    longest30Km: field(c.measured.longest30Km, o.longest30Km), peakKm: field(null, o.peakKm), goalS: field(c.goal.goalS, o.goalS),
+    longest30Km: field(c.measured.longest30Km, o.longest30Km), peakKm: field(null, o.peakKm), goalS: field(c.goal.goalS || (guess?.goalS ?? null), o.goalS),
     currentKmSource: c.measured.currentKmSource, longest30Source: c.measured.longest30Source, recentRace: c.measured.recentRace,
   }
-  const goalS = inputs.goalS.value
-  if (!goalS) return { ok: false, error: 'Zielzeit fehlt: auf der Saison-Seite eintragen oder hier setzen.' }
+  const goalS = inputs.goalS.value!
+  const goalFrom = guess?.from ?? null
   if (!inputs.currentKm.value) return { ok: false, error: 'Kein aktueller Wochenumfang: Läufe synchronisieren oder hier setzen.' }
 
-  const base = { template: c.template, distance, raceDate: c.goal.date, raceName: c.goal.name, profile: c.profile, goalS, recentRace: c.measured.recentRace }
+  const base = { template: c.template, distance, raceDate: c.goal.date, raceName: c.goal.name, profile: c.profile, goalS, goalFrom, recentRace: c.measured.recentRace }
   const paces = trainingPaces(base)
   const skeleton = buildSkeleton({
     ...base, start: c.start, currentKm: inputs.currentKm.value, currentKmSource: o.currentKm != null ? 'manual' : c.measured.currentKmSource,
@@ -73,7 +77,7 @@ export function generateDraft(c: DraftChoice): DraftResult {
   const recovery = recoveryOf({ distance, days, workouts, paces, raceDate: c.goal.date, profile: c.profile })
   // Kettlebell markers after the workouts: the tests (Generalprobe) are placed there and keep 2 days free.
   const kb = markDraft({ weeks: days.weeks, sessions: workouts.sessions, recovery, raceDate: c.goal.date }, kbDaysOf(c.profile))
-  return { ok: true, distance, inputs, paces, skeleton, days, workouts: { ...workouts, sessions: kb.sessions }, recovery: kb.recovery, warnings }
+  return { ok: true, distance, inputs, goalFrom, paces, skeleton, days, workouts: { ...workouts, sessions: kb.sessions }, recovery: kb.recovery, warnings }
 }
 
 // Markers on the draft's days and recovery weeks, by the same rules as every block (lib/plan/strength.ts).
