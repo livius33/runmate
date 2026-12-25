@@ -21,7 +21,7 @@ import { listMethodologies } from '@/lib/plan/methodology/load'
 import { measureInputs } from '@/lib/plan/generator/inputs'
 import { generateDraft } from '@/lib/plan/generator/draft'
 import { freezeDraft } from '@/lib/plan/generator/freeze'
-import { acwr, acwrSeries, fitnessSeries } from '@/lib/analytics/load'
+import { acwr, acwrSeries, fitnessSeries, formOf } from '@/lib/analytics/load'
 import { RUN_ACTIVITY_TYPES, toDatedRun } from '@/lib/analytics/run-view'
 import type { UserProfile } from '@/lib/profile'
 import type { RunFeedbackStore } from '@/lib/feedback/run'
@@ -105,7 +105,7 @@ export function generateDemo(today: string): DemoData {
     const now = parseISO(d)
     const series = fitnessSeries(rows, now)
     const ratio = acwr(runRows, now).acwr
-    const fitness: Fitness = { tsb: series.length ? series[series.length - 1].tsb : null, acwr: ratio > 0 ? ratio : null, acwrRecent: acwrSeries(runRows, now) }
+    const fitness: Fitness = { tsb: formOf(series.at(-1)), acwr: ratio > 0 ? ratio : null, acwrRecent: acwrSeries(runRows, now) }
     const runs = runRows.filter((r) => r.date >= planStart).map((r) => {
       const v = toDatedRun({ ...r, userId: DEMO_USER_ID })
       return { id: v.id, date: v.date, km: v.km, paceS: v.paceS, avgHr: v.avgHr, splitPacesS: v.splitPacesS, splitHrs: v.splitHrs }

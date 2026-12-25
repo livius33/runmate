@@ -16,7 +16,7 @@ export interface SkeletonInput {
   raceDate: string                 // 'yyyy-MM-dd'
   start: string                    // plan start; the skeleton starts on that week's Monday
   currentKm: number                // B: mean of the last 4 weeks, or the last week of a planned recovery block
-  currentKmSource?: 'mean4' | 'recoveryBlock' | 'plan' | 'manual' | 'runs2' | 'return'
+  currentKmSource?: 'mean4' | 'profile' | 'recoveryBlock' | 'plan' | 'manual' | 'runs2' | 'return'
   provenKm?: number | null         // P: highest 4-week mean in the last 52 weeks (missing = B)
   peakKm?: number | null           // set by hand (capped by what is reachable, with a warning)
   tuneUps?: string[]               // dates of tune-up races (≥ ½ goal distance or ≥ 15 km — the caller decides)
@@ -131,6 +131,7 @@ function peakFor(input: SkeletonInput, Wg: number) {
 function explain(input: SkeletonInput, p: ReturnType<typeof peakFor>, Wg: number, K: number, chosen: number): string[] {
   const source = input.currentKmSource === 'recoveryBlock' ? 'letzte Woche deines Erholungsblocks'
     : input.currentKmSource === 'plan' ? 'geplante Woche vor dem Start'
+    : input.currentKmSource === 'profile' ? 'aus deinem Profil, noch keine 4 Wochen Läufe'
     : input.currentKmSource === 'manual' ? 'von dir gesetzt'
     : input.currentKmSource === 'runs2' ? 'Schnitt deiner letzten 2 Wochen'
     : input.currentKmSource === 'return' ? 'Wiedereinstieg nach der Pause' : 'Schnitt der letzten 4 Wochen'

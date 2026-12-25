@@ -261,7 +261,7 @@ export function Intensity({ runs }: { runs: AnalyticsRun[] }) {
 
 // ─── Fitness & form: CTL / ATL on one scale, TSB as its own small chart ──────
 
-export interface FitnessPoint { date: string; ctl: number; atl: number; tsb: number; load: number }
+export interface FitnessPoint { date: string; ctl: number; atl: number; tsb: number; load: number; early?: true }
 
 function formLabel(tsb: number) {
   if (tsb > 15) return 'sehr erholt'
@@ -298,7 +298,7 @@ export function FitnessForm({ points, target }: { points: FitnessPoint[]; target
     <div className="flex flex-col gap-2">
       <Readout>
         {format(parseISO(cur.date), 'EEE d. MMM yyyy', { locale: de })}: Fitness <b className="text-foreground">{fmtNum(cur.ctl)}</b>
-        {' '}· Ermüdung <b className="text-foreground">{fmtNum(cur.atl)}</b> · Form <b className="text-foreground">{cur.tsb > 0 ? '+' : cur.tsb < 0 ? '−' : ''}{fmtNum(Math.abs(cur.tsb))}</b> ({formLabel(cur.tsb)})
+        {' '}· Ermüdung <b className="text-foreground">{fmtNum(cur.atl)}</b> · Form <b className="text-foreground">{cur.tsb > 0 ? '+' : cur.tsb < 0 ? '−' : ''}{fmtNum(Math.abs(cur.tsb))}</b> ({cur.early ? 'noch zu wenig Daten' : formLabel(cur.tsb)})
         {target && hover == null && <> · bis zum Ziel noch {fmtNum(Math.max(0, target.ctl - last.ctl))} Fitness-Punkte</>}
       </Readout>
       <svg viewBox={`0 0 ${W} ${H1}`} className="w-full h-auto touch-none" role="img" aria-label="Fitness und Ermüdung" onPointerMove={onMove} onPointerLeave={() => setHover(null)}>

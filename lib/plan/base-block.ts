@@ -74,7 +74,8 @@ export function baseGaps(blocks: TrainingBlock[], today: string, start: string |
 }
 
 // Week km of a base block: level from the recent volume, finished weeks below plan lower it, +5 % at most, cap = proven.
-// `fallbackKm`: the level when no run before the gap is known yet (a new runner's weekly km from the onboarding).
+// `fallbackKm`: a new runner's weekly km from the onboarding, the least level while the runs before the gap cover less than
+// 4 weeks (the missing weeks are unknown, not zero; after a break there are older runs and only they count).
 export function baseWeekKm(gap: { start: string; end: string }, runs: BaseRun[], today: string, capKm: number | null = null, fallbackKm: number | null = null): { km: number; cutback: boolean }[] {
   const n = Math.round((differenceInCalendarDays(parseISO(gap.end), parseISO(gap.start)) + 1) / 7)
   // Start: the last 3 weeks, or the last week when it was higher (a reverse taper hands over its top, between-blocks.md §3).
@@ -82,9 +83,12 @@ export function baseWeekKm(gap: { start: string; end: string }, runs: BaseRun[],
   // Proven: highest 4-week mean of the 52 weeks before the gap.
   let proven = 0
   for (let w = 4; w <= BASE.provenWeeks; w++) proven = Math.max(proven, kmIn(runs, day(gap.start, -7 * w), day(gap.start, -7 * (w - 4) - 1)) / 4)
+  const first = runs.reduce<string | null>((m, r) => (r.date < gap.start && (m == null || r.date < m) ? r.date : m), null)
+  const stated = first == null || first > day(gap.start, -22) ? fallbackKm ?? 0 : 0
+  if (first != null) proven = Math.max(proven, stated)      // no run at all: no proven level, no cap from it
   const cap = Math.max(BASE.minKm, Math.min(proven || Infinity, capKm ?? Infinity))
   const out: { km: number; cutback: boolean }[] = []
-  let level = Math.min(Math.max(BASE.minKm, mean3 || fallbackKm || 0), cap)
+  let level = Math.min(Math.max(BASE.minKm, mean3, stated), cap)
   for (let i = 0; i < n; i++) {
     if (i > 0) {
       const prevStart = day(gap.start, 7 * (i - 1))

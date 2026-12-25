@@ -6,7 +6,7 @@ import { activities } from '@/lib/db/schema'
 import { own } from '@/lib/db/owned'
 import { getSettingJson, setSettingJson } from '@/lib/db/settings'
 import { RUN_ACTIVITY_TYPES, parseMetrics } from '@/lib/analytics/run-view'
-import { acwr, acwrSeries, fitnessSeries } from '@/lib/analytics/load'
+import { acwr, acwrSeries, fitnessSeries, formOf } from '@/lib/analytics/load'
 import { firstPlanStart } from './blocks'
 import { loadOverrides } from './load'
 import { EMPTY_ENGINE, runEngine, undoChange, type EngineChange, type EngineInput, type EngineState, type Fitness } from './engine'
@@ -39,7 +39,7 @@ async function loadRunsAndFitness(): Promise<{ runs: DatedRun[]; fitness: Fitnes
   const series = fitnessSeries(rows, now)
   const runRows = rows.filter((r) => RUN_ACTIVITY_TYPES.includes(r.type))
   const ratio = acwr(runRows, now).acwr
-  const fitness: Fitness = { tsb: series.length ? series[series.length - 1].tsb : null, acwr: ratio > 0 ? ratio : null, acwrRecent: acwrSeries(runRows, now) }
+  const fitness: Fitness = { tsb: formOf(series.at(-1)), acwr: ratio > 0 ? ratio : null, acwrRecent: acwrSeries(runRows, now) }
   const runs = runRows.filter((r) => r.date >= firstPlanStart()).map((r) => {
     const full = (parseMetrics(r)?.splits ?? []).filter((s) => s.distM >= 950)
     return {

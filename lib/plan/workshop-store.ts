@@ -8,7 +8,7 @@ import { timeZone } from '@/lib/dates'
 import { getLinkToken } from '@/lib/links/tokens'
 import { loadLastSync } from '@/lib/sources/sync'
 import { RUN_ACTIVITY_TYPES, toDatedRun } from '@/lib/analytics/run-view'
-import { acwr, acwrSeries, fitnessSeries } from '@/lib/analytics/load'
+import { acwr, acwrSeries, fitnessSeries, formOf } from '@/lib/analytics/load'
 import { allGoals, storedGoals } from '@/lib/season/goals'
 import { activeBlock } from './blocks'
 import { athlete } from '@/lib/athlete'
@@ -70,7 +70,7 @@ async function loadInputs(today: string) {
   const series = fitnessSeries(rows, now)
   const ratio = acwr(runRows, now).acwr
   const recovery = await loadRecoveryForPlan(today)   // this morning's night flags; undefined without data or without Plus
-  const fitness = { tsb: series.length ? series[series.length - 1].tsb : null, acwr: ratio > 0 ? ratio : null, acwrRecent: acwrSeries(runRows, now), ...(recovery ? { recovery } : {}) }
+  const fitness = { tsb: formOf(series.at(-1)), acwr: ratio > 0 ? ratio : null, acwrRecent: acwrSeries(runRows, now), ...(recovery ? { recovery } : {}) }
   const events = await loadEvents(plan)
   return { plan, manual, actual, fitness, events, profile, runRows, feedback }
 }

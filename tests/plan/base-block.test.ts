@@ -41,6 +41,11 @@ describe('Wochenumfang (AC-1, AC-2)', () => {
     expect(w.map((x) => x.km)).toEqual([48, 50, 52.5, 44, 58, 61, 64, 54])
     expect(w.map((x) => x.cutback)).toEqual([false, false, false, true, false, false, false, true])
   })
+  it('weniger als 4 Wochen Läufe: Wochenumfang aus dem Profil; nach einer Pause zählen die Läufe (LIV-16)', () => {
+    const first = [{ date: '2026-11-26', km: 8 }, { date: '2026-11-28', km: 12 }]
+    expect(baseWeekKm(gap, first, '2026-11-30', null, 45)[0].km).toBe(45)
+    expect(baseWeekKm(gap, [{ date: '2026-08-01', km: 10 }, ...first], '2026-11-30', null, 45)[0].km).toBe(30)
+  })
   it('mindestens 30 km, höchstens Deckel; eine zu kurze Woche senkt die nächste', () => {
     expect(baseWeekKm(gap, [], '2026-11-30')[0].km).toBe(30)
     const runs = steady('2026-01-05', '2026-11-29', 8)        // ≈ 48/week

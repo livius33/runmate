@@ -71,7 +71,13 @@ export function dailyLoadsBySport(rows: Row[]): Record<string, Partial<Record<Sp
   return out
 }
 
-export interface FitnessPoint { date: string; load: number; ctl: number; atl: number; tsb: number }
+// CTL starts at 0 on the first day of load and needs about its time constant (42 days) to settle; ATL settles in a week.
+// Until then TSB is far below zero for any new runner, so those days are marked `early` and give no fatigue signal.
+export const FORM_MIN_DAYS = 42
+export interface FitnessPoint { date: string; load: number; ctl: number; atl: number; tsb: number; early?: true }
+
+// The form (TSB) of a point, null without a point or with too short a history to judge it.
+export const formOf = (p: { tsb: number; early?: true } | null | undefined): number | null => (p && !p.early ? p.tsb : null)
 
 // Every day from the first load up to `end`. TSB is the form at the start of the day
 // (yesterday's CTL − ATL). Values rounded to 0.1.
@@ -81,35 +87,41 @@ export function fitnessSeries(rows: Row[], end: Date): FitnessPoint[] {
   if (!dates.length) return []
   let ctl = 0, atl = 0
   const r1 = (n: number) => Math.round(n * 10) / 10
-  return eachDayOfInterval({ start: parseISO(dates[0]), end }).map((day) => {
+  return eachDayOfInterval({ start: parseISO(dates[0]), end }).map((day, i) => {
     const date = format(day, 'yyyy-MM-dd')
     const load = loads[date] ?? 0
     const tsb = ctl - atl
     ctl = ctl + K_CTL * (load - ctl)
     atl = atl + K_ATL * (load - atl)
-    return { date, load: r1(load), ctl: r1(ctl), atl: r1(atl), tsb: r1(tsb) }
+    return { date, load: r1(load), ctl: r1(ctl), atl: r1(atl), tsb: r1(tsb), ...(i < FORM_MIN_DAYS ? { early: true as const } : {}) }
   })
 }
 
 // Acute:chronic workload by distance: km of the last 7 days vs. the weekly average of the last 28 (both including today:
 // today − 6 … today and today − 27 … today; before 2026-10-26 the windows were 8 and 29 days, ≈ 10 % too high).
-export function acwr(runs: { date: string; distanceM: number }[], now: Date) {
+// `known`: the first run ever (`first`, default: the earliest of `runs`) is at least 28 days old. With a shorter history the
+// average counts weeks nobody recorded and the ratio is up to 4 for any new runner: acwr is 0 then. A break is no short
+// history: runs before it keep the ratio known.
+export function acwr(runs: { date: string; distanceM: number }[], now: Date, first: string | null = firstDate(runs)) {
   const since28d = format(subDays(now, 27), 'yyyy-MM-dd')
   const since7d = format(subDays(now, 6), 'yyyy-MM-dd')
   const recent = runs.filter((r) => r.date >= since28d)
   const acuteKm = recent.filter((r) => r.date >= since7d).reduce((s, r) => s + r.distanceM / 1000, 0)
   const chronicKm = recent.reduce((s, r) => s + r.distanceM / 1000, 0) / 4
-  return { acwr: chronicKm > 0 ? acuteKm / chronicKm : 0, acuteKm, chronicKm }
+  const known = chronicKm > 0 && first != null && first <= since28d
+  return { acwr: known ? acuteKm / chronicKm : 0, known, acuteKm, chronicKm }
 }
 
-// ACWR of today and the n − 1 days before it (today first), null when there are no chronic km (07-23: the red zone needs
+export const firstDate = (runs: { date: string }[]): string | null => runs.reduce<string | null>((m, r) => (m == null || r.date < m ? r.date : m), null)
+
+// ACWR of today and the n − 1 days before it (today first), null when it is not known (07-23: the red zone needs
 // ACWR above its threshold on several days in a row).
-export function acwrSeries(runs: { date: string; distanceM: number }[], now: Date, n = 3): (number | null)[] {
+export function acwrSeries(runs: { date: string; distanceM: number }[], now: Date, n = 3, first: string | null = firstDate(runs)): (number | null)[] {
   return Array.from({ length: n }, (_, i) => {
     const day = subDays(now, i)
     const until = format(day, 'yyyy-MM-dd')
-    const r = acwr(runs.filter((x) => x.date <= until), day)      // acwr() has no upper bound: later runs stay out
-    return r.chronicKm > 0 ? r.acwr : null
+    const r = acwr(runs.filter((x) => x.date <= until), day, first)      // acwr() has no upper bound: later runs stay out
+    return r.known ? r.acwr : null
   })
 }
 

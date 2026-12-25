@@ -93,6 +93,8 @@ Inputs
   B   current weekly km   = mean of the last 4 completed weeks (Garmin);
                             if the last 1–3 weeks were a planned recovery block (plan weeks with recovery: true),
                             B = km of the block's last week (that is the planned level, not a detraining signal)
+                            if the first run ever is younger than those 4 weeks, B = the runner's stated weekly km when
+                            that is higher (weeks before the first run are unknown, not zero; a break has older runs)
   P   proven weekly km    = highest 4-week rolling mean in the last 52 weeks (fallback: P = B)
   Wg  weeks to peak       = base + build weeks (non-taper weeks before the peak phase)
   distance, goal          only for warnings
