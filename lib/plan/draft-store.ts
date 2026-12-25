@@ -149,7 +149,10 @@ function validate(ctx: Ctx, c: DraftChoiceIn): { error: string; fix?: DraftFix }
   for (const [k, v] of Object.entries(c.overrides ?? {}) as [keyof DraftOverrides, number | null][]) {
     if (v == null) continue
     const [lo, hi] = RANGES[k] ?? [0, 0]
-    if (typeof v !== 'number' || !Number.isFinite(v) || v < lo || v > hi) return { error: `${FIELD_LABEL[k] ?? k}: bitte ${k === 'goalS' ? 'eine Zeit zwischen 0:10:00 und 6:00:00' : `${lo}–${hi} km`} eintragen oder leer lassen.`, ...(k === 'currentKm' || k === 'longest30Km' ? { fix: 'weeklyKm' as const } : {}) }
+    if (k === 'currentKm' && !(typeof v === 'number' && v >= lo && v <= hi)) {
+      return { error: `Kilometer pro Woche: ein Plan auf ein Rennen braucht einen Startwert von ${lo} bis ${hi} km. Läufst du gerade weniger, starte ohne Ziel mit der Grundlage.`, fix: 'weeklyKm' }
+    }
+    if (typeof v !== 'number' || !Number.isFinite(v) || v < lo || v > hi) return { error: `${FIELD_LABEL[k] ?? k}: bitte ${k === 'goalS' ? 'eine Zeit zwischen 0:10:00 und 6:00:00' : `${lo}–${hi} km`} eintragen oder leer lassen.`, ...(k === 'longest30Km' ? { fix: 'weeklyKm' as const } : {}) }
   }
   return null
 }
