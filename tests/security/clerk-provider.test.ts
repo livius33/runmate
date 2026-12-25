@@ -35,4 +35,13 @@ describe('ClerkProvider coverage', () => {
     expect(providerAbove(join(APP, 'sign-up', '[[...sign-up]]', 'page.tsx'))).toBe(true)
     expect(providerAbove(join(APP, 'sign-in', '[[...sign-in]]', 'page.tsx'))).toBe(true)
   })
+
+  // The session token lives for a minute and only ClerkProvider renews it: the onboarding's profile form takes longer to
+  // fill in, and saving it then failed with "Speichern fehlgeschlagen".
+  it('every layout that establishes the signed-in user renders a ClerkProvider', () => {
+    const layouts = (readdirSync(APP, { recursive: true }) as string[]).filter((f) => /(^|[\\/])layout\.tsx$/.test(f))
+      .filter((f) => /getUserId\(\)/.test(readFileSync(join(APP, f), 'utf8')))
+    expect(layouts.length).toBeGreaterThanOrEqual(2)          // dashboard and onboarding
+    expect(layouts.filter((f) => !/<ClerkProvider>/.test(readFileSync(join(APP, f), 'utf8')))).toEqual([])
+  })
 })

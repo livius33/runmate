@@ -34,7 +34,9 @@ const longDate = (d: string) => format(parseISO(d), 'EEEE, d. MMMM yyyy', { loca
 async function post(body: unknown): Promise<View> {
   const r = await fetch('/api/onboarding', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
   const d = await r.json().catch(() => ({}))
-  if (!r.ok) throw new Error(d.error ?? 'Speichern fehlgeschlagen')
+  // The middleware answers a request without a valid session with a 404 page, not with JSON.
+  if (!r.ok) throw new Error(d.error ?? (r.status === 401 || r.status === 404
+    ? 'Deine Anmeldung ist abgelaufen. Lade die Seite neu und melde dich wieder an.' : 'Speichern fehlgeschlagen'))
   return d as View
 }
 
