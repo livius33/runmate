@@ -26,7 +26,7 @@ export interface OnboardingState {
 export type OnboardingEvent =
   | { type: 'complete'; step: Step }
   | { type: 'skip'; step: Step }
-  | { type: 'back' }
+  | { type: 'back'; to?: Step }      // the previous step, or an earlier one by name
   | { type: 'finish' }
 
 export const stepsFor = (o: { consentRequired: boolean }): Step[] => ALL_STEPS.filter((s) => s !== 'consent' || o.consentRequired)
@@ -64,7 +64,8 @@ export function apply(s: OnboardingState, e: OnboardingEvent, steps: Step[], at:
     case 'back': {
       const i = current ? steps.indexOf(current) : steps.length
       if (i <= 0) return { ok: false, error: 'Das ist der erste Schritt.' }
-      return { ok: true, state: { ...s, at: steps[i - 1] } }
+      if (e.to && !(steps.indexOf(e.to) >= 0 && steps.indexOf(e.to) < i)) return { ok: false, error: 'Dieser Schritt liegt nicht vor dem aktuellen.' }
+      return { ok: true, state: { ...s, at: e.to ?? steps[i - 1] } }
     }
     case 'finish':
       if (!allSettled(s, steps)) return { ok: false, error: 'Es fehlen noch Schritte.' }

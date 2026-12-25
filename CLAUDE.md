@@ -73,7 +73,8 @@ scripts/                 — backfill-run-metrics.mts, check-methodologies.mts, 
 - A new user table is exported and deleted automatically (lib/account/data.ts reads the schema); mark secret columns
   in `SECRET_COLUMNS`.
 - Onboarding (Phase 5): `lib/onboarding/` (pure flow + server checks), `/onboarding`; the dashboard layout redirects
-  new accounts. Demo: `lib/demo/` (generator, read-only serving), `/demo/*` only with `DEMO_MODE=1`. A read-only scope
+  new accounts. No dead ends: an error says why, how to fix it and offers a button (`DraftFix`, lib/onboarding/race-plan.ts);
+  `tests/onboarding/race-plan.test.ts` checks random inputs. Demo: `lib/demo/` (generator, read-only serving), `/demo/*` only with `DEMO_MODE=1`. A read-only scope
   (`runAsUser(…, { readOnly: true })`) makes the DB refuse every write and stays read-only for nested scopes; a new
   GET route the dashboard reads must be added to `lib/demo/routes.ts` or excluded in `tests/demo/serve.test.ts`.
 - Legal pages are templates: operator details only as `<Ph>…</Ph>` (`[PLATZHALTER: …]`), never invented.

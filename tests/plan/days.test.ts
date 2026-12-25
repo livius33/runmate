@@ -138,7 +138,7 @@ describe('Grenzfälle', () => {
   })
   it('zu wenige Lauftage → deutscher Fehler', () => {
     expect(buildDays(hmSk, { ...hmIn, profile: { ...RUNNER, availableDays: [6], restDay: 5 } }))
-      .toEqual({ ok: false, error: 'Zu wenige Lauftage: mindestens 2 pro Woche (Longrun und ein lockerer Lauf).' })
+      .toMatchObject({ ok: false, fix: 'runDays', error: expect.stringContaining('mindestens 2 pro Woche') })
   })
   it('ohne Profil: Porto-ähnliche Vorgabe mit Hinweis', () => {
     const p = days(hmSk, { ...hmIn, profile: null })

@@ -37,7 +37,10 @@ export interface Draft {
   recovery?: { weeks: PlanWeek[]; sessions: PlanSession[] }   // after the race (07-22); missing in drafts saved before
   warnings: { step: 'Wochen' | 'Tage' | 'Einheiten'; text: string }[]
 }
-export type DraftResult = Draft | { ok: false; error: string }
+// What the runner can change to get a plan after all: the race (date, distance), the run days, the weekly km, the method,
+// or start without a goal.
+export type DraftFix = 'race' | 'runDays' | 'weeklyKm' | 'method' | 'base'
+export type DraftResult = Draft | { ok: false; error: string; fix?: DraftFix }
 
 export const GOAL_DISTANCE: Partial<Record<GoalKind, Distance>> = { marathon: 'marathon', half: 'half', '10k': '10k' }
 
@@ -56,7 +59,7 @@ export function generateDraft(c: DraftChoice): DraftResult {
   }
   const goalS = inputs.goalS.value!
   const goalFrom = guess?.from ?? null
-  if (!inputs.currentKm.value) return { ok: false, error: 'Kein aktueller Wochenumfang: Läufe synchronisieren oder hier setzen.' }
+  if (!inputs.currentKm.value) return { ok: false, fix: 'weeklyKm', error: 'Kein aktueller Wochenumfang bekannt: der Plan braucht einen Startwert. Trag ein, wie viele Kilometer du zurzeit pro Woche läufst.' }
 
   const base = { template: c.template, distance, raceDate: c.goal.date, raceName: c.goal.name, profile: c.profile, goalS, goalFrom, recentRace: c.measured.recentRace }
   const paces = trainingPaces(base)
