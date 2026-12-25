@@ -251,7 +251,7 @@ export function buildWorkouts(days: DaysPlan, sk: Skeleton, input: WorkoutsInput
       const p = s.pace ? Number(s.pace.split(':')[0]) * 60 + Number(s.pace.split(':')[1]) : 0
       return { easy: a.easy + ((s.km ?? 0) - q) * paces.paces.easy, all: a.all + ((s.km ?? 0) - q) * paces.paces.easy + q * p }
     }, { easy: 0, all: 0 })
-    if (time.all > 0 && time.easy / time.all < W.easyTimeMin) warnings.push(`KW ${w.kw}: zu wenig lockerer Umfang (${Math.round((time.easy / time.all) * 100)} % nach Zeit).`)
+    if (time.all > 0 && time.easy / time.all < W.easyTimeMin) warnings.push(`KW ${w.kw}: zu wenig lockerer Umfang (${Math.round((time.easy / time.all) * 100)} % nach Zeit). Ein weiterer lockerer Lauftag gleicht das aus.`)
   }
   return { ok: true, sessions, paces, warnings }
 }

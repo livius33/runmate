@@ -14,7 +14,7 @@ export interface ProfileInput {
   hrMaxUnknown: boolean          // "weiß ich nicht" → estimate from the age
   age: number | null
   hrRest: number | null          // null = "weiß ich nicht" (example default, marked)
-  race: { distance: RaceDistance; time: string } | null   // best or recent race
+  race?: { distance: RaceDistance; time: string } | null  // best or recent race; missing = keep the stored one, null = none
   weightKg: number | null
   timezone: string | null        // the browser's, editable
   weeklyKm: number | null
@@ -36,6 +36,10 @@ export function parseRaceTime(t: string): number | null {
   return Number(m[1] ?? 0) * 3600 + Number(m[2]) * 60 + Number(m[3])
 }
 const hms = (s: number) => `${Math.floor(s / 3600)}:${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`
+
+// The generator needs a long run and an easy run a week (lib/plan/generator/days.ts); said here, not three steps later.
+export const MIN_RUN_DAYS = 2
+export const RUN_DAYS_HINT = 'Bitte mindestens zwei Lauftage wählen: ein Plan braucht einen Longrun und einen lockeren Lauf.'
 
 export type BuiltProfile = { ok: true; user: UserProfile; athlete: AthleteProfile; notes: string[] } | { ok: false; error: string }
 
@@ -62,13 +66,14 @@ export function buildProfiles(i: ProfileInput, existing: AthleteProfile | null =
 
   // Best or recent race: the marathon is the profile's PB; any race sets the threshold pace (or the 5 km time).
   let pbTime: string | null = null, pbRace: string | null = null
-  let fitness: Pick<AthleteProfile, 'fitnessMethod' | 'thresholdPaceS' | 'fiveKS'> = { fitnessMethod: null, thresholdPaceS: null, fiveKS: null }
+  let fitness: Pick<AthleteProfile, 'fitnessMethod' | 'thresholdPaceS' | 'fiveKS'> = i.race === undefined && existing
+    ? { fitnessMethod: existing.fitnessMethod, thresholdPaceS: existing.thresholdPaceS, fiveKS: existing.fiveKS } : { fitnessMethod: null, thresholdPaceS: null, fiveKS: null }
   if (i.race) {
     const km = RACE_DISTANCES[i.race.distance]
     const s = parseRaceTime(i.race.time)
-    if (!km || s == null) return { ok: false, error: 'Rennzeit: bitte als h:mm:ss oder mm:ss.' }
+    if (!km || s == null) return { ok: false, error: 'Rennzeit: bitte als h:mm:ss oder mm:ss eintragen, oder bei der Distanz „keins“ wählen.' }
     const pace = s / km
-    if (pace < 150 || pace > 600) return { ok: false, error: 'Rennzeit: die Zeit passt nicht zur Distanz.' }
+    if (pace < 150 || pace > 600) return { ok: false, error: `Rennzeit: ${i.race.time.trim()} für ${RACE_LABEL[i.race.distance]} ergibt ein Tempo, das nicht stimmen kann. Prüfe die Distanz und die Zeit (h:mm:ss oder mm:ss).` }
     if (i.race.distance === 'marathon') { pbTime = hms(s); pbRace = 'Marathon' }
     fitness = i.race.distance === '5k'
       ? { fitnessMethod: 'fiveK', thresholdPaceS: null, fiveKS: s }
@@ -79,7 +84,7 @@ export function buildProfiles(i: ProfileInput, existing: AthleteProfile | null =
   if (!user.ok) return user
 
   const runDays = [...new Set(i.runDays)].filter((d) => d >= 1 && d <= 7).sort() as Weekday[]
-  if (!runDays.length) return { ok: false, error: 'Bitte mindestens einen Lauftag wählen.' }
+  if (runDays.length < MIN_RUN_DAYS) return { ok: false, error: RUN_DAYS_HINT }
   const longRunDay = i.longRunDay && runDays.includes(i.longRunDay) ? i.longRunDay : runDays.includes(7) ? 7 : runDays[runDays.length - 1]
   // Quality days: never the long-run day or the day after it, not next to each other (lib/plan/generator/days.ts
   // keeps its own checks; this only seeds the profile like the Plan-Werkstatt's onboarding).

@@ -23,7 +23,7 @@ export interface DaysInput {
   longest12mKm?: number | null     // longest run of the last 12 months (marathon ≥ 35-km rule)
 }
 export interface DaysPlan { ok: true; sessions: PlanSession[]; weeks: PlanWeek[]; warnings: string[] }
-export type DaysResult = DaysPlan | { ok: false; error: string }
+export type DaysResult = DaysPlan | { ok: false; error: string; fix?: 'runDays' }
 
 // Code constants named by the research notes (week-layout.md 1.2/2.2, long-run.md 1.2/2.2, phases-and-taper.md 2.3).
 export const DAY_RULES = {
@@ -79,7 +79,7 @@ export function buildDays(sk: Skeleton, input: DaysInput): DaysResult {
   if (!input.profile) warnings.push('Kein Trainingsprofil: Standard-Lauftage (Fr Ruhe, Sa Longrun, Di/Do Qualität).')
   const profile = input.profile ?? R.defaultProfile
   const A = availableRunDays(input.profile)
-  if (A.length < 2) return { ok: false, error: 'Zu wenige Lauftage: mindestens 2 pro Woche (Longrun und ein lockerer Lauf).' }
+  if (A.length < 2) return { ok: false, fix: 'runDays', error: 'Zu wenige Lauftage: mindestens 2 pro Woche (Longrun und ein lockerer Lauf). Wähle im Profil einen weiteren Lauftag.' }
   const novice = isNovice(input.profile, sk.baseKm)
   const longDay: Weekday = profile.longRunDay && A.includes(profile.longRunDay as Weekday) ? profile.longRunDay as Weekday
     : A.includes(6) ? 6 : A.includes(7) ? 7 : A[A.length - 1]
@@ -139,7 +139,7 @@ export function buildDays(sk: Skeleton, input: DaysInput): DaysResult {
     longs.push(L)
   }
   const longest = Math.max(...longs.map((k) => k ?? 0))
-  if (longest < R.minLongest[input.distance]) warnings.push(`Längster Lauf ${num(longest)} km – für ${input.distance === 'marathon' ? 'einen Marathon' : input.distance === 'half' ? 'einen Halbmarathon' : '10 km'} knapp.`)
+  if (longest < R.minLongest[input.distance]) warnings.push(`Längster Lauf ${num(longest)} km – für ${input.distance === 'marathon' ? 'einen Marathon' : input.distance === 'half' ? 'einen Halbmarathon' : '10 km'} knapp. Mehr Kilometer pro Woche oder mehr Zeit bis zum Rennen lassen ihn wachsen.`)
 
   // 2 · Days per week.
   const sessions: PlanSession[] = []

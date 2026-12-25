@@ -8,13 +8,13 @@ import { activities } from '@/lib/db/schema'
 import { own } from '@/lib/db/owned'
 import { compareAndSetSetting, getSetting as getRawSetting, getSettingJson, setSettingJson } from '@/lib/db/settings'
 import { RUN_ACTIVITY_TYPES } from '@/lib/analytics/run-view'
-import { allGoals, storedGoals, type SeasonGoal } from '@/lib/season/goals'
+import { KIND_LABEL, allGoals, storedGoals, type SeasonGoal } from '@/lib/season/goals'
 import { listMethodologies, listOwnBases } from './methodology/load'
 import { NO_BLOCK, activeBlock, allWeeks, blocks, builtInBlocks } from './blocks'
 import { loadPlan } from './load'
 import { loadProfile } from './workshop-store'
 import { measureInputs, type RunRow } from './generator/inputs'
-import { GOAL_DISTANCE, generateDraft, type DraftOverrides, type DraftResult } from './generator/draft'
+import { GOAL_DISTANCE, generateDraft, type DraftFix, type DraftOverrides, type DraftResult } from './generator/draft'
 import { freezeDraft, goLiveError } from './generator/freeze'
 import { LIVE_BLOCKS_KEY, ensureLiveBlocks, parseLive, readLiveEntries, type LiveEntry, type StoredLive } from './live-blocks'
 import { fieldValue, templateKeys, tuneFields, tuneTemplate, type Tuning } from './methodology/tune'
@@ -67,7 +67,7 @@ export async function context(today: string) {
     const tuned = tuneTemplate(m.params, tuning[m.id] ?? {})
     const params = tuned.ok ? tuned.template : m.params
     return {
-      id: m.id, name: m.meta.name, summary: m.meta.summary, distances: m.meta.distances, tuning: tuning[m.id] ?? {},
+      id: m.id, name: m.meta.name, summary: m.meta.summary, distances: m.meta.distances, taperWeeks: params.phases.taper.weeks, tuning: tuning[m.id] ?? {},
       keys: templateKeys(params, m.meta.distances[0]),
       fields: tuneFields(m.params).map((f) => ({ ...f, template: fieldValue(m.params, f.path) as number | boolean })),
     }
@@ -80,7 +80,7 @@ export async function context(today: string) {
     const built = buildOwn(b.params, values, own.name)
     const fields = ownFields(b.params)
     templates.push({
-      id: b.id, name: OWN_NAME, summary: b.meta.summary, distances: b.meta.distances, tuning: values,
+      id: b.id, name: OWN_NAME, summary: b.meta.summary, distances: b.meta.distances, taperWeeks: (built.ok ? built.template : b.params).phases.taper.weeks, tuning: values,
       keys: templateKeys(built.ok ? built.template : b.params, d),
       fields: fields.map((f) => ({ ...f, template: ownValue(b.params, f.path) as number | boolean })),
       own: { name: own.name, compare: templates.filter((t) => !isOwn(t.id) && t.distances.includes(d)).map((t) => {
@@ -97,7 +97,7 @@ export async function context(today: string) {
 export type Ctx = Awaited<ReturnType<typeof context>>
 type FieldOut = ReturnType<typeof tuneFields>[number] & { template: number | boolean }
 interface TemplateEntry {
-  id: string; name: string; summary: string; distances: string[]; tuning: Tuning; keys: ReturnType<typeof templateKeys>; fields: FieldOut[]
+  id: string; name: string; summary: string; distances: string[]; taperWeeks: Methodology['phases']['taper']['weeks']; tuning: Tuning; keys: ReturnType<typeof templateKeys>; fields: FieldOut[]
   own?: { name: string; compare: { id: string; name: string; values: Record<string, number | boolean | string | null> }[] }
 }
 
@@ -127,19 +127,29 @@ function generate(ctx: Ctx, c: DraftChoiceIn, today: string): DraftResult {
   return generateDraft({ goal, template, start: monday(c.start), profile: ctx.profile, measured, overrides: c.overrides })
 }
 
-// German error, or null when the choice can be generated/saved.
-function validate(ctx: Ctx, c: DraftChoiceIn): string | null {
+const FIELD_LABEL: Record<keyof DraftOverrides, string> = {
+  currentKm: 'Kilometer pro Woche', provenKm: 'Gehaltener Umfang', peakKm: 'Spitze', longest30Km: 'Längster Lauf', goalS: 'Zielzeit',
+}
+const DISTANCE_LABEL: Record<string, string> = { marathon: 'Marathon', half: 'Halbmarathon', '10k': '10 km' }
+
+// German error (why, and what to change), or null when the choice can be generated/saved.
+function validate(ctx: Ctx, c: DraftChoiceIn): { error: string; fix?: DraftFix } | null {
   const goal = ctx.goals.find((g) => g.id === c.goalId)
-  if (!goal) return 'Bitte ein kommendes Hauptrennen wählen.'
+  if (!goal) return { error: 'Dieses Rennen gibt es nicht mehr oder es ist vorbei. Bitte ein kommendes Hauptrennen wählen.', fix: 'race' }
   const t = ctx.templates.find((x) => x.id === c.templateId)
   const distance = GOAL_DISTANCE[goal.kind]
-  if (!t) return 'Bitte eine Vorlage wählen.'
-  if (!distance || !t.distances.includes(distance)) return `Die Vorlage „${t.name}“ passt nicht zu ${goal.name}.`
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(c.start) || c.start >= goal.date) return 'Der Start muss vor dem Rennen liegen.'
+  if (!t) return { error: 'Bitte eine Vorlage wählen.', fix: 'method' }
+  if (!distance || !t.distances.includes(distance)) {
+    return {
+      error: `„${t.name}“ ist eine Methode für ${t.distances.map((d) => DISTANCE_LABEL[d] ?? d).join(' und ')}, „${goal.name}“ ist als ${KIND_LABEL[goal.kind]} gespeichert. Wähle eine passende Methode oder ändere die Distanz des Rennens.`,
+      fix: 'method',
+    }
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(c.start) || c.start >= goal.date) return { error: `Der Plan würde erst am ${c.start} beginnen, das Rennen ist am ${goal.date}. Wähle ein späteres Rennen oder einen früheren Start.`, fix: 'race' }
   for (const [k, v] of Object.entries(c.overrides ?? {}) as [keyof DraftOverrides, number | null][]) {
     if (v == null) continue
     const [lo, hi] = RANGES[k] ?? [0, 0]
-    if (typeof v !== 'number' || !Number.isFinite(v) || v < lo || v > hi) return `${k}: bitte ${lo}–${hi} oder leer lassen.`
+    if (typeof v !== 'number' || !Number.isFinite(v) || v < lo || v > hi) return { error: `${FIELD_LABEL[k] ?? k}: bitte ${k === 'goalS' ? 'eine Zeit zwischen 0:10:00 und 6:00:00' : `${lo}–${hi} km`} eintragen oder leer lassen.`, ...(k === 'currentKm' || k === 'longest30Km' ? { fix: 'weeklyKm' as const } : {}) }
   }
   return null
 }
@@ -249,13 +259,13 @@ export async function takeOffline(blockId: string) {
 export async function previewDraft(c: DraftChoiceIn, today: string): Promise<DraftResult> {
   const ctx = await context(today)
   const err = validate(ctx, c)
-  return err ? { ok: false, error: err } : generate(ctx, c, today)
+  return err ? { ok: false, ...err } : generate(ctx, c, today)
 }
 
 export async function saveDraft(c: DraftChoiceIn & { id?: string }, today: string) {
   const ctx = await context(today)
   const err = validate(ctx, c)
-  if (err) return { error: err }
+  if (err) return err
   const drafts = await loadDrafts()
   const now = new Date().toISOString()
   const old = c.id ? drafts.find((d) => d.id === c.id) : undefined

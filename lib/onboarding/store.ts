@@ -84,6 +84,8 @@ export async function applyOnboarding(req: OnboardingRequest): Promise<{ error: 
       // clearing it on purpose stays possible in Settings → Mein Profil.
       const stored = await loadOwnProfile()
       if (built.user.hrMax == null && stored?.hrMax != null) built.user.hrMax = stored.hrMax
+      // Race left as it was: the personal best stays too.
+      if (req.profile.race === undefined && stored) { built.user.pbTime = stored.pbTime; built.user.pbRace = stored.pbRace }
       // Heart rate and weight are health data: the consent step comes first, and a revoked consent stops new or changed
       // values too (12-04); saving the step again with what is stored passes.
       if (newHealthData({ ...built.user }, stored as Record<string, unknown> | null, HEALTH_PROFILE_FIELDS) && !(await hasHealthConsent())) {
@@ -98,6 +100,10 @@ export async function applyOnboarding(req: OnboardingRequest): Promise<{ error: 
     }
     if (req.step === 'source' && !(await sourceConnected())) return { error: 'Noch keine Quelle verbunden und keine Läufe importiert. Verbinde eine Quelle oder überspringe den Schritt.' }
     if (req.step === 'goal' && !(await readLiveEntries()).some((e) => e.block.end >= todayLocal())) return { error: 'Noch kein Plan live. Übernimm einen Plan oder wähle „Erstmal ohne Ziel“.' }
+  }
+  // The plan may have been taken back after the goal step was done.
+  if (req.type === 'finish' && s.goal === 'race' && !(await readLiveEntries()).some((e) => e.block.end >= todayLocal())) {
+    return { error: 'Dein Plan ist nicht mehr live. Öffne oben den Schritt „Ziel“ und übernimm einen Plan oder starte ohne Ziel.' }
   }
   const r = apply(s, req, list, nowIso())
   if (!r.ok) return { error: r.error }

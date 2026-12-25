@@ -141,7 +141,7 @@ describe('Belastungszyklen (load-cycles.md)', () => {
 describe('Fehler', () => {
   it('zu kurz: weniger als Taper + 3 Wochen', () => {
     const r = buildSkeleton(porto({ start: '2026-10-05' }))
-    expect(r).toEqual({ ok: false, error: 'Mindestens 6 Wochen bis zum Rennen (jetzt 5).' })
+    expect(r).toMatchObject({ ok: false, fix: 'race', error: expect.stringMatching(/^Mindestens 6 Wochen bis zum Rennen \(jetzt 5\).*Rennen ab dem \d+\.\d+\.\d{4}/) })
   })
   it('Distanz nicht in der Vorlage', () => {
     const r = buildSkeleton(porto({ distance: 'half' }))

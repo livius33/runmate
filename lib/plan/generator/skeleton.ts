@@ -50,7 +50,7 @@ export interface Skeleton {
   runs: LoadRun[]
   warnings: string[]
 }
-export type SkeletonResult = Skeleton | { ok: false; error: string }
+export type SkeletonResult = Skeleton | { ok: false; error: string; fix?: 'race' }   // fix: what the runner can change (draft.ts DraftFix)
 
 const STEP = 0.5                   // km are planned in 0,5-km steps
 const RISING = 1.03                // load-cycles.md: a rising week is ≥ +3 % on the week before
@@ -190,6 +190,11 @@ function placeWeeks(N: number, e: number, tune: Set<number>, warnings: string[])
   return kind
 }
 
+// A plan needs the taper and at least three weeks before it.
+const MIN_BUILD_WEEKS = 3
+// The first date a race can have when the plan starts in the week of `start`.
+export const earliestRace = (taperWeeks: number, start: string) => format(addDays(parseISO(monday(start)), 7 * (taperWeeks + MIN_BUILD_WEEKS - 1)), 'yyyy-MM-dd')
+
 export function buildSkeleton(input: SkeletonInput): SkeletonResult {
   const t = input.template
   const T = t.phases.taper.weeks[input.distance]
@@ -199,7 +204,9 @@ export function buildSkeleton(input: SkeletonInput): SkeletonResult {
   const first = monday(input.start)
   const W = Math.floor(differenceInCalendarDays(parseISO(monday(input.raceDate)), parseISO(first)) / 7) + 1
   const N = W - T
-  if (N < 3) return { ok: false, error: `Mindestens ${T + 3} Wochen bis zum Rennen (jetzt ${Math.max(0, W)}).` }
+  if (N < MIN_BUILD_WEEKS) {
+    return { ok: false, fix: 'race', error: `Mindestens ${T + MIN_BUILD_WEEKS} Wochen bis zum Rennen (jetzt ${Math.max(0, W)}): die Methode braucht Aufbau und ${T} ${T === 1 ? 'Woche' : 'Wochen'} Taper. Wähle ein Rennen ab dem ${format(parseISO(earliestRace(T, first)), 'd.M.yyyy')} oder eine Methode mit kürzerem Taper.` }
+  }
 
   const warnings: string[] = []
   if (W < MIN_TOTAL[input.distance]) warnings.push(`Kurzer Aufbau für ${DISTANCE[input.distance]}: ${W} Wochen (üblich ab ${MIN_TOTAL[input.distance]}).`)
