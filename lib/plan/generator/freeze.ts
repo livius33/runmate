@@ -42,6 +42,7 @@ export function freezeDraft(d: Draft, goal: SeasonGoal, templateName: string, te
     sessions: [...d.workouts.sessions.map((s) => (s.type === 'race' ? { ...s, title: goal.name, anchor: true } : s)), ...recovery.sessions],
     rules: [
       `Vorlage: ${templateName}. Spitze ${String(d.skeleton.peakKm).replace('.', ',')} km pro Woche.`,
+      ...(d.fitNote ? [d.fitNote] : []),
       `${runs} Läufe pro Woche; Schlüsseleinheiten nie am Tag nach dem Longrun, nie drei harte Tage hintereinander.`,
       `Lockere Läufe wirklich locker: Puls ≤ ${easyHrCap()}, ca. ${d.paces.fmt.easy}/km.`,
       'Höchstens drei steigende Wochen am Stück, dann hält oder sinkt der Umfang; die letzten zwei Wochen vor dem Taper bleiben Belastung.',

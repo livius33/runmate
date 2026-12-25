@@ -125,6 +125,8 @@ export function tuneTemplate(m: Methodology, tuning: Tuning, fields: TuneField[]
     }
     setPath(merged, path, v)
   }
+  // The runner's own longest long run stands, also with few run days.
+  if ('week.long_run.max_km' in tuning) delete (merged.week as Record<string, unknown>).few_runs
   if (errors.length) return { ok: false, errors }
   const parsed = MethodologySchema.safeParse(merged)
   const safety = checkSafety(merged).map((s) => `${s.path}: ${s.message}`)

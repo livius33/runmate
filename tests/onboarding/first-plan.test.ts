@@ -50,10 +50,10 @@ describe('Längster Lauf ohne gemessene Läufe', () => {
     expect(d.ok).toBe(true)
     const longs = longRuns(d)
     expect(longs[0]).toBe(12)                              // their own longest run: 40 % of the week, not the template's 25 %
-    expect(Math.max(...longs)).toBe(14.5)                  // long-run.md 1.3; 10 km under the plain share rule
+    expect(Math.max(...longs)).toBe(15)                  // long-run.md 1.3; 10 km under the plain share rule
     const week1 = d.workouts.sessions.filter((s) => s.date < '2026-11-30' && s.type !== 'rest' && (s.km ?? 0) > 0)
     expect(week1.map((x) => x.km)).toEqual([6, 6, 6, 12])  // four runs of a real length rather than five short ones
-    expect(d.warnings.map((w) => w.text)).toContainEqual(expect.stringContaining('Längster Lauf 14,5 km – für einen Halbmarathon knapp.'))
+    expect(d.warnings.map((w) => w.text)).toContainEqual(expect.stringContaining('Längster Lauf 15 km – für einen Halbmarathon knapp.'))
     expect(d.inputs.longest30Km).toEqual({ value: 12, measured: 12, override: false })
     expect(d.inputs.longest30Source).toBe('profile')
   })

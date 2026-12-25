@@ -147,7 +147,7 @@ function explain(input: SkeletonInput, p: ReturnType<typeof peakFor>, Wg: number
       + ` Umfang bleibst, und ${pct(p.n)} darüber, sind in dieser Zeit ${num(p.K)} km erreichbar.`)
   }
   if (p.binding === 'absolute') why.push('Mehr als das Doppelte deines aktuellen Umfangs plant runmate nie.')
-  if (p.binding === 'template') why.push(`Die Vorlage begrenzt die Spitze auf ${num(v.peak.max_km ?? K)} km.`)
+  if (p.binding === 'template') why.push(`Mehr als ${num(v.peak.max_km ?? K)} km pro Woche plant die Vorlage für dich nicht: mit deinen Lauftagen würden die einzelnen Läufe sonst zu lang, oder die Methode setzt selbst diese Grenze.`)
   if (p.binding === 'current') why.push('Die Spitze liegt nie unter dem, was du jetzt schon läufst.')
   if (p.novice) why.push(`Als Einsteiger plant runmate vorsichtiger: höchstens ${pct(p.g - 1)} neu und ${pct(p.n)} pro Woche.`)
   why.push('Warum so? Verletzungen hängen weniger an einer festen 10-%-Regel als daran, wie weit du über das hinausgehst, was dein'

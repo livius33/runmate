@@ -112,7 +112,7 @@ describe('Grenzfälle', () => {
     const sk = skeleton({ template: template('pfitzinger-half'), distance: 'half', raceDate: '2027-02-21', start: '2026-11-30', currentKm: 60, provenKm: 60 })
     const p = days(sk, { ...hmIn, profile, longest30Km: 12 })
     expect(Math.max(...p.sessions.filter((s) => s.type !== 'race').map((s) => s.km ?? 0))).toBeLessThanOrEqual(12)
-    const hint = p.warnings.filter((x) => x.startsWith('Kein Lauf ist länger als der Longrun'))
+    const hint = p.warnings.filter((x) => x.startsWith('Die anderen Läufe bleiben kürzer als der Longrun'))
     expect(hint).toHaveLength(1)
     expect(hint[0]).toMatch(/\d+ Wochen bleiben deshalb unter dem Ziel \(am stärksten KW \d+: [\d,]+ statt [\d,]+ km\)\. Mehr Lauftage oder ein höheres Tageslimit am Longrun-Tag heben sie an\./)
     expect(p.warnings.filter((x) => /^KW \d+: /.test(x) && !x.includes('Rennwoche'))).toEqual([])

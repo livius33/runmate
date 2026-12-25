@@ -13,13 +13,14 @@ import { cn } from '@/lib/utils'
 import { Card, Pill, Stat, TypeTag } from '@/components/plan/ui'
 import { clockText, parseClock, type SeasonGoal } from '@/lib/season/goals'
 import type { Draft, DraftOverrides, DraftResult } from '@/lib/plan/generator/draft'
-import type { StoredDraft } from '@/lib/plan/draft-store'
+import type { MethodRunFit, StoredDraft } from '@/lib/plan/draft-store'
+import { compareFit } from '@/lib/plan/generator/run-days'
 import type { PlanSession } from '@/lib/plan/types'
 import { Upsell, useEntitlements } from '@/components/billing/Entitlements'
 
 type TField = { path: string; label: string; group: string; kind: 'int' | 'share' | 'number' | 'bool' | 'choice'; min: number; max: number; unit?: string; hint?: string
   options?: { value: string; label: string }[]; template: number | boolean | string }
-type Template = { id: string; name: string; summary: string; distances: string[]; tuning: Record<string, number | boolean | string>
+type Template = { id: string; fit: MethodRunFit; name: string; summary: string; distances: string[]; tuning: Record<string, number | boolean | string>
   keys: { runs: number; keyBuild: number; recoveryEvery: number; taperWeeks: number | null; longShare: number; raceInLong: boolean }; fields: TField[]
   own?: { name: string; compare: { id: string; name: string; values: Record<string, number | boolean | string | null> }[] } }
 type Live = { id: string; draftId: string; goalId: string; liveAt: string; planStart: string; end: string; name: string }
@@ -56,7 +57,7 @@ function NewPlan() {
 
   const goal = ctx.data?.goals.find((g) => g.id === goalId)
   const fitting = (ctx.data?.templates ?? []).filter((t) => goal && t.distances.includes(DISTANCE[goal.kind] ?? ''))
-    .sort((a, b) => Number(!!a.own) - Number(!!b.own))
+    .sort((a, b) => Number(!!a.own) - Number(!!b.own) || compareFit(a.fit, b.fit))
   // ?draft=<id> (from the Plan page or Saison) opens that saved draft.
   const wanted = params.get('draft')
   useEffect(() => { const d = ctx.data?.drafts.find((x) => x.draft.id === wanted); if (d && !draftId) load(d.draft) }, [ctx.data, wanted]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -194,6 +195,7 @@ function NewPlan() {
                       {t.keys.runs} Läufe · {t.keys.keyBuild} Qualität im Aufbau · Erholung alle {t.keys.recoveryEvery} Wochen
                       {t.keys.taperWeeks ? ` · Taper ${t.keys.taperWeeks} W` : ''} · Longrun ≤ {Math.round(t.keys.longShare * 100)} %{t.keys.raceInLong ? ' mit Renntempo' : ''}
                     </span>
+                    {t.id === templateId && t.fit.text && <span className="mt-1.5 block text-xs">{t.fit.text}</span>}
                   </button>
                 ))}
               </div>

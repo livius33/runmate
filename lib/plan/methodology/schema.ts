@@ -89,6 +89,8 @@ export const MethodologySchema = z.object({
       share: share, max_km: z.number().positive(), max_minutes: z.number().int().positive(),
       race_pace: z.boolean().default(true),             // race-pace blocks in long runs (research long-run.md, G-17 part)
     }).strict(),
+    // With at most `up_to` run days the long run may grow further than in the book (research week-layout.md 1.4).
+    few_runs: z.object({ up_to: z.number().int().min(2).max(5), long_run_max_km: z.number().positive().max(35) }).strict().optional(),
   }).strict(),
 
   workouts: z.object({

@@ -77,6 +77,8 @@ scripts/                 — backfill-run-metrics.mts, check-methodologies.mts, 
   `tests/onboarding/race-plan.test.ts` checks random inputs. Demo: `lib/demo/` (generator, read-only serving), `/demo/*` only with `DEMO_MODE=1`. A read-only scope
   (`runAsUser(…, { readOnly: true })`) makes the DB refuse every write and stays read-only for nested scopes; a new
   GET route the dashboard reads must be added to `lib/demo/routes.ts` or excluded in `tests/demo/serve.test.ts`.
+- Methods follow the runner's run days, never the other way round: `lib/plan/generator/run-days.ts` (fit, minimum days per
+  distance, order of the methods); a new template must pass `tests/plan/run-days.test.ts`.
 - Legal pages are templates: operator details only as `<Ph>…</Ph>` (`[PLATZHALTER: …]`), never invented.
 - Every change on its own branch (`feature/…`, `fix/…`, `chore/…`) with a pull request to `main`.
 

@@ -34,6 +34,8 @@ export const DAY_RULES = {
   lowVolume: { fullKm: 64, lowKm: 32 },                    // long-run share: the template's from 64 km/week, rising to SAFETY's below (long-run.md 1.3)
   stepKm: 2,                                               // long run + 2 km per load week …
   holdRiseKm: 1.5,                                         // … holding after two rises of ≥ 1,5 km
+  // Up to 4 run days: the other runs stay below the long run (share of the longest run), so an easy run stays easy (week-layout.md 1.4).
+  fewDays: { upTo: 4, key: 0.9, easy: 0.8 },
   recoveryLong: 0.7,
   taperLong: [0.75, 0.55],
   longestWeeksBefore: { marathon: 3, half: 2, '10k': 2 } as Record<Distance, number>,
@@ -234,7 +236,7 @@ export function buildDays(sk: Skeleton, input: DaysInput): DaysResult {
     const more = A.length < Math.min(t.week.runs, novice ? R.noviceRuns : 7)
     const limit = cap(longDay) < Infinity
     const way = more && limit ? ' Mehr Lauftage oder ein höheres Tageslimit am Longrun-Tag heben sie an.' : more ? ' Mehr Lauftage heben sie an.' : limit ? ' Ein höheres Tageslimit am Longrun-Tag hebt sie an.' : ''
-    warnings.push(`Kein Lauf ist länger als der Longrun – ${n === 1 ? 'eine Woche bleibt' : `${n} Wochen bleiben`} deshalb unter dem Ziel (${n === 1 ? '' : 'am stärksten '}KW ${worst.kw}: ${num(worst.km)} statt ${num(worst.target)} km).${way}`)
+    warnings.push(`${A.length <= R.fewDays.upTo ? 'Die anderen Läufe bleiben kürzer als der Longrun' : 'Kein Lauf ist länger als der Longrun'} – ${n === 1 ? 'eine Woche bleibt' : `${n} Wochen bleiben`} deshalb unter dem Ziel (${n === 1 ? '' : 'am stärksten '}KW ${worst.kw}: ${num(worst.km)} statt ${num(worst.target)} km).${way}`)
   }
   if (dropped.length) warnings.push(`Nicht alle Schlüsseleinheiten passen in die Woche (Abstand ${g} Tage): KW ${dropped.join(', ')}.`)
   return { ok: true, sessions, weeks, warnings }
@@ -275,7 +277,9 @@ export function buildDays(sk: Skeleton, input: DaysInput): DaysResult {
   // Non-long km over the other run days by weight; runs below the minimum drop (recovery first); caps; exact week sum.
   function fillWeek(target: number, L: number, role: Role[], km: number[], longest: number) {
     // The long run keeps its own limits (step 1); every other run also stays at or below `longest`.
-    const top = (d: number) => (role[d] === 'long' ? cap(d) : Math.min(cap(d), longest))
+    const few = A.length <= R.fewDays.upTo
+    const bound = (d: number) => (few ? Math.max(R.minRunKm, floorKm(longest * (role[d] === 'key' ? R.fewDays.key : R.fewDays.easy))) : longest)
+    const top = (d: number) => (role[d] === 'long' ? cap(d) : Math.min(cap(d), bound(d)))
     const others = () => [1, 2, 3, 4, 5, 6, 7].filter((d) => role[d] === 'key' || role[d] === 'easy' || role[d] === 'recovery')
     const left = target - L
     for (;;) {
@@ -290,7 +294,7 @@ export function buildDays(sk: Skeleton, input: DaysInput): DaysResult {
     }
     for (let d = 1; d <= 7; d++) if (role[d] === 'rest') km[d] = 0
     // Caps: clip, then hand what is missing to easy/recovery days with headroom (biggest easy day first).
-    for (let d = 1; d <= 7; d++) if (km[d] > top(d)) { if (role[d] !== 'long' && longest <= cap(d)) byLong = true; else capped = true; km[d] = floorKm(top(d)) }
+    for (let d = 1; d <= 7; d++) if (km[d] > top(d)) { if (role[d] !== 'long' && bound(d) <= cap(d)) byLong = true; else capped = true; km[d] = floorKm(top(d)) }
     let residual = target - km.reduce((a, b) => a + b, 0)
     const receivers = () => [1, 2, 3, 4, 5, 6, 7].filter((d) => role[d] === 'easy' || role[d] === 'recovery')
       .sort((a, b) => (role[a] === role[b] ? km[b] - km[a] : role[a] === 'easy' ? -1 : 1))
@@ -319,6 +323,6 @@ export function buildDays(sk: Skeleton, input: DaysInput): DaysResult {
       }
     }
     // Which limit keeps the week below its target (for the warning).
-    if (residual > 1e-9) for (const d of others()) if (km[d] + STEP > top(d) + 1e-9) { if (longest <= cap(d)) byLong = true; else capped = true }
+    if (residual > 1e-9) for (const d of others()) if (km[d] + STEP > top(d) + 1e-9) { if (bound(d) <= cap(d)) byLong = true; else capped = true }
   }
 }
