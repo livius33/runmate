@@ -145,7 +145,7 @@ export function weekOverview({ week, today, sessions, runs, fitness, engineLog, 
   const end = loadAt(fitness, review.running ? today : week.end)
   const since = runsSince ?? planWeeks()[0]?.start ?? week.start
   const acwrEnd = since <= day(week.end, -(ACWR_WINDOW - 1))
-    ? acwr(runs.filter((r) => r.date <= week.end).map((r) => ({ date: r.date, distanceM: r.km * 1000 })), parseISO(week.end))
+    ? acwr(runs.filter((r) => r.date <= week.end).map((r) => ({ date: r.date, distanceM: r.km * 1000 })), parseISO(week.end), since)
     : null
   const load: WeekLoad = {
     ctlStart: start ? Math.round(start.ctl) : null,
