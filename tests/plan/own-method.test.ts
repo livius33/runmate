@@ -132,6 +132,24 @@ describe('Gleiche Pipeline wie eine Buchvorlage (AC-2)', () => {
     expect(block.engine).toMatchObject({ tsbRed: -30, events: { preEasy: { short: 1 } }, return: { week1Share: 0.6 } })
   })
 
+  // Property counterexample (LIV-17): a one-week marathon taper put a 25 km long run with race pace 8 days before the race.
+  it('Marathon mit einer Woche Taper: der Longrun 8 Tage vor dem Rennen ist locker', () => {
+    const { template, draft } = draftFor('marathon', {
+      'volume.peak.over_proven': 1.04, 'phases.taper.weeks.marathon': 1, 'paces.offsets.easy': 1, 'adaptation.events.build_from_km': 3,
+      'phases.split.base': 0.15, 'phases.split.build': 0.16, 'phases.split.peak': 0.69,
+      'volume.phases.base.0': 0.4, 'volume.phases.base.1': 0.4, 'volume.phases.build.0': 0.4, 'volume.phases.build.1': 0.4,
+      'volume.phases.peak.0': 0.76, 'volume.phases.peak.1': 0.76,
+    }, '2026-11-08')
+    expect(draft.ok).toBe(true)
+    const d = draft as Draft
+    expect(checks(d, template, 'marathon', d.skeleton.weeks[0].start)).toEqual([])
+    const long = d.workouts.sessions.find((s) => s.date === '2027-04-17')!
+    expect(long).toMatchObject({ type: 'long', title: 'Longrun', key: false })
+    expect(long.pace).toBeUndefined()
+    // Earlier long runs keep their race-pace block.
+    expect(d.workouts.sessions.some((s) => s.type === 'long' && s.key && s.pace)).toBe(true)
+  })
+
   // Random valid own methods: shares that add up, ranges in order, everything else anywhere in its field range.
   const caseArb = (d: Distance) => {
     const m = base(d)
