@@ -7,7 +7,7 @@ import { activities, activityStreams } from '@/lib/db/schema'
 import { eq, inArray } from 'drizzle-orm'
 import { own } from '@/lib/db/owned'
 import { loadPlan } from '@/lib/plan/load'
-import { RUN_TYPES } from '@/lib/analytics/run-metrics'
+import { RUN_TYPES, hrSecondsOf, zoneSeconds } from '@/lib/analytics/run-metrics'
 import { RUN_ACTIVITY_TYPES, parseMetrics, runSummary, toDatedRun } from '@/lib/analytics/run-view'
 import { matchSessionRuns } from '@/lib/plan/pace-check'
 import { ensureLiveBlocks } from '@/lib/plan/live-blocks'
@@ -35,7 +35,7 @@ export const GET = withUser(async (_req: Request, { params }: Params) => {
     const [st] = await db.select().from(activityStreams).where(own(activityStreams, eq(activityStreams.activityId, id))).limit(1)
 
     const run = runSummary(row)
-    const metrics = parseMetrics(row)
+    let metrics = parseMetrics(row)
     const all = await db.select().from(activities).where(own(activities, inArray(activities.type, RUN_ACTIVITY_TYPES)))
 
     // The session this run belongs to — swap-aware: a run can stand in for the day before or after.
@@ -51,6 +51,13 @@ export const GET = withUser(async (_req: Request, { params }: Params) => {
     const dist = parse(st?.distanceJson), mv = parse(st?.movingJson), hr = parse(st?.heartrateJson)
     const alt = parse(st?.altitudeJson), cad = parse(st?.cadenceJson), temp = parse(st?.temperatureJson)
     const ll = st?.latlngJson ? (JSON.parse(st.latlngJson) as ([number, number] | null)[]) : null
+    // Metrics from before v6: count the zones from the streams, so they match the limits shown next to them.
+    const time = parse(st?.timeJson)
+    if (metrics && !metrics.hrS && time && dist && mv && hr) {
+      const none = time.map(() => null)
+      const hrS = hrSecondsOf({ time, distance: dist, moving: mv, hr, altitude: none, cadence: none })
+      if (hrS) metrics = { ...metrics, zonesS: zoneSeconds(hrS) }
+    }
     const paceAt: (number | null)[] = []
     if (dist && mv) {
       let j = 0

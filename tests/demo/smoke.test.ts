@@ -79,6 +79,16 @@ describe('Demo über die echten Routen', () => {
     expect(one.series.filter((x: { hr: number | null; pace: number | null }) => x.hr && x.pace).length).toBeGreaterThan(100)
   })
 
+  it('ein Lauf mit alten Metriken (vor v6) zeigt die Zonen der heutigen Grenzen, aus den Streams gezählt', async () => {
+    const now = (await get(`running/runs/${runId}`)).metrics.zonesS as number[]
+    expect(now.reduce((a, b) => a + b, 0)).toBeGreaterThan(600)
+    const row = tables.get('activities')!.find((r) => r.id === runId)!
+    const before = row.metrics_json as string
+    const { hrS: _, ...old } = JSON.parse(before)
+    row.metrics_json = JSON.stringify({ ...old, v: 5, zonesS: [1, 2, 3, 4, 5] })
+    try { expect((await get(`running/runs/${runId}`)).metrics.zonesS).toEqual(now) } finally { row.metrics_json = before }
+  })
+
   it('Plan: Block, Engine-Protokoll (verpasst, Ermüdungsschutz), Pause, Ist-Werte', async () => {
     const engine = await get('running/plan-engine')
     expect(engine.log.map((c: { rule: string }) => c.rule)).toEqual(expect.arrayContaining(['missed-key', 'fatigue']))
