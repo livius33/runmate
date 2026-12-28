@@ -1,14 +1,19 @@
 // Shared shaping of stored runs for the Läufe and Analyse pages.
 import type { activities } from '@/lib/db/schema'
-import { RUN_TYPES, type RunMetrics, type RunType } from './run-metrics'
+import { RUN_TYPES, zoneSeconds, type RunMetrics, type RunType } from './run-metrics'
 
 export const RUN_ACTIVITY_TYPES = ['Run', 'TrailRun', 'VirtualRun']
 
 type Row = typeof activities.$inferSelect
 
+// Time in zones is recounted with the user's current limits: they change with HFmax, own or Garmin zones and the zone
+// model. Metrics saved before v6 have no seconds per heart rate and keep their stored zones.
 export function parseMetrics(row: Pick<Row, 'metricsJson'>): RunMetrics | null {
   if (!row.metricsJson) return null
-  try { return JSON.parse(row.metricsJson) } catch { return null }
+  try {
+    const m = JSON.parse(row.metricsJson) as RunMetrics | null
+    return m?.hrS ? { ...m, zonesS: zoneSeconds(m.hrS) } : m
+  } catch { return null }
 }
 
 // The type shown everywhere: your manual correction wins over detection.

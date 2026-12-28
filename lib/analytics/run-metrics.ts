@@ -2,7 +2,7 @@
 // activities.metrics_json. Pure: no DB access, so it can be tested and re-run freely.
 import { hrZones, zoneIndex } from './hr'
 
-export const METRICS_VERSION = 5   // 5: default HR zone shares 0.70/0.80/0.87/0.92 (zone seconds); 4: run type from the swap-aware paired session
+export const METRICS_VERSION = 6   // 6: seconds per heart rate (hrS), zones follow the current limits; 5: default HR zone shares 0.70/0.80/0.87/0.92 (zone seconds); 4: run type from the swap-aware paired session
 
 export type RunType = 'Locker' | 'Tempo' | 'Intervalle' | 'Longrun' | 'Regeneration' | 'Laufband' | 'Rennen'
 export const RUN_TYPES: RunType[] = ['Locker', 'Tempo', 'Intervalle', 'Longrun', 'Regeneration', 'Laufband', 'Rennen']
@@ -41,12 +41,16 @@ export const BEST_EFFORTS = [
 ] as const
 export type BestKey = (typeof BEST_EFFORTS)[number]['key']
 
+// Seconds at each heart rate: s[i] = seconds at `from + i` bpm.
+export interface HrSeconds { from: number; s: number[] }
+
 export interface RunMetrics {
   v: number
   movingS: number
   splits: Split[]
   best: Partial<Record<BestKey, number>>   // seconds for the fastest stretch of that distance
-  zonesS: number[]                          // seconds in Z1..Z5
+  zonesS: number[]                          // seconds in Z1..Z5, with the zone limits at the time of computing
+  hrS?: HrSeconds | null                    // since v6: lets parseMetrics (run-view.ts) recount zonesS with today's limits
   decouplingPct: number | null              // HR drift, 2nd half vs 1st half
   effMpb: number | null                     // metres per heartbeat
   fastS: number                             // time faster than FAST_PACE_S
@@ -76,7 +80,8 @@ export function computeRunMetrics(s: StreamSet | null, run: RunBasics, planned?:
     movingS: Math.round(movingS),
     splits: base?.splits ?? [],
     best: base?.best ?? {},
-    zonesS: base?.zonesS ?? hrZones().map(() => 0),
+    zonesS: zoneSeconds(base?.hrS ?? null),
+    hrS: base?.hrS ?? null,
     decouplingPct: base?.decouplingPct ?? null,
     effMpb,
     fastS: Math.round(fastS),
@@ -162,6 +167,33 @@ function gain(alts: (number | null)[]) {
   return Math.round(g)
 }
 
+// Weighted by the moving time between samples. Zone limits are whole numbers, so a whole-bpm grid loses nothing.
+function secondsPerHr(p: Sample[]): HrSeconds | null {
+  const at = new Map<number, number>()
+  for (let i = 1; i < p.length; i++) {
+    const dt = p[i].mv - p[i - 1].mv
+    const hr = p[i].hr
+    if (hr == null || hr <= 0 || dt <= 0 || dt > 60) continue
+    at.set(Math.floor(hr), (at.get(Math.floor(hr)) ?? 0) + dt)
+  }
+  if (!at.size) return null
+  const from = Math.min(...at.keys()), to = Math.max(...at.keys())
+  return { from, s: Array.from({ length: to - from + 1 }, (_, i) => Math.round((at.get(from + i) ?? 0) * 10) / 10) }
+}
+
+// The same from a run's stored streams, for metrics saved before v6.
+export function hrSecondsOf(s: StreamSet): HrSeconds | null {
+  const p = samples(s)
+  return p.length < 10 ? null : secondsPerHr(p)
+}
+
+// Seconds in Z1..Z5 with the current zone limits of this request's user.
+export function zoneSeconds(h: HrSeconds | null): number[] {
+  const out = hrZones().map(() => 0)
+  h?.s.forEach((sec, i) => { const z = zoneIndex(h.from + i); if (z >= 0) out[z] += sec })
+  return out.map(Math.round)
+}
+
 function fromStreams(s: StreamSet) {
   const p = samples(s)
   if (p.length < 10) return null
@@ -214,15 +246,8 @@ function fromStreams(s: StreamSet) {
     if (Number.isFinite(bestS)) best[e.key] = Math.round(bestS)
   }
 
-  // Time in zones, weighted by moving time between samples
-  const zonesS = hrZones().map(() => 0)
-  for (let i = 1; i < p.length; i++) {
-    const dt = p[i].mv - p[i - 1].mv
-    const hr = p[i].hr
-    if (hr == null || hr <= 0 || dt <= 0 || dt > 60) continue
-    const z = zoneIndex(hr)
-    if (z >= 0) zonesS[z] += dt
-  }
+  // Seconds per heart rate, for the time in zones
+  const hrS = secondsPerHr(p)
 
   // HR drift: efficiency (speed per beat) of the 2nd half vs the 1st, by moving time.
   // Only meaningful for steady runs of 30+ minutes.
@@ -262,5 +287,5 @@ function fromStreams(s: StreamSet) {
   }
   closeBlock()
 
-  return { movingS, splits, best, zonesS: zonesS.map(Math.round), decouplingPct, fastS, fastBlocks, intervalBlocks }
+  return { movingS, splits, best, hrS, decouplingPct, fastS, fastBlocks, intervalBlocks }
 }
