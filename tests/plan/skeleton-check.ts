@@ -1,6 +1,7 @@
 // Rules every generated week skeleton must keep (07-02). German-labelled violations, so 07-03 can run the same checks
 // on full plans. Sources: methodologies/research/peak-and-recovery.md (peak 1.3, recovery 2.2), load-cycles.md
 // (rules 2–4), phases-and-taper.md (phases 1.3, taper 2.3 rules 1, 6, 7); limits from SAFETY.
+import { LOW, nextLoadKm } from '@/lib/plan/generator/low-volume'
 import { addDays, format, parseISO, startOfWeek } from 'date-fns'
 import { SAFETY } from '@/lib/plan/methodology/safety'
 import type { Skeleton, SkeletonInput } from '@/lib/plan/generator/skeleton'
@@ -42,7 +43,7 @@ export function checkSkeleton(sk: Skeleton, input: SkeletonInput): string[] {
   // Peak: never below current km and at most SAFETY.peakOverBaseMax × current (unless set by hand).
   if (input.peakKm == null) {
     if (K < B - ROUND) out.push(`Spitze ${K} km unter dem aktuellen Umfang ${B} km`)
-    if (K > B * SAFETY.peakOverBaseMax + ROUND) out.push(`Spitze ${K} km über ${SAFETY.peakOverBaseMax} × aktuellem Umfang`)
+    if (K > Math.max(B * SAFETY.peakOverBaseMax, Math.min(LOW.targetKm[input.distance], B + 2 * N)) + ROUND) out.push(`Spitze ${K} km über dem, was von ${B} km in ${N} Wochen erreichbar ist`)
   }
   w.forEach((x, i) => { if (x.km > K + 1e-9) out.push(`Woche ${i + 1}: ${x.km} km über der Spitze ${K} km`) })
 
@@ -54,7 +55,7 @@ export function checkSkeleton(sk: Skeleton, input: SkeletonInput): string[] {
   for (let i = 0; i < N; i++) {
     const x = w[i]
     if (x.kind === 'load') {
-      if (x.km > lastLoad * (1 + ramp) + 1e-9) out.push(`Woche ${i + 1}: ${x.km} km, mehr als +${Math.round(ramp * 100)} % auf ${lastLoad} km`)
+      if (x.km > nextLoadKm(lastLoad, ramp, input.distance) + 1e-9) out.push(`Woche ${i + 1}: ${x.km} km, mehr als +${Math.round(ramp * 100)} % auf ${lastLoad} km`)
       loadRun++
       risingRun = x.km >= prev * RISING - 1e-9 ? risingRun + 1 : 0
       if (loadRun > SAFETY.maxLoadWeeksInRow) out.push(`Woche ${i + 1}: mehr als ${SAFETY.maxLoadWeeksInRow} Belastungswochen am Stück`)

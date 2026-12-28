@@ -10,6 +10,7 @@ import type { AthleteProfile, Weekday } from '../athlete-profile'
 import type { PlanSession, PlanWeek } from '../types'
 import type { Skeleton } from './skeleton'
 import { isNovice } from '../novice'
+import { LONG_SHARE, LOW, longLimitKm, minRunKm } from './low-volume'
 
 export interface DaysInput {
   template: Methodology
@@ -27,13 +28,11 @@ export type DaysResult = DaysPlan | { ok: false; error: string; fix?: 'runDays' 
 
 // Code constants named by the research notes (week-layout.md 1.2/2.2, long-run.md 1.2/2.2, phases-and-taper.md 2.3).
 export const DAY_RULES = {
-  minRunKm: 5,
   noviceRuns: 4,
   weight: { key: 1.25, easy: 1, recovery: 0.7 },          // share of the non-long km per run (practice value)
   phaseFactor: { base: 0.75, build: 0.9, peak: 1, taper: 1 } as Record<Phase, number>,
-  lowVolume: { fullKm: 64, lowKm: 32 },                    // long-run share: the template's from 64 km/week, rising to SAFETY's below (long-run.md 1.3)
   stepKm: 2,                                               // long run + 2 km per load week …
-  holdRiseKm: 1.5,                                         // … holding after two rises of ≥ 1,5 km
+  holdRiseKm: 2,                                           // … holding after two rises of 2 km
   // Up to 4 run days: the other runs stay below the long run (share of the longest run), so an easy run stays easy (week-layout.md 1.4).
   fewDays: { upTo: 4, key: 0.9, easy: 0.8 },
   recoveryLong: 0.7,
@@ -41,7 +40,6 @@ export const DAY_RULES = {
   longestWeeksBefore: { marathon: 3, half: 2, '10k': 2 } as Record<Distance, number>,
   laterLongMax: 0.85,
   marathon: { longKm: 32, maxLong: 3, bigKm: 35 },
-  minLongest: { marathon: 30, half: 21.1, '10k': 10 } as Record<Distance, number>,
   raceKm: { marathon: 42.2, half: 21.1, '10k': 10 } as Record<Distance, number>,
   raceWeek: { shakeoutKm: 3, keyKm: { marathon: 11, half: 9, '10k': 7 } as Record<Distance, number>, easyMin: 5, easyMax: 8 },
   spikeDays: 30,
@@ -49,12 +47,14 @@ export const DAY_RULES = {
     Pick<AthleteProfile, 'availableDays' | 'longRunDay' | 'restDay' | 'qualityDays' | 'maxKmWeekday' | 'maxKmWeekend'>,
 } as const
 
-// Long-run share of a week: the template's share is a rule for high volume. Below 64 km it rises linearly to the safety
-// ceiling at 32 km, so a low-volume week still has a long run (long-run.md 1.3). Never below the template's own share.
-export function longShare(templateShare: number, weekKm: number): number {
-  const { fullKm, lowKm } = DAY_RULES.lowVolume
+// Long-run share of a week: the template's share is a rule for high volume. Below that it rises linearly to the distance's
+// ceiling, so a low-volume week still has a long run (long-run.md 1.3, low-volume.md). With 5 runs or more a
+// smaller part is enough. Never below the template's own share.
+export function longShare(templateShare: number, weekKm: number, distance: Distance = '10k', runs = 3): number {
+  const { fullKm, lowKm, max: few } = LONG_SHARE[distance]
+  const max = runs >= 5 ? Math.max(SAFETY.longRunShareMax, few - 0.05) : few
   const t = Math.min(Math.max((fullKm - weekKm) / (fullKm - lowKm), 0), 1)
-  return Math.max(templateShare, templateShare + t * (SAFETY.longRunShareMax - templateShare))
+  return Math.max(templateShare, templateShare + t * (max - templateShare))
 }
 
 type Role = 'rest' | 'easy' | 'recovery' | 'key' | 'long' | 'race' | 'shakeout'
@@ -115,13 +115,13 @@ export function buildDays(sk: Skeleton, input: DaysInput): DaysResult {
     longs.forEach((k, j) => { if (k != null && longDates[j] >= from && longDates[j] < date) longest30 = Math.max(longest30, k) })
     longest30s[i] = longest30
     if (i === raceIdx) { longs.push(null); continue }
-    let c = Math.min(longShare(t.week.long_run.share, w.km) * w.km, t.week.long_run.max_km * R.phaseFactor[w.phase],
-      (t.week.long_run.max_minutes * 60) / longPace, cap(longDay), SAFETY.longRunKmMax)
+    let c = Math.min(longShare(t.week.long_run.share, w.km, input.distance, Math.min(t.week.runs, A.length)) * w.km, t.week.long_run.max_km * R.phaseFactor[w.phase],
+      longLimitKm(input.distance, t.week.long_run, longPace), cap(longDay), SAFETY.longRunKmMax)
     if (input.distance === 'marathon') {
       if ((input.longest12mKm ?? 0) < R.marathon.bigKm) c = Math.min(c, R.marathon.bigKm - STEP)
       if (bigLongs >= R.marathon.maxLong) c = Math.min(c, R.marathon.longKm - STEP)
     }
-    c = Math.min(c, (1 + SAFETY.longRunSpikeMax) * longest30)
+    c = Math.min(c, Math.max((1 + SAFETY.longRunSpikeMax) * longest30, longest30 + LOW.spikeKm))
     if (w.phase !== 'taper' && i > lim) c = Math.min(c, R.laterLongMax * maxBefore)
     let L: number
     if (w.phase === 'taper') {
@@ -134,14 +134,12 @@ export function buildDays(sk: Skeleton, input: DaysInput): DaysResult {
       L = floorKm(L)
       if (lastLoad != null) rises.push(hold ? 0 : L - lastLoad)
     }
-    L = Math.min(Math.max(floorKm(L), R.minRunKm), w.km)
+    L = Math.min(Math.max(floorKm(L), minRunKm(w.km)), w.km, floorKm(cap(longDay)))   // the day limit also beats the minimum
     if (w.phase !== 'taper' && w.kind === 'load') { lastLoad = L; lastPeak = L }
     if (w.phase !== 'taper' && i <= lim) maxBefore = Math.max(maxBefore, L)
     if (L >= R.marathon.longKm) bigLongs++
     longs.push(L)
   }
-  const longest = Math.max(...longs.map((k) => k ?? 0))
-  if (longest < R.minLongest[input.distance]) warnings.push(`Längster Lauf ${num(longest)} km – für ${input.distance === 'marathon' ? 'einen Marathon' : input.distance === 'half' ? 'einen Halbmarathon' : '10 km'} knapp. Mehr Kilometer pro Woche oder mehr Zeit bis zum Rennen lassen ihn wachsen.`)
 
   // 2 · Days per week.
   const sessions: PlanSession[] = []
@@ -162,7 +160,7 @@ export function buildDays(sk: Skeleton, input: DaysInput): DaysResult {
     const km: number[] = Array(8).fill(0)
     let keyLong = false
     if (i === raceIdx) {
-      raceWeek(w.km, role, km, floorKm(Math.max(longest30s[i], R.minRunKm)))
+      raceWeek(w.km, role, km, floorKm(Math.max(longest30s[i], minRunKm(w.km))))
     } else {
       nearRace = new Set([1, 2, 3, 4, 5, 6, 7].filter((d) => date(d) < input.raceDate && date(d) > plus(input.raceDate, -7)))
       const longNear = nearRace.has(longDay)
@@ -173,7 +171,7 @@ export function buildDays(sk: Skeleton, input: DaysInput): DaysResult {
       if (w.phase === 'taper') runs = Math.max(runs, Math.min(3, A.length))
       let q = w.phase === 'taper' ? t.week.key_sessions.taper : t.week.key_sessions[w.phase]
       if (w.kind !== 'load' && w.phase !== 'taper') q = Math.min(q, 1)
-      q = Math.max(0, Math.min(q, runs - 2))
+      q = w.km < LOW.qualityFromKm ? 0 : Math.max(0, Math.min(q, runs - 2))
       const order = [longDay, ...profile.qualityDays as Weekday[], (longDay + 1) as Weekday, ...A]
       const runDays = [...new Set(order.filter((d) => d <= 7 && A.includes(d as Weekday)))].slice(0, runs)
       for (const d of runDays) role[d] = 'easy'
@@ -206,7 +204,7 @@ export function buildDays(sk: Skeleton, input: DaysInput): DaysResult {
       }
       if (g === 1) for (let d = 1; d < 7; d++) if (role[d] === 'key' && role[d + 1] === 'easy') role[d + 1] = 'recovery'
       if (!longNear) km[longDay] = L
-      fillWeek(w.km, L, role, km, floorKm(Math.max(L, longest30s[i], R.minRunKm)))
+      fillWeek(w.km, L, role, km, floorKm(Math.max(L, longest30s[i], minRunKm(w.km))))
       prevHard = hard
       nearRace = new Set()
     }
@@ -216,7 +214,7 @@ export function buildDays(sk: Skeleton, input: DaysInput): DaysResult {
     if (total < w.km - 1e-9 && (capped || !byLong)) warnings.push(i === raceIdx
       ? `KW ${w.kw}: Rennwoche ${num(total)} statt ${num(w.km)} km (lockere Tage höchstens ${R.raceWeek.easyMax} km).`
       : capped ? `KW ${w.kw}: Tageslimit begrenzt die Woche auf ${num(total)} statt ${num(w.km)} km.`
-        : `KW ${w.kw}: ${num(total)} statt ${num(w.km)} km – zu wenig für Läufe ab ${R.minRunKm} km an allen Lauftagen.`)
+        : `KW ${w.kw}: ${num(total)} statt ${num(w.km)} km – zu wenig für Läufe ab ${minRunKm(w.km)} km an allen Lauftagen.`)
     prevLong = role[longDay] === 'long' ? date(longDay) : null
     for (let d = 1; d <= 7; d++) {
       const r = role[d]
@@ -244,6 +242,7 @@ export function buildDays(sk: Skeleton, input: DaysInput): DaysResult {
   // Race week backwards from the race (phases-and-taper.md 2.3 rule 5): race · −1 shakeout · −2 rest · −3 key ·
   // earlier days easy 5–8 km; days after the race rest. No run longer than the longest of the last 30 days (`longest`).
   function raceWeek(target: number, role: Role[], km: number[], longest: number) {
+    const least = minRunKm(target)
     const r = getISODay(parseISO(input.raceDate))
     role[r] = 'race'
     let used = 0
@@ -262,13 +261,13 @@ export function buildDays(sk: Skeleton, input: DaysInput): DaysResult {
       if (ok) { keyDay = d; break }
     }
     const keyKm = keyDay ? Math.min(R.raceWeek.keyKm[input.distance], floorKm(cap(keyDay)), longest, target - used) : 0
-    if (keyDay && keyKm >= R.minRunKm) { role[keyDay] = 'key'; km[keyDay] = keyKm; used += keyKm } else keyDay = 0
+    if (keyDay && target >= LOW.qualityFromKm / 2 && keyKm >= least) { role[keyDay] = 'key'; km[keyDay] = keyKm; used += keyKm } else keyDay = 0
     const easy = A.filter((d) => d < (keyDay || r - 2) && d < r - 2)
     const rest = target - used
-    while (easy.length && rest / easy.length < R.raceWeek.easyMin) easy.pop()
+    while (easy.length && rest / easy.length < Math.min(R.raceWeek.easyMin, least)) easy.pop()
     for (const d of easy) {
       const k = Math.min(R.raceWeek.easyMax, floorKm(cap(d)), longest, floorKm(rest / easy.length))
-      if (k < R.minRunKm) continue
+      if (k < least) continue
       role[d] = 'easy'
       km[d] = k
     }
@@ -278,7 +277,8 @@ export function buildDays(sk: Skeleton, input: DaysInput): DaysResult {
   function fillWeek(target: number, L: number, role: Role[], km: number[], longest: number) {
     // The long run keeps its own limits (step 1); every other run also stays at or below `longest`.
     const few = A.length <= R.fewDays.upTo
-    const bound = (d: number) => (few ? Math.max(R.minRunKm, floorKm(longest * (role[d] === 'key' ? R.fewDays.key : R.fewDays.easy))) : longest)
+    const least = minRunKm(target)
+    const bound = (d: number) => (few ? Math.max(least, floorKm(longest * (role[d] === 'key' ? R.fewDays.key : R.fewDays.easy))) : longest)
     const top = (d: number) => (role[d] === 'long' ? cap(d) : Math.min(cap(d), bound(d)))
     const others = () => [1, 2, 3, 4, 5, 6, 7].filter((d) => role[d] === 'key' || role[d] === 'easy' || role[d] === 'recovery')
     const left = target - L
@@ -286,7 +286,7 @@ export function buildDays(sk: Skeleton, input: DaysInput): DaysResult {
       const ds = others()
       const sum = ds.reduce((a, d) => a + R.weight[role[d] as 'key' | 'easy' | 'recovery'], 0)
       for (const d of ds) km[d] = roundKm((left * R.weight[role[d] as 'key' | 'easy' | 'recovery']) / sum)
-      const small = ds.filter((d) => km[d] < R.minRunKm)
+      const small = ds.filter((d) => km[d] < least)
       if (!small.length) break
       const drop = small.find((d) => role[d] === 'recovery') ?? small.find((d) => role[d] === 'easy') ?? small[small.length - 1]
       role[drop] = 'rest'
@@ -307,7 +307,7 @@ export function buildDays(sk: Skeleton, input: DaysInput): DaysResult {
     // Too many km after rounding: take from easy/recovery days, then key slots; if every run sits at the minimum, drop
     // the smallest easy run and hand its km back (the long run stays — later weeks' spike checks rely on it).
     while (residual < -1e-9) {
-      const d = [...receivers(), ...[1, 2, 3, 4, 5, 6, 7].filter((x) => role[x] === 'key')].find((x) => km[x] - STEP >= R.minRunKm - 1e-9)
+      const d = [...receivers(), ...[1, 2, 3, 4, 5, 6, 7].filter((x) => role[x] === 'key')].find((x) => km[x] - STEP >= least - 1e-9)
       if (d != null) { km[d] -= STEP; residual += STEP; continue }
       const keys = [1, 2, 3, 4, 5, 6, 7].filter((x) => role[x] === 'key')
       const drop = receivers().sort((x, y) => km[x] - km[y])[0] ?? keys.sort((x, y) => km[x] - km[y])[0]

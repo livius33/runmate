@@ -69,7 +69,8 @@ export function buildWorkouts(days: DaysPlan, sk: Skeleton, input: WorkoutsInput
   }
   const PACED: WorkoutKind[] = ['threshold', 'tempo', 'intervals_vo2', 'marathon_pace', 'half_marathon_pace', 'progression', 'long_with_pace']
   const raceSpecific = (kind: WorkoutKind) => raceKind != null && PACED.includes(kind) && fmtPace(paceOf(kind)) === fmtPace(paces.paces[raceKind])
-  const weekIdx = (date: string) => sk.weeks.findIndex((w) => date >= w.start && date <= plus(w.start, 6))
+  const ends = sk.weeks.map((w) => plus(w.start, 6))   // once: this lookup runs for every session of every week
+  const weekIdx = (date: string) => sk.weeks.findIndex((w, i) => date >= w.start && date <= ends[i])
   const inWeek = (i: number) => sessions.filter((s) => weekIdx(s.date) === i)
   const loads = (phase: Phase) => sk.weeks.map((w, i) => (w.phase === phase && (w.kind === 'load' || phase === 'taper') && i < raceIdx ? i : -1)).filter((i) => i >= 0)
   // Progression from → to over the phase's load weeks; recovery weeks 0,70 × the last load value.

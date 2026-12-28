@@ -5,7 +5,7 @@ import { addDays, differenceInCalendarDays, format, parseISO, startOfWeek } from
 import { clockText, type SeasonGoal } from '@/lib/season/goals'
 import { WEEKDAYS, type AthleteProfile } from './athlete-profile'
 import { splitPairs, type Overrides } from './effective'
-import { GOAL_DISTANCE, generateDraft, type Draft, type DraftOverrides } from './generator/draft'
+import { GOAL_DISTANCE, buildDraft, type Draft, type DraftOverrides } from './generator/draft'
 import { freezeDraft } from './generator/freeze'
 import { measureInputs, type MeasuredInputs, type RunRow } from './generator/inputs'
 import { fmtPace } from './generator/paces'
@@ -250,7 +250,7 @@ export function rebuild(a: RebuildInput): RebuildResult {
   if (base.km <= 0 && change.currentKm == null) return { ok: false, error: data.base.text, base, data, needs: 'currentKm' }
 
   // An open goal time stays open in the Saison; the rest is built for the time the plan already has, not a new estimate.
-  const draft = generateDraft({
+  const draft = buildDraft({
     goal: { ...goal, goalS: goal.goalS ?? block.race.goalS }, template: a.template, start: cut, profile: a.profile,
     measured: { ...measured, currentKm: base.km, currentKmSource: base.source },
     overrides: { currentKm: change.currentKm ?? null, provenKm: a.carried.provenKm ?? null, peakKm: change.peakKm !== undefined ? change.peakKm : a.carried.peakKm ?? null },

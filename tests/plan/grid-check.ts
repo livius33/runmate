@@ -3,6 +3,7 @@
 // recovery weeks after the race and the kettlebell markers. German-labelled violations, like the step checkers.
 // Violations that start with "Form · " concern the shape of the weekly km (taper and cutback weeks against the load
 // before them, the week against its skeleton); very low day limits still break them, see generator-grid.test.ts.
+import { minRunKm } from '@/lib/plan/generator/low-volume'
 import { addDays, format, getISODay, parseISO } from 'date-fns'
 import type { Draft, DraftChoice } from '@/lib/plan/generator/draft'
 import { availableRunDays, DAY_RULES } from '@/lib/plan/generator/days'
@@ -86,7 +87,7 @@ export function checkDraft(d: Draft, c: DraftChoice): string[] {
   const longs = sessions.filter((s) => s.type === 'long')
   for (const w of weeks) {
     const from = format(addDays(parseISO(w.end), -36), 'yyyy-MM-dd')
-    const bound = Math.max(DAY_RULES.minRunKm, from < weeks[0].start ? d.inputs.longest30Km.value ?? 0 : 0, ...longs.filter((s) => s.date > from && s.date <= w.end).map((s) => s.km ?? 0))
+    const bound = Math.max(minRunKm(d.skeleton.weeks.find((x) => x.start === w.start)?.km ?? 99), from < weeks[0].start ? d.inputs.longest30Km.value ?? 0 : 0, ...longs.filter((s) => s.date > from && s.date <= w.end).map((s) => s.km ?? 0))
     for (const s of sessions) if (s.date >= w.start && s.date <= w.end && isRun(s) && s.type !== 'long' && !s.anchor && (s.km ?? 0) > bound + 1e-9) out.push(`${s.date}: ${s.title} ${s.km} km länger als der Longrun (${bound} km)`)
   }
 

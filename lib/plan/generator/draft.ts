@@ -1,6 +1,7 @@
 // One call for a whole draft (07-06): paces → week skeleton → days → workouts, from a season goal, a template, the
 // plan start, the athlete profile and the measured inputs (with the runner's overrides). Every step's warnings are kept in
 // order; any step's German error stops the draft. Pure.
+import { addDays, format, parseISO } from 'date-fns'
 import type { Distance, Methodology } from '../methodology/schema'
 import { profileMaxKm, type AthleteProfile } from '../athlete-profile'
 import { KIND_LABEL, type GoalKind, type SeasonGoal } from '@/lib/season/goals'
@@ -11,6 +12,7 @@ import { estimateGoal } from './goal-estimate'
 import { buildWorkouts, type WorkoutPlan } from './workouts'
 import type { MeasuredInputs } from './inputs'
 import { fitToRunDays, runDaysFit, tooFewDays } from './run-days'
+import { NEEDED, couldReach, longLimitKm, reachesDistance } from './low-volume'
 import { recoveryAfterRace } from './recovery'
 import type { PlanSession, PlanWeek, RaceInfo } from '../types'
 import type { Weekday } from '../athlete-profile'
@@ -41,12 +43,64 @@ export interface Draft {
 }
 // What the runner can change to get a plan after all: the race (date, distance), the run days, the weekly km, the method,
 // or start without a goal.
-export type DraftFix = 'race' | 'runDays' | 'weeklyKm' | 'method' | 'distance' | 'base'
-export type DraftResult = Draft | { ok: false; error: string; fix?: DraftFix }
+// 'distance' = 10 km, 'half' = half marathon.
+export type DraftFix = 'race' | 'runDays' | 'weeklyKm' | 'method' | 'distance' | 'half' | 'base'
+export type DraftResult = Draft | { ok: false; error: string; fix?: DraftFix; fixes?: DraftFix[] }   // fixes: several ways out, best first
 
 export const GOAL_DISTANCE: Partial<Record<GoalKind, Distance>> = { marathon: 'marathon', half: 'half', '10k': '10k' }
 
+// The draft, or why there is none. The last step is the gate: a plan that does not prepare its distance is refused.
 export function generateDraft(c: DraftChoice): DraftResult {
+  const d = buildDraft(c)
+  return d.ok ? tooShort(c, d) ?? d : d
+}
+
+const NEED_TEXT: Record<Distance, string> = { '10k': '10 km', half: 'einen Halbmarathon', marathon: 'einen Marathon' }
+const LATER_WEEKS = 52                       // how far ahead a possible race date is looked for
+const de = (n: number) => String(Math.round(n * 10) / 10).replace('.', ',')
+
+function reached(d: Draft, template: Methodology) {
+  const runs = d.workouts.sessions.filter((s) => s.type !== 'race' && s.type !== 'rest')
+  const plan = { weekKm: Math.max(d.inputs.currentKm.value ?? 0, ...d.days.weeks.map((w) => w.km)), longKm: Math.max(d.inputs.longest30Source === 'estimate' ? 0 : d.inputs.longest30Km.value ?? 0, ...runs.map((s) => s.km ?? 0)) }
+  const limit = longLimitKm(d.distance, template.week.long_run, d.paces.paces.long)
+  return { ...plan, needLong: Math.min(NEEDED[d.distance].longKm, Math.floor(limit)), ok: reachesDistance(d.distance, plan, limit) }
+}
+
+// Why this plan is not enough and what works instead: a later race, a shorter one, or starting without a goal.
+function tooShort(c: DraftChoice, d: Draft): Extract<DraftResult, { ok: false }> | null {
+  const got = reached(d, c.template)
+  if (got.ok) return null
+  const need = NEEDED[d.distance], weeks = d.days.weeks.length
+  const raceIn = (w: number) => format(addDays(parseISO(c.goal.date), 7 * w), 'yyyy-MM-dd')
+  const works = (w: number) => { const next = buildDraft({ ...c, goal: { ...c.goal, date: raceIn(w) } }); return next.ok && reached(next, c.template).ok }
+  // The runner's own daily limit can be the reason; more time would not help then.
+  const p = c.profile
+  if (p && (p.maxKmWeekday != null || p.maxKmWeekend != null)) {
+    const free = buildDraft({ ...c, profile: { ...p, maxKmWeekday: null, maxKmWeekend: null } })
+    if (free.ok && reached(free, c.template).ok) return {
+      ok: false, fixes: ['base'],
+      error: `Dein Tageslimit im Profil lässt höchstens ${de(got.longKm)} km am Stück und ${de(got.weekKm)} km pro Woche zu. Für ${NEED_TEXT[d.distance]} sind etwa ${got.needLong} km am Stück und ${need.weekKm} km pro Woche nötig. Erhöhe das Limit im Profil oder wähle eine kürzere Distanz.`,
+    }
+  }
+  // Four-week steps first, then the weeks just before the first hit: a dozen plans instead of forty.
+  let hit = 0
+  for (let w = 4; w <= LATER_WEEKS && !hit; w += 4) if (works(w)) hit = w
+  while (hit > 1 && hit % 4 !== 1 && works(hit - 1)) hit--
+  const later = hit ? raceIn(hit) : null
+  const from = { currentKm: d.inputs.currentKm.value!, longestKm: d.inputs.longest30Km.value ?? 0, weeks }
+  const shorter = (d.distance === 'marathon' ? ['half', '10k'] as const : d.distance === 'half' ? ['10k'] as const : []).filter((x) => couldReach(x, from))
+  const ways = [later ? `ein Rennen ab dem ${format(parseISO(later), 'd.M.yyyy')}` : null, shorter.length ? `bis zu deinem Termin ${shorter.map((x) => (x === 'half' ? 'ein Halbmarathon' : '10 km')).join(' oder ')}` : null].filter(Boolean)
+  const guessed = d.inputs.longest30Source === 'estimate' ? ' Bist du zuletzt schon länger gelaufen, trag deinen längsten Lauf im Profil ein.' : ''
+  return {
+    ok: false,
+    error: `Mit ${de(from.currentKm)} km pro Woche reichen ${weeks} Wochen nicht für ${NEED_TEXT[d.distance]}. Der Plan käme nur auf ${de(got.weekKm)} km pro Woche und einen längsten Lauf von ${de(got.longKm)} km; nötig sind etwa ${need.weekKm} km und ein Lauf von ${got.needLong} km. `
+      + (ways.length ? `Das passt zu dir: ${ways.join(', oder ')}.` : 'Bau zuerst ohne Ziel eine Grundlage auf, danach plant runmate das Rennen.') + guessed,
+    fixes: [...(shorter.includes('half') ? ['half' as const] : []), ...(shorter.includes('10k') ? ['distance' as const] : []), ...(later ? ['race' as const] : []), 'base'],
+  }
+}
+
+// Without the gate: for rebuilding the rest of a running plan, whose long runs may already be behind the runner.
+export function buildDraft(c: DraftChoice): DraftResult {
   const distance = GOAL_DISTANCE[c.goal.kind]
   if (!distance) return { ok: false, error: `Für ${KIND_LABEL[c.goal.kind]} gibt es noch keine Vorlage.` }
   const few = tooFewDays(distance, availableRunDays(c.profile).length)

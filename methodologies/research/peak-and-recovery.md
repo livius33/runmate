@@ -138,6 +138,9 @@ There is a related inconsistency in the Porto template. Its top share is 0.90 (e
 1.0 × peak. `buildSkeleton` should either treat the template's highest share as 1.0 or report the peak as
 `max share × K`. Otherwise "peak 126 km" produces a top week of 113 km.
 
+**Below 40 km per week this formula is too strict** (1.35 × 5 km stays near 5 km however long the plan is): the larger of
+it and the km steps of [`low-volume.md`](low-volume.md) applies.
+
 ### 1.4 Parameters
 
 | Name | Default | Range | Where | Basis |

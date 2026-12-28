@@ -7,7 +7,7 @@ import { writeFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { addDays, format, parseISO } from 'date-fns'
 import { listMethodologies, listOwnBases } from '@/lib/plan/methodology/load'
-import { generateDraft, type Draft, type DraftChoice } from '@/lib/plan/generator/draft'
+import { buildDraft, generateDraft, type Draft, type DraftChoice } from '@/lib/plan/generator/draft'
 import { freezeDraft } from '@/lib/plan/generator/freeze'
 import type { AthleteProfile, Weekday } from '@/lib/plan/athlete-profile'
 import type { SeasonGoal } from '@/lib/season/goals'
@@ -75,8 +75,13 @@ describe('Generator-Raster', () => {
     }
     for (let n = 0; n < N; n++) {
       const c = sample()
+      // Every plan is checked, also one the gate refuses afterwards (rebuilds use it); the refusal needs a clean text.
       let d: ReturnType<typeof generateDraft>
-      try { d = generateDraft(c) } catch (e) { add('throw', String(e), c); continue }
+      try {
+        d = buildDraft(c)
+        const gated = generateDraft(c)
+        if (!gated.ok && (!gated.error.trim() || /NaN|undefined|null|Infinity/.test(gated.error))) add('gate', gated.error, c)
+      } catch (e) { add('throw', String(e), c); continue }
       if (!d.ok) {
         if (!d.error.trim() || /NaN|undefined|null/.test(d.error)) add('error', d.error, c)
         const k = d.error.replace(/\d+/g, '#')
@@ -85,7 +90,7 @@ describe('Generator-Raster', () => {
       }
       ok++
       try {
-        if (n % 5 === 0 && JSON.stringify(generateDraft(c)) !== JSON.stringify(d)) add('determinism', 'zweiter Lauf weicht ab', c)
+        if (n % 5 === 0 && JSON.stringify(buildDraft(c)) !== JSON.stringify(d)) add('determinism', 'zweiter Lauf weicht ab', c)
         for (const v of checkDraft(d as Draft, c)) add('draft', v, c)
         for (const v of checkBlock(freezeDraft(d as Draft, c.goal, c.template.name, c.template), d as Draft, c)) add('block', v, c)
       } catch (e) { add('throw', String((e as Error).stack).slice(0, 300), c) }

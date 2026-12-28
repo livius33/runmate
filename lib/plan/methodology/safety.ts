@@ -11,7 +11,8 @@ export const SAFETY = {
   rampMax: 0.15,              // weekly km may rise at most 15 %, measured against the last load week
   acwrMax: 1.5,               // caution threshold can be stricter, never looser
   tsbFatigue: [-40, -10],     // fatigue threshold must lie in this band
-  longRunShareMax: 0.40,      // long run ≤ 40 % of the week
+  longRunShareMax: 0.40,      // long run ≤ 40 % of the week (what a template may ask for)
+  longRunShareLow: 0.50,      // … ≤ half in a low-volume week (first marathon plans: 32 of 64 km, research low-volume.md)
   longRunKmMax: 42,           // a marathon build's longest run rarely exceeds 41 km
   longRunMinutesMax: 240,
   rebalancePctMax: 0.5,       // missed km spread: per day at most +50 % …
@@ -21,7 +22,7 @@ export const SAFETY = {
   taperVolumeMax: 1,          // taper weeks never above peak
   taperRaceWeekMax: 0.6,      // race week ≤ 60 % of peak (research phases-and-taper.md 2.3)
   taperMeanMax: 0.85,         // a taper cuts at least 15 % on average
-  peakOverBaseMax: 2,         // peak ≤ 2 × current weekly km (research peak-and-recovery.md 1.4)
+  peakOverBaseMax: 2,         // peak ≤ 2 × current weekly km (research peak-and-recovery.md 1.4; from 25 km, low-volume.md)
   netGrowthMax: 0.1,          // net weekly growth towards the peak ≤ 10 %
   maxLoadWeeksInRow: 5,       // research load-cycles.md: then a recovery week
   maxRampWeeksInRow: 3,       // at most 3 rising weeks (≥ +3 %) in a row, then the next week holds

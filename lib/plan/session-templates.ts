@@ -1,6 +1,7 @@
 // Session editor (07-08): what a day *is* — rest, easy, recovery, strides, threshold, intervals, race pace, long run, long
 // run with a race-pace block. Workout text in the parseStructure format (fitSession keeps it matching the km), paces from
 // the block (frozen at go-live or written into a plan file). Checked against the fixed safety limits only. Pure.
+import { LONG_SHARE } from './generator/low-volume'
 import { blockPaces, weekOf, type PaceName } from './blocks'
 import { formatNotes, parseStructure, type Structure } from './structure'
 import { fmtKm, paceToS } from './format'
@@ -94,8 +95,10 @@ export function editError(kind: EditKind, km: number, date: string, sessions: Pl
   if (q > SAFETY.qualityKmPerSessionMax * weekKm) {
     return `Der schnelle Teil (${fmtKm(q)} km) wäre mehr als ${Math.round(SAFETY.qualityKmPerSessionMax * 100)} % der Woche (${fmtKm(r1(weekKm))} km). Weniger km oder eine kürzere Einheit wählen.`
   }
-  if (s.type === 'long' && km > SAFETY.longRunShareMax * weekKm) {
-    return `Der Longrun wäre mehr als ${Math.round(SAFETY.longRunShareMax * 100)} % der Woche (${fmtKm(r1(weekKm))} km).`
+  // The generator itself plans up to longRunShareLow in low-volume weeks.
+  const share = weekKm < LONG_SHARE.marathon.fullKm ? SAFETY.longRunShareLow : SAFETY.longRunShareMax
+  if (s.type === 'long' && km > share * weekKm) {
+    return `Der Longrun wäre mehr als ${Math.round(share * 100)} % der Woche (${fmtKm(r1(weekKm))} km).`
   }
   return null
 }

@@ -398,7 +398,7 @@ function RaceForm({ view, busy, onLive, onBase, onProfile, ctx, saved }: GoalPro
   })
   const change = <T,>(set: (v: T) => void) => (v: T) => { set(v); calculate.reset(); goLive.reset() }
   const result = calculate.data?.result
-  const failed = result && !result.ok ? { text: result.error, fixes: [...(result.fix ? [result.fix] : []), 'base' as const] } : null
+  const failed = result && !result.ok ? { text: result.error, fixes: result.fixes ?? [...(result.fix ? [result.fix] : []), 'base' as const] } : null
   const error = (calculate.error ?? goLive.error) as Error | null
   const pending = calculate.isPending || goLive.isPending || busy
 
@@ -456,8 +456,8 @@ function RaceForm({ view, busy, onLive, onBase, onProfile, ctx, saved }: GoalPro
           {!problem && <button type="submit" className={cn(result?.ok ? secondary : primary, 'w-fit')}>{calculate.isPending ? 'Rechnet…' : result?.ok ? 'Neu berechnen' : 'Plan berechnen'}</button>}
         </fieldset>
       </form>
-      {problem ? <ProblemNote problem={problem} fix={{ onBase, onProfile, onTenK: () => change(setKind)('10k'), onKm: () => setEditKm(true) }} busy={pending} />
-        : failed && <ProblemNote problem={failed} fix={{ onBase, onProfile, onTenK: () => change(setKind)('10k'), onKm: () => { setEditKm(true); calculate.reset() } }} busy={pending} />}
+      {problem ? <ProblemNote problem={problem} fix={{ onBase, onProfile, onTenK: () => change(setKind)('10k'), onHalf: () => change(setKind)('half'), onKm: () => setEditKm(true) }} busy={pending} />
+        : failed && <ProblemNote problem={failed} fix={{ onBase, onProfile, onTenK: () => change(setKind)('10k'), onHalf: () => change(setKind)('half'), onKm: () => { setEditKm(true); calculate.reset() } }} busy={pending} />}
       {result?.ok && <DraftPreview draft={result} />}
       {result?.ok && <button onClick={() => goLive.mutate()} disabled={pending} className={cn(primary, 'mt-4')}>{goLive.isPending ? 'Übernimmt…' : 'Plan übernehmen'}</button>}
       {error && <p className="mt-3 text-sm text-red-600">{error.message}</p>}
@@ -466,12 +466,13 @@ function RaceForm({ view, busy, onLive, onBase, onProfile, ctx, saved }: GoalPro
 }
 
 // Why there is no plan, and a button for each way out.
-function ProblemNote({ problem, fix, busy }: { problem: Problem; fix: { onBase: () => void; onProfile: () => void; onTenK: () => void; onKm: () => void }; busy: boolean }) {
+function ProblemNote({ problem, fix, busy }: { problem: Problem; fix: { onBase: () => void; onProfile: () => void; onTenK: () => void; onHalf: () => void; onKm: () => void }; busy: boolean }) {
   const action: Record<DraftFix, { label: string; run: () => void } | null> = {
     race: { label: 'Datum ändern', run: () => document.getElementById('race-date')?.focus() },
     runDays: { label: 'Lauftag hinzufügen', run: fix.onProfile },
     weeklyKm: { label: 'Kilometer eintragen', run: fix.onKm },
     distance: { label: 'Zu 10 km wechseln', run: fix.onTenK },
+    half: { label: 'Zu Halbmarathon wechseln', run: fix.onHalf },
     method: null,                                        // the select is right above
     base: { label: 'Ohne Ziel starten', run: fix.onBase },
   }
@@ -503,7 +504,10 @@ function DraftPreview({ draft }: { draft: Extract<DraftResult, { ok: true }> }) 
         ))}
       </ul>
       {draft.warnings.length > 0 && (
-        <ul className="grid gap-1 text-xs text-muted-foreground">{draft.warnings.map((w) => <li key={w.text}>Hinweis ({w.step}): {w.text}</li>)}</ul>
+        <details className="text-xs text-muted-foreground">
+          <summary className="cursor-pointer py-1">{draft.warnings.length === 1 ? 'Ein Hinweis' : `${draft.warnings.length} Hinweise`} zum Plan</summary>
+          <ul className="mt-1 grid gap-1">{draft.warnings.map((w) => <li key={w.text}>{w.text}</li>)}</ul>
+        </details>
       )}
     </div>
   )
