@@ -110,13 +110,14 @@ describe('blockProgress: Wochen und Grenzen', () => {
 })
 
 describe('blockProgress: Umfang-Hinweis', () => {
-  const plan = 50   // week 1 on its Sunday: sessions (63 km) capped at the week target
-  const at = (km: number) => blockProgress({ block: BLOCK, sessions: SESSIONS, runs: [run('2026-12-21', km, 330, 135)], today: '2026-12-27' })
-  it('≥ 95 % im Soll, 85–95 leicht darunter, < 85 deutlich darunter, ≥ 110 zu viel', () => {
-    expect(at(plan * 0.97).volume.tone).toBe('good')
-    expect(at(plan * 0.97).volume.text).toMatch(/^Nach 1 von 3 Wochen: .* geplanten km \(97 %\) – im Soll\.$/)
-    expect(at(plan * 0.9).volume.tone).toBe('warn')
-    expect(at(plan * 0.9).volume.text).toContain('leicht unter Plan')
+  const plan = 58   // week 1 on its Sunday, that day's 5 km not run yet
+  const block: TrainingBlock = { ...BLOCK, weeks: [{ ...WEEKS[0], km: 63 }, WEEKS[1], WEEKS[2]] }
+  const at = (km: number) => blockProgress({ block, sessions: SESSIONS, runs: [run('2026-12-21', km, 330, 135)], today: '2026-12-27' })
+  it('≥ 90 % im Soll, 75–90 leicht darunter, < 75 deutlich darunter, ≥ 110 zu viel (Grenzen wie die Rennbereitschaft)', () => {
+    expect(at(plan * 0.92).volume.tone).toBe('good')
+    expect(at(plan * 0.92).volume.text).toMatch(/^Nach 1 von 3 Wochen: .* geplanten km \(92 %\) – im Soll\.$/)
+    expect(at(plan * 0.8).volume.tone).toBe('warn')
+    expect(at(plan * 0.8).volume.text).toContain('leicht unter Plan')
     expect(at(plan * 0.7).volume.tone).toBe('bad')
     expect(at(plan * 1.15).volume.tone).toBe('warn')
     expect(at(plan * 1.15).volume.text).toContain('mehr als geplant')
