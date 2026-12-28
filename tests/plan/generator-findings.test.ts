@@ -1,7 +1,7 @@
 // Findings from the generator grid (08): each one reproduced with the fixed input that showed it.
 import { describe, expect, it } from 'vitest'
 import { listMethodologies, listOwnBases } from '@/lib/plan/methodology/load'
-import { generateDraft, type Draft, type DraftChoice } from '@/lib/plan/generator/draft'
+import { buildDraft, type Draft, type DraftChoice } from '@/lib/plan/generator/draft'
 import { profileMaxKm, type AthleteProfile } from '@/lib/plan/athlete-profile'
 import type { GoalKind } from '@/lib/season/goals'
 import type { MeasuredInputs } from '@/lib/plan/generator/inputs'
@@ -21,7 +21,7 @@ const draft = (id: string, kind: GoalKind, date: string, start: string, goalS: n
     goal: { id: 'g', kind, priority: 'A', name: 'Testlauf', date, confirmed: true, distanceKm: null, goalS, loops: null },
     template: template(id), start, profile: { ...PROFILE, ...profile }, measured: { ...MEASURED, ...measured },
   }
-  const d = generateDraft(c)
+  const d = buildDraft(c)   // the gate is not the subject here
   if (!d.ok) throw new Error(d.error)
   return d as Draft
 }

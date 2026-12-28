@@ -72,7 +72,8 @@ describe('Ziel-Schritt ohne Sackgasse', () => {
         const template = params(fits[pick % fits.length].id)
         const measured = measureInputs({ runs: [], plan: [], weeks: [], today: TODAY, start: START, distance: kind, profile: built.athlete })
         const d = generateDraft({ goal: { id: 'g', kind, priority: 'A', name: 'Lauf', date, confirmed: true, distanceKm: null, goalS, loops: null }, template, start: START, profile: built.athlete, measured })
-        if (!d.ok) { expect(d.fix, d.error).toBe('weeklyKm'); expect(weeklyKm ?? 0).toBe(0) }
+        if (!d.ok && d.fixes) { expect(d.fixes).toContain('base'); expect(d.error.length).toBeGreaterThan(40) }   // too little for the distance
+        else if (!d.ok) { expect(d.fix, d.error).toBe('weeklyKm'); expect(weeklyKm ?? 0).toBe(0) }
       }), { numRuns: 80 })
   })
 })

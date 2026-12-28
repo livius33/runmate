@@ -9,6 +9,7 @@ import type { Phase, PlanLike } from '../methodology/describe'
 import { SAFETY } from '../methodology/safety'
 import type { Experience } from '../athlete-profile'
 import { isNovice } from '../novice'
+import { lowVolumePeak, nextLoadKm } from './low-volume'
 
 export interface SkeletonInput {
   template: Methodology
@@ -24,7 +25,7 @@ export interface SkeletonInput {
   age?: number | null
 }
 
-export type Binding = 'history' | 'time' | 'absolute' | 'template' | 'current'
+export type Binding = 'history' | 'time' | 'absolute' | 'template' | 'current' | 'lowVolume'
 export type WeekKind = 'load' | 'recovery' | 'tuneup' | 'taper'
 
 export interface SkeletonWeek {
@@ -120,8 +121,10 @@ function peakFor(input: SkeletonInput, Wg: number) {
     [B * g < Math.min(P * v.peak.over_proven, B * gR) && P * v.peak.over_proven > B * gR ? 'absolute' : 'history', hist],
     ['time', climb(B, P, Wg, n, nR)],
   ]
-  if (v.peak.max_km != null) caps.push(['template', v.peak.max_km])
   let [binding, k] = caps.reduce((a, b) => (b[1] < a[1] - 1e-9 ? b : a))
+  const low = lowVolumePeak(B, Wg, input.distance)
+  if (low > k) { binding = 'lowVolume'; k = low }
+  if (v.peak.max_km != null && v.peak.max_km < k) { binding = 'template'; k = v.peak.max_km }
   if (k < B) { binding = 'current'; k = B }
   let K = roundKm(k)
   if (K < B) K = Math.ceil(B / STEP) * STEP
@@ -148,8 +151,9 @@ function explain(input: SkeletonInput, p: ReturnType<typeof peakFor>, Wg: number
   }
   if (p.binding === 'absolute') why.push('Mehr als das Doppelte deines aktuellen Umfangs plant runmate nie.')
   if (p.binding === 'template') why.push(`Mehr als ${num(v.peak.max_km ?? K)} km pro Woche plant die Vorlage für dich nicht: mit deinen Lauftagen würden die einzelnen Läufe sonst zu lang, oder die Methode setzt selbst diese Grenze.`)
+  if (p.binding === 'lowVolume') why.push(`Bei wenig Umfang wächst die Woche in kleinen Kilometerschritten statt in Prozent: in ${Wg} Wochen bis zur Spitzenphase sind so ${num(p.K)} km erreichbar.`)
   if (p.binding === 'current') why.push('Die Spitze liegt nie unter dem, was du jetzt schon läufst.')
-  if (p.novice) why.push(`Als Einsteiger plant runmate vorsichtiger: höchstens ${pct(p.g - 1)} neu und ${pct(p.n)} pro Woche.`)
+  if (p.novice && p.binding !== 'lowVolume') why.push(`Als Einsteiger plant runmate vorsichtiger: höchstens ${pct(p.g - 1)} neu und ${pct(p.n)} pro Woche.`)
   why.push('Warum so? Verletzungen hängen weniger an einer festen 10-%-Regel als daran, wie weit du über das hinausgehst, was dein'
     + ' Körper gewohnt ist. Deshalb richtet sich die Spitze nach deinem jetzigen und deinem schon gehaltenen Umfang, nicht nur nach dem Rennen.')
   return why
@@ -220,7 +224,7 @@ export function buildSkeleton(input: SkeletonInput): SkeletonResult {
   const rec = peakFor(input, Wg)
   let K = rec.K
   if (input.peakKm != null) {
-    const reachable = Math.min(B * SAFETY.peakOverBaseMax, climb(B, rec.P, Wg, SAFETY.netGrowthMax, SAFETY.netGrowthMax))
+    const reachable = Math.max(lowVolumePeak(B, Wg, input.distance), Math.min(B * SAFETY.peakOverBaseMax, climb(B, rec.P, Wg, SAFETY.netGrowthMax, SAFETY.netGrowthMax)))
     K = roundKm(Math.min(input.peakKm, reachable))
     if (K < input.peakKm) warnings.push(`Spitze ${num(input.peakKm)} km auf ${num(K)} km begrenzt (höchstens das Doppelte und ${pct(SAFETY.netGrowthMax)} pro Woche).`)
     if (K > rec.K) warnings.push(`Spitze ${num(K)} km liegt über der Empfehlung ${num(rec.K)} km`)
@@ -229,7 +233,7 @@ export function buildSkeleton(input: SkeletonInput): SkeletonResult {
       K = Math.ceil(B / STEP) * STEP
     }
   }
-  if (K < t.volume.peak.floor[input.distance]) warnings.push(`Für ${DISTANCE[input.distance]} ist das wenig – Ziel oder Termin prüfen (Spitze ${num(K)} km).`)
+  // Too little for the distance: the gate in draft.ts refuses the finished plan.
 
   // Recovery, tune-up and load weeks before the taper.
   const starts = Array.from({ length: W }, (_, i) => ymd(addDays(parseISO(first), 7 * i)))
@@ -263,7 +267,7 @@ export function buildSkeleton(input: SkeletonInput): SkeletonResult {
     let rising = false
     let hold = false
     if (kind[i] === 'load') {
-      km = Math.min(roundKm(target[i] * K), floorKm(lastLoad * (1 + ramp)))
+      km = Math.min(roundKm(target[i] * K), floorKm(nextLoadKm(lastLoad, ramp, input.distance)))
       rising = km >= prev * RISING - 1e-9
       if (rising && risingRun >= SAFETY.maxRampWeeksInRow) { km = prev; rising = false; hold = true }
       risingRun = rising ? risingRun + 1 : 0

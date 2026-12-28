@@ -71,6 +71,7 @@ Adaptation: trigger → strategy → diff → confirm.
 | 36 | Multi-distance templates (threshold anchor, G-1) | RESEARCH.md G-1, paces.md | later | open |
 | 37 | Lactate/HR-guided threshold sessions (Norwegian for amateurs, G-2) | RESEARCH.md G-2 | later | open |
 | 38 | Garmin sleep/HRV availability | modifiers.md §4 | 09-02 | open (research endpoints first) |
+| 39 | Runners below 40 km per week, and when a plan no longer prepares its race | [low-volume.md](low-volume.md) | 07-03, 07-06 | answered (convention) |
 
 ## Proposed SAFETY additions (collected)
 

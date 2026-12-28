@@ -1,5 +1,6 @@
 // Rules every generated day plan must keep (07-03). German-labelled violations, like checkSkeleton().
 // Sources: methodologies/research/week-layout.md (1.2, 2.2), long-run.md (1.2, 2.2), phases-and-taper.md 2.3 rules 2, 4, 5.
+import { LOW, longLimitKm, minRunKm } from '@/lib/plan/generator/low-volume'
 import { addDays, differenceInCalendarDays, format, getISODay, parseISO } from 'date-fns'
 import { SAFETY } from '@/lib/plan/methodology/safety'
 import { DAY_RULES, availableRunDays, longShare, type DaysInput, type DaysPlan } from '@/lib/plan/generator/days'
@@ -34,6 +35,7 @@ export function checkDays(plan: DaysPlan, sk: Skeleton, input: DaysInput): strin
   if (!race || race.date !== input.raceDate) out.push('Kein Renntag am Renndatum')
   else if (race.km !== R.raceKm[input.distance] || !race.anchor) out.push(`Renntag: ${race.km} km, anchor ${race.anchor}`)
 
+  const least = (date: string) => minRunKm(sk.weeks.find((w) => date >= w.start && date <= ymd(addDays(parseISO(w.start), 6)))?.km ?? 99)
   // Per day: available days, rest day, profile cap, minimum run.
   for (const s of days) {
     if (s.type === 'race') continue
@@ -41,7 +43,7 @@ export function checkDays(plan: DaysPlan, sk: Skeleton, input: DaysInput): strin
     const km = runKm(s)
     if (km > 0 && !avail.has(wd)) out.push(`${s.date}: Lauf an einem nicht verfügbaren Tag`)
     if (km > cap(s.date) + 1e-9) out.push(`${s.date}: ${km} km über dem Tageslimit ${cap(s.date)} km`)
-    if (km > 0 && km < R.minRunKm && s.title !== 'Shakeout') out.push(`${s.date}: ${km} km unter ${R.minRunKm} km`)
+    if (km > 0 && km < least(s.date) && s.title !== 'Shakeout') out.push(`${s.date}: ${km} km unter ${least(s.date)} km`)
   }
 
   // No run longer than the long run: this week's or the longest of the 30 days before it (week-layout.md 1.3).
@@ -49,7 +51,7 @@ export function checkDays(plan: DaysPlan, sk: Skeleton, input: DaysInput): strin
   for (const w of sk.weeks) {
     const end = ymd(addDays(parseISO(w.start), 6))
     const from = ymd(addDays(parseISO(end), -36))
-    const bound = Math.max(R.minRunKm, from < first ? input.longest30Km : 0, ...longRuns.filter((s) => s.date > from && s.date <= end).map((s) => s.km ?? 0))
+    const bound = Math.max(minRunKm(w.km), from < first ? input.longest30Km : 0, ...longRuns.filter((s) => s.date > from && s.date <= end).map((s) => s.km ?? 0))
     for (const s of days) if (s.date >= w.start && s.date <= end && s.type !== 'long' && !s.anchor && runKm(s) > bound + 1e-9) out.push(`${s.date}: ${runKm(s)} km länger als der Longrun (${bound} km)`)
   }
 
@@ -78,24 +80,24 @@ export function checkDays(plan: DaysPlan, sk: Skeleton, input: DaysInput): strin
     if (long) {
       const L = long.km ?? 0
       const factor = R.phaseFactor[w.phase]
-      let c = Math.min(longShare(t.week.long_run.share, w.km) * w.km, t.week.long_run.max_km * factor, (t.week.long_run.max_minutes * 60) / longPace,
+      let c = Math.min(longShare(t.week.long_run.share, w.km, input.distance, Math.min(t.week.runs, avail.size)) * w.km, t.week.long_run.max_km * factor, longLimitKm(input.distance, t.week.long_run, longPace),
         cap(long.date), SAFETY.longRunKmMax)
       if (input.distance === 'marathon') {
         if ((input.longest12mKm ?? 0) < R.marathon.bigKm) c = Math.min(c, R.marathon.bigKm - 0.5)
         if (bigLongs >= R.marathon.maxLong) c = Math.min(c, R.marathon.longKm - 0.5)
       }
-      if (L > Math.max(c, R.minRunKm) + ROUND) out.push(`${kw}: Longrun ${L} km über der Grenze ${Math.round(c * 10) / 10} km`)
+      if (L > Math.max(c, minRunKm(w.km)) + ROUND) out.push(`${kw}: Longrun ${L} km über der Grenze ${Math.round(c * 10) / 10} km`)
       const from = ymd(addDays(parseISO(long.date), -R.spikeDays))
       let longest = from < first ? input.longest30Km : 0
       for (const s of days) if (s.date >= from && s.date < long.date) longest = Math.max(longest, runKm(s))
-      if (L > Math.max(R.minRunKm, floorKm((1 + SAFETY.longRunSpikeMax) * longest)) + 1e-9) out.push(`${kw}: Longrun ${L} km mehr als +${SAFETY.longRunSpikeMax * 100} % auf ${longest} km (30 Tage)`)
+      if (L > Math.max(minRunKm(w.km), floorKm(Math.max((1 + SAFETY.longRunSpikeMax) * longest, longest + LOW.spikeKm))) + 1e-9) out.push(`${kw}: Longrun ${L} km mehr als +${SAFETY.longRunSpikeMax * 100} % auf ${longest} km (30 Tage)`)
       if (w.phase === 'taper' && lastPeakLong != null) {
         const f = R.taperLong[Math.min(taperIdx, R.taperLong.length - 1)]
-        if (L > Math.max(R.minRunKm, floorKm(f * lastPeakLong)) + 1e-9) out.push(`${kw}: Taper-Longrun ${L} km über ${f} × ${lastPeakLong} km`)
+        if (L > Math.max(minRunKm(w.km), floorKm(f * lastPeakLong)) + 1e-9) out.push(`${kw}: Taper-Longrun ${L} km über ${f} × ${lastPeakLong} km`)
       }
       if (w.phase !== 'taper') {
         if (i <= lim) maxBefore = Math.max(maxBefore, L)
-        else if (L > Math.max(R.minRunKm, floorKm(R.laterLongMax * maxBefore)) + 1e-9) out.push(`${kw}: Longrun ${L} km nach dem längsten Lauf über ${R.laterLongMax} × ${maxBefore} km`)
+        else if (L > Math.max(minRunKm(w.km), floorKm(R.laterLongMax * maxBefore)) + 1e-9) out.push(`${kw}: Longrun ${L} km nach dem längsten Lauf über ${R.laterLongMax} × ${maxBefore} km`)
         if (w.kind === 'load') { if (lastLoadLong != null && L > lastLoadLong + R.stepKm + 1e-9) out.push(`${kw}: Longrun +${L - lastLoadLong} km`); lastLoadLong = L; lastPeakLong = L }
       }
       if (L >= R.marathon.longKm) bigLongs++

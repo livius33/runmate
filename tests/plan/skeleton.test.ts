@@ -95,10 +95,11 @@ describe('Spitze erklärt (AC-5)', () => {
     expect(sk.peak).toMatchObject({ recommendedKm: 62.5, binding: 'history' })
     expect(sk.peak.why.join(' ')).toContain('Einsteiger')
   })
-  it('Warnung unter dem Mindestumfang der Distanz (Halbmarathon 35 km)', () => {
-    const sk = build(half({ currentKm: 22 }))
-    expect(sk.peakKm).toBeLessThan(35)
-    expect(sk.warnings.join(' ')).toContain('Für einen Halbmarathon ist das wenig')
+  it('wenig Umfang: die Spitze wächst mit der Zeit, ab 40 km gelten die Prozente der Vorlage', () => {
+    const at = (currentKm: number) => build(half({ currentKm }))
+    expect(at(22).peakKm).toBeGreaterThan(22 * 1.35)
+    expect(at(22).peak.why.join(' ')).toContain('Kilometerschritten')
+    expect(at(40).peak.why.join(' ')).not.toContain('Kilometerschritten')
   })
   it('feste Spitze wird auf das Erreichbare begrenzt (2 × B, 10 % pro Woche) und gemeldet', () => {
     const sk = build(half({ peakKm: 130 }))

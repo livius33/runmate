@@ -8,13 +8,15 @@ import type { PlanSession, PlanWeek, TrainingBlock } from './types'
 import { formatNotes } from './structure'
 import { fmtKm, paceToS } from './format'
 import { longShare } from './generator/days'
+import { LOW, minRunKm } from './generator/low-volume'
 import { ACWR_PERSIST_DAYS, DEFAULT_PACES, DEFAULT_RULES, DEFAULT_STOP_RULES } from './rules'
 import { NO_BLOCK } from './blocks'
 import { kbDaysOf, placeStrength } from './strength'
 
 export const BASE = {
-  minKm: 30,              // never below (between-blocks.md §2, 07-08 AC-1)
+  minKm: 30,              // never below (between-blocks.md §2, 07-08 AC-1), unless the runner never held that much (low-volume.md)
   growth: 0.05,           // ≤ 5 % per week …
+  lowStepKm: 1.5,         // … or up to 1.5 km while below minKm (low-volume.md)
   provenWeeks: 52,        // … never above the highest 4-week mean of the last 52 weeks
   cutbackEvery: 4,        // every 4th week …
   cutbackShare: 0.8,      // … at 80 %
@@ -23,7 +25,7 @@ export const BASE = {
   longMaxKm: 24,          // … and ≤ 24 km
   longMinKm: 8,           // shorter: no long run that week
   thresholdMin: 20,       // the key session: 20 min threshold (load weeks)
-  minRunKm: 6,            // shorter easy runs are dropped (fewer runs in a low week)
+  minRunKm: 6,            // shorter easy runs are dropped (fewer runs in a low week); below minKm per week: minRunKm() of low-volume.ts
   horizonDays: 28,        // after the last block: 4 weeks ahead
 }
 // Run days without a profile: Mo locker · Di Qualität · Mi · Do locker · Fr Ruhe · Sa Longrun · So.
@@ -87,18 +89,22 @@ export function baseWeekKm(gap: { start: string; end: string }, runs: BaseRun[],
   const stated = first == null || first > day(gap.start, -22) ? fallbackKm ?? 0 : 0
   if (first != null) proven = Math.max(proven, stated)      // no run at all: no proven level, no cap from it
   const cap = Math.max(BASE.minKm, Math.min(proven || Infinity, capKm ?? Infinity))
+  // Someone who runs 5 km a week starts at 5, not at 30, and grows in km steps (low-volume.md). Nothing known: 30.
+  const known = Math.max(proven, stated, mean3)
+  const floor = known > 0 ? Math.min(BASE.minKm, known) : BASE.minKm
   const out: { km: number; cutback: boolean }[] = []
-  let level = Math.min(Math.max(BASE.minKm, mean3, stated), cap)
+  let level = Math.min(Math.max(floor, mean3, stated), cap)
   for (let i = 0; i < n; i++) {
     if (i > 0) {
       const prevStart = day(gap.start, 7 * (i - 1))
       const prevEnd = day(prevStart, 6)
-      let next = level * (1 + BASE.growth)
+      const grown = Math.max(level * (1 + BASE.growth), Math.min(level + BASE.lowStepKm, BASE.minKm))
+      let next = grown
       if (prevEnd < today) {                               // a finished week run below plan lowers the next one
         const actual = kmIn(runs, prevStart, prevEnd)
-        if (actual < out[i - 1].km) next = Math.min(next, level * (actual / out[i - 1].km) * (1 + BASE.growth))
+        if (actual < out[i - 1].km) next = Math.min(next, grown * (actual / out[i - 1].km))
       }
-      level = Math.min(Math.max(BASE.minKm, next), cap)
+      level = Math.min(Math.max(floor, next), cap)
     }
     const cutback = (i + 1) % BASE.cutbackEvery === 0
     out.push({ km: half(cutback ? level * BASE.cutbackShare : level), cutback })
@@ -123,11 +129,12 @@ function baseWeek(start: string, km: number, cutback: boolean, i: { runs: BaseRu
   const q = half((BASE.thresholdMin * 60) / paceToS(tPace))
   // No threshold pace known (no block before, none in the profile): no session at a made-up pace – strides instead
   // (between-blocks.md 2.1).
-  const key = !cutback && qDay != null && !i.noPace
+  const key = !cutback && qDay != null && !i.noPace && km >= LOW.qualityFromKm
+  const least = km < BASE.minKm * BASE.cutbackShare ? minRunKm(km) : BASE.minRunKm
   let easyDays = runDays.filter((d) => !(long && d === longDay))
   // Easy runs share what is left; fewer runs when they would be shorter than minRunKm.
   const rest = () => km - long - (key ? q : 0)          // the key day = an easy run's km plus the threshold part
-  while (easyDays.length > 1 && half(rest() / easyDays.length) < BASE.minRunKm) {
+  while (easyDays.length > 1 && half(rest() / easyDays.length) < least) {
     const drop = [...easyDays].reverse().find((d) => d !== qDay) ?? easyDays[easyDays.length - 1]
     easyDays = easyDays.filter((d) => d !== drop)
   }
@@ -138,7 +145,7 @@ function baseWeek(start: string, km: number, cutback: boolean, i: { runs: BaseRu
     let s: PlanSession = { date, type: 'rest', title: 'Ruhetag', notes: 'Grundlage: Ruhetag.' }
     if (long && wd === longDay) {
       s = { date, type: 'long', km: long, title: 'Grundlage: Longrun', notes: 'Ruhig, Zone 2.' }
-    } else if (easyDays.includes(wd as Weekday) && each >= BASE.minRunKm) {
+    } else if (easyDays.includes(wd as Weekday) && each >= Math.min(least, half(km))) {
       const warm = Math.max(1.5, half(Math.min(each, top(wd) - q) / 2))
       if (key && wd === qDay && warm * 2 + q <= top(wd)) {
         s = { date, type: 'tempo', km: r1(warm * 2 + q), title: 'Grundlage: Schwelle', pace: tPace, key: true,
@@ -179,7 +186,7 @@ export function baseBlocks(i: BaseInput): TrainingBlock[] {
     return placeStrength({
       id: `base-${g.start}`, goalId: 'base', base: true, race: g.before.race, planStart: g.start, end: g.end, weeks, sessions,
       rules: [
-        'Grundlagenblock: Umfang auf dem Niveau der letzten Wochen, höchstens 5 % mehr pro Woche, nie über deinem gehaltenen Umfang.',
+        'Grundlagenblock: Umfang auf dem Niveau der letzten Wochen, höchstens 5 % (unter 30 km: 1,5 km) mehr pro Woche, nie über deinem gehaltenen Umfang.',
         noPace ? 'Noch kein Schwellentempo bekannt: statt der Schwelleneinheit gibt es Steigerungen. Mit einer Rennzeit im Profil kommt sie dazu.'
           : 'Eine Schlüsseleinheit pro Woche (20 min Schwelle), jede vierte Woche leichter mit Steigerungen.',
         'Longrun höchstens 25 % der Woche (bei wenig Umfang bis 40 %) und 10 % über dem längsten Lauf der letzten 30 Tage.',

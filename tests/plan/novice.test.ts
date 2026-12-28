@@ -57,8 +57,8 @@ describe('ein Schalter im Generator', () => {
     const p = plan('intermediate', 40)
     expect(p.sk.peakKm).toBe(54)
     expect(recoveryWeeks(p)).toBe(4)
-    expect(Math.max(...runsPerWeek(p))).toBe(6)
-    expect(p.d.weeks.map((w) => w.km).reduce((a, b) => a + b, 0)).toBe(953)
+    expect(Math.max(...runsPerWeek(p))).toBe(5)              // the longer long run (low-volume.md) leaves no km for a sixth
+    expect(p.d.weeks.map((w) => w.km).reduce((a, b) => a + b, 0)).toBe(952)
   })
   it('novice bei 40 km bleibt streng (Label wirkt weiter)', () => {
     const p = plan('novice', 40)
