@@ -46,7 +46,7 @@ export function HealthCard({ otherRunSource }: { otherRunSource: boolean }) {
           Upload-Link erstellen
         </button>
       ) : (
-        <div className="mt-4 grid gap-3">
+        <div className="mt-4 grid grid-cols-1 gap-3">
           <div className="flex flex-wrap items-center gap-2">
             <code className="max-w-full truncate rounded bg-secondary px-2 py-1 text-xs">{data.url}</code>
             <button onClick={() => navigator.clipboard.writeText(data.url!).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500) })}

@@ -29,7 +29,7 @@ export function CalendarCard() {
           Kalender-Link erstellen
         </button>
       ) : (
-        <div className="mt-4 grid gap-3">
+        <div className="mt-4 grid grid-cols-1 gap-3">
           <a href={webcal} className="inline-flex w-fit items-center gap-1.5 rounded-lg bg-brand px-3.5 py-2 text-sm font-medium text-white">
             <CalendarDays className="h-4 w-4" /> In Apple Kalender abonnieren
           </a>
