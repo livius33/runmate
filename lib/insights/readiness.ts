@@ -10,6 +10,7 @@ import { athlete } from '@/lib/athlete'
 import { weekOf } from '@/lib/plan/blocks'
 import { dayLabel } from '@/lib/plan/effective'
 import { matchSessionRuns, qualityBlock, type DatedRun } from '@/lib/plan/pace-check'
+import { VOLUME_OK, VOLUME_WARN, plannedKmToDate } from '@/lib/plan/planned-km'
 import { rulesFor } from '@/lib/plan/rules'
 import type { RacePrediction } from './prediction'
 import { planTests, testResult } from '@/lib/plan/race-day'
@@ -20,8 +21,6 @@ export type ReadinessTone = 'ok' | 'warn' | 'bad' | 'open'
 export interface ReadinessLine { tone: ReadinessTone; label: string; text: string }
 export type ReadinessVerdict = 'Auf Kurs' | 'Mit Fragezeichen' | 'Kritisch' | 'Noch offen'
 
-const VOLUME_OK = 0.9
-const VOLUME_WARN = 0.75
 // Longest run of the block: ok / warn from (marathon: 30 / 25 km).
 const LONG_KM = (d: number) => (d > 30 ? { ok: 30, warn: 25 } : d > 15 ? { ok: 18, warn: 15 } : { ok: 12, warn: 10 })
 const raceWord = (r: RaceInfo, a = 'den') => (r.distanceKm > 30 ? `${a} Marathon` : r.distanceKm > 15 ? `${a} Halbmarathon` : `${fmtKm(r.distanceKm)} km`)
@@ -64,8 +63,7 @@ export function raceReadiness({ today, sessions, runs, prediction, fitness, acwr
   const taper = !!weekOf(today)?.taper
 
   // 1. Volume since the block start (today counts once it is run)
-  const counted = sessions.filter((s) => s.date >= block.planStart && s.type !== 'race' && (s.date < today || (s.date === today && ranToday)))
-  const planned = counted.reduce((t, s) => t + (s.type === 'rest' ? 0 : s.km ?? 0), 0)
+  const planned = plannedKmToDate(sessions, { from: block.planStart, today, ranToday })
   const done = blockRuns.reduce((t, r) => t + r.km, 0)
   if (planned > 0) {
     const share = done / planned, pct = Math.round(share * 100)

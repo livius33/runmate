@@ -5,6 +5,7 @@ import { hrZones, isRacePaceWork, raceHr } from './hr'
 import type { RunType } from './run-metrics'
 import type { PlanSession, PlanWeek, TrainingBlock } from '@/lib/plan/types'
 import { fmtKm, fmtPace, paceToS, qualityKm } from '@/lib/plan/format'
+import { VOLUME_OK, VOLUME_WARN, plannedKmToDate } from '@/lib/plan/planned-km'
 import { blockAttempted, checkPace, matchSessionRuns, type DatedRun, type PaceVerdict } from '@/lib/plan/pace-check'
 
 export interface ProgressSplit { km: number; distM: number; paceS: number; hr: number | null; gainM: number }
@@ -156,15 +157,14 @@ export function blockProgress({ block, sessions, runs, today }: {
   const raceWeekIdx = weeks.findIndex((w) => inWeek(w, race.date))
 
   // ── Volume ─────────────────────────────────────────────────────────────────
-  // Soll bis heute: finished weeks count their target, the current week its sessions up to today (never above the target).
-  // Today counts once it is run, as in the readiness check: nobody is behind plan before the day's run.
-  // Session km alone would not do: the history weeks before planStart hold an older plan than the week targets.
+  // Soll bis heute: the same sum as the readiness check on the Plan page (lib/plan/planned-km.ts), so a sick week or an
+  // engine change lowers it. Weeks before planStart hold an older plan than their targets: there the target counts.
+  // `originalKm` = the week targets the chart shows; the text names it when pauses or changes moved the plan away from it.
   const ranToday = volumeRuns.some((r) => r.date === today)
-  const planToDateKm = r1(weeks.filter((w) => w.start <= today).reduce((t, w) => {
-    if (w.end < today) return t + w.km
-    const sessionKm = inBlock.filter((s) => inWeek(w, s.date) && (s.date < today || (s.date === today && ranToday)) && s.type !== 'race' && s.type !== 'rest').reduce((u, s) => u + (s.km ?? 0), 0)
-    return t + Math.min(w.km, sessionKm)
-  }, 0))
+  const history = weeks.filter((w) => w.start < block.planStart && w.start <= today)
+  const planToDateKm = r1(history.reduce((t, w) => t + w.km, 0) + plannedKmToDate(inBlock, { from: block.planStart, today, ranToday }))
+  const toDate = (w: PlanWeek, list: PlanSession[]) => plannedKmToDate(list.filter((s) => inWeek(w, s.date)), { from: w.start, today, ranToday })
+  const originalKm = r1(weeks.filter((w) => w.start <= today).reduce((t, w) => t + (w.end < today ? w.km : Math.min(w.km, toDate(w, block.sessions))), 0))
   const actualToDateKm = r1(volumeRuns.reduce((t, r) => t + r.km, 0))
   const weeksStarted = out.filter((w) => w.started).length
   const pct = planToDateKm > 0 ? Math.round((actualToDateKm / planToDateKm) * 100) : null
@@ -172,10 +172,12 @@ export function blockProgress({ block, sessions, runs, today }: {
   if (!weeksStarted || pct == null) volume = { text: `Der Block beginnt am ${fmtDate(first).replace(/\.$/, '')}.`, tone: 'neutral' }
   else {
     const head = `Nach ${weeksStarted} von ${out.length} Wochen: ${fmtKm(actualToDateKm)} von ${fmtKm(planToDateKm)} geplanten km (${pct} %)`
-    volume = pct >= 110 ? { text: `${head} – mehr als geplant, auf die Erholung achten.`, tone: 'warn' }
-      : pct >= 95 ? { text: `${head} – im Soll.`, tone: 'good' }
-      : pct >= 85 ? { text: `${head} – leicht unter Plan.`, tone: 'warn' }
-      : { text: `${head} – deutlich unter Plan.`, tone: 'bad' }
+    const share = actualToDateKm / planToDateKm
+    const changed = Math.abs(originalKm - planToDateKm) >= 1 ? ` Der Plan wurde angepasst, ursprünglich waren es ${fmtKm(originalKm)} km.` : ''
+    volume = pct >= 110 ? { text: `${head} – mehr als geplant, auf die Erholung achten.${changed}`, tone: 'warn' }
+      : share >= VOLUME_OK ? { text: `${head} – im Soll.${changed}`, tone: 'good' }
+      : share >= VOLUME_WARN ? { text: `${head} – leicht unter Plan.${changed}`, tone: 'warn' }
+      : { text: `${head} – deutlich unter Plan.${changed}`, tone: 'bad' }
   }
 
   // ── Zone 2 ─────────────────────────────────────────────────────────────────
