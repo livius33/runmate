@@ -79,6 +79,8 @@ scripts/                 — backfill-run-metrics.mts, check-methodologies.mts, 
   GET route the dashboard reads must be added to `lib/demo/routes.ts` or excluded in `tests/demo/serve.test.ts`.
 - Methods follow the runner's run days, never the other way round: `lib/plan/generator/run-days.ts` (fit, minimum days per
   distance, order of the methods); a new template must pass `tests/plan/run-days.test.ts`.
+- Generator changes: judge the finished plan (longest run, biggest week, 5–70 km starts), not that one comes out;
+  `tests/plan/low-volume.test.ts` holds the minimum per distance. A plan below it is refused, never shown with a hint.
 - Legal pages are templates: operator details only as `<Ph>…</Ph>` (`[PLATZHALTER: …]`), never invented.
 - Every change on its own branch (`feature/…`, `fix/…`, `chore/…`) with a pull request to `main`.
 
