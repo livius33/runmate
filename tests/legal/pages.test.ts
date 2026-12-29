@@ -45,7 +45,7 @@ describe('Rechtstexte', () => {
     }
   })
 
-  it('alle Angaben gesetzt: Impressum ohne Platzhalter, im Datenschutz fehlt nur noch Vercel', () => {
+  it('alle Angaben gesetzt: Impressum und Datenschutz ohne Platzhalter', () => {
     const set = { LEGAL_NAME: 'Muster', LEGAL_STREET: 'Musterweg 1', LEGAL_CITY: '12345 Musterstadt', LEGAL_EMAIL: 'kontakt@example.com',
       LEGAL_PHONE: '+49 30 000000', LEGAL_AUTHORITY: 'Musterbehörde', LEGAL_SOURCE_URL: 'https://example.com/repo' }
     const html = (p: keyof typeof pages) => renderToStaticMarkup(createElement(pages[p]))
@@ -53,7 +53,7 @@ describe('Rechtstexte', () => {
       Object.assign(process.env, set)
       expect(html('impressum')).not.toContain('PLATZHALTER')
       expect(html('impressum')).not.toMatch(/Umsatzsteuer|Registereintrag/)
-      expect(html('datenschutz').match(/PLATZHALTER: [^\]]*/g)).toEqual([expect.stringContaining('Vercel-Protokolle'), expect.stringContaining('AVV abgeschlossen')])
+      expect(html('datenschutz')).not.toContain('PLATZHALTER')
       process.env.LEGAL_VAT = 'DE000000000'
       process.env.LEGAL_REGISTER = 'Amtsgericht Musterstadt, HRB 1'
       expect(html('impressum')).toContain('<h2>Umsatzsteuer</h2><p>DE000000000</p>')
@@ -72,7 +72,8 @@ describe('Rechtstexte', () => {
 
   it('Datenschutz nennt die Auftragsverarbeiter, Art. 9 und die Rechte', () => {
     const html = renderToStaticMarkup(createElement(pages.datenschutz))
-    for (const s of ['Vercel', 'Neon', 'Frankfurt', 'Clerk', 'Garmin', 'Art. 9', 'Art. 20', 'Art. 77', 'widerrufen']) expect(html).toContain(s)
+    for (const s of ['Hetzner', 'in Deutschland', '21 Tage', 'Clerk', 'Garmin', 'Art. 9', 'Art. 20', 'Art. 77', 'widerrufen']) expect(html).toContain(s)
+    expect(html).not.toMatch(/Vercel|Neon|Databricks/)
   })
 
   it('AGB: Testphase, Widerrufsbelehrung mit Muster-Formular, Kündigungsbutton, kein Medizinprodukt', () => {

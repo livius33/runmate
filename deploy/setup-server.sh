@@ -22,6 +22,7 @@ CONF
 ufw allow OpenSSH
 ufw allow 80/tcp
 ufw allow 443
+ufw logging off                        # blocked packets would be logged with visitor IP addresses
 ufw --force enable
 
 install -m 0755 -d /etc/apt/keyrings
