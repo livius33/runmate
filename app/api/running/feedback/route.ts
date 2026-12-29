@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { addDays, format, parseISO } from 'date-fns'
-import { gte, inArray, and } from 'drizzle-orm'
+import { gte, inArray } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { activities } from '@/lib/db/schema'
 import { own } from '@/lib/db/owned'

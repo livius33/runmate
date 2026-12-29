@@ -340,16 +340,6 @@ export const PROFILE_QUESTIONS: ProfileQuestion[] = [
   },
 ]
 
-export const QUESTION_CATEGORIES = [
-  'Rennen & Ziele',
-  'Aktuelles Training',
-  'Zeitplan & Alltag',
-  'Körper & Gesundheit',
-  'Laufstil & Equipment',
-  'Motivation & Mentalität',
-  'Ernährung & Recovery',
-] as const
-
 export type ProfileAnswers = Record<string, string | string[] | number | boolean | null>
 
 // ─── What the route stores (POST and PATCH /api/runner/profile) ───────────────

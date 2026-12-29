@@ -42,7 +42,6 @@ export function currentStep(s: OnboardingState, steps: Step[]): Step | null {
 }
 
 export const allSettled = (s: OnboardingState, steps: Step[]) => steps.every((x) => settled(s, x))
-export const isComplete = (s: OnboardingState | null) => !!s?.completedAt
 
 export type Applied = { ok: true; state: OnboardingState } | { ok: false; error: string }
 

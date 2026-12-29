@@ -86,7 +86,6 @@ export async function deleteUserData(): Promise<string[]> {
 
 // After revoking the health-data consent: activities with their streams, the Apple Health values and the nights
 // (sleep, HRV, resting HR). Plan, profile, account and subscription stay.
-export const HEALTH_TABLES = ['activity_streams', 'activities', 'health_days', 'health_workouts', 'wellness_days']
 export async function deleteHealthData(): Promise<void> {
   await db.delete(activityStreams).where(own(activityStreams))
   await db.delete(activities).where(own(activities))

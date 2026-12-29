@@ -16,7 +16,6 @@ export const PLAN_DAYS = differenceInCalendarDays(parseISO(RECOVERY_END), parseI
 export const planDate = (i: number) => plus(PLAN_START, i)
 export const easyPaceS = paceToS(athlete().easyPace)
 
-export const dateArb = fc.integer({ min: 0, max: PLAN_DAYS - 1 }).map(planDate)
 // "Today" from the second plan day on, so there is always a past.
 export const todayArb = fc.integer({ min: 1, max: PLAN_DAYS - 1 }).map(planDate)
 

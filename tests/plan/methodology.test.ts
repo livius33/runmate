@@ -1,17 +1,13 @@
 // Methodology templates (07-01): schema, safety limits, loader, describePlan, Porto template vs. the Porto plan.
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { PLAN_START, RACE, SESSIONS } from '@/examples/porto-2026/plan'
 import { listMethodologies, parseMethodology } from '@/lib/plan/methodology/load'
-import { describePlan, qualityParts, type PlanLike } from '@/lib/plan/methodology/describe'
-import { compareToTemplate, explainedKeys } from '@/lib/plan/methodology/compare'
+import { qualityParts } from '@/lib/plan/methodology/describe'
 import { portoTemplate } from '@/examples/porto-2026/template'
-
-const porto = () => portoTemplate()
 
 describe('Methodik-Vorlagen', () => {
   it('alle Vorlagen in methodologies/ sind gültig', () => {
-    const { valid, invalid } = listMethodologies()
+    const { invalid } = listMethodologies()
     expect(invalid).toEqual([])
     expect(portoTemplate().id).toBe('runmate-porto-2026')   // the example template (examples/porto-2026) stays valid too
   })

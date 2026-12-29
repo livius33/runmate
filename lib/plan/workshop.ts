@@ -197,10 +197,10 @@ function weekTotals(input: WorkshopInput, changes: Overrides) {
     const start = monday(date)
     if (weeks.has(start)) continue
     const dates = Array.from({ length: 7 }, (_, i) => plusDays(start, i))
-    const km = (d: string, s?: PlanSession) => (s && s.type !== 'race' && s.type !== 'rest' ? s.km ?? 0 : 0)
+    const km = (s?: PlanSession) => (s && s.type !== 'race' && s.type !== 'rest' ? s.km ?? 0 : 0)
     weeks.set(start, {
-      before: r1(dates.reduce((t, d) => t + km(d, input.sessions.find((x) => x.date === d)), 0)),
-      after: r1(dates.reduce((t, d) => t + km(d, changes[d] ?? input.sessions.find((x) => x.date === d)), 0)),
+      before: r1(dates.reduce((t, d) => t + km(input.sessions.find((x) => x.date === d)), 0)),
+      after: r1(dates.reduce((t, d) => t + km(changes[d] ?? input.sessions.find((x) => x.date === d)), 0)),
     })
   }
   return [...weeks].map(([start, v]) => ({ start, ...v })).sort((a, b) => a.start.localeCompare(b.start))

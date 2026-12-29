@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { and, gte, inArray, lte } from 'drizzle-orm'
+import { gte, inArray, lte } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { activities } from '@/lib/db/schema'
 import { own } from '@/lib/db/owned'

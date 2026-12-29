@@ -100,8 +100,6 @@ export async function loadHrMaxInputs(userId: string): Promise<{ age: number | n
   return { age: validAge((parse(by.get('athlete_profile')) as { age?: unknown } | null)?.age), observed: validObservation(parse(by.get(HRMAX_OBSERVED_KEY))) }
 }
 
-export const loadUserAge = async (userId: string) => (await loadHrMaxInputs(userId)).age
-
 // The user's profile with the HFmax fallbacks applied (what a scope holds): own > max(age estimate, runs) > default.
 export async function loadResolvedProfile(userId: string): Promise<ResolvedProfile> {
   const [stored, { age, observed }] = await Promise.all([loadUserProfile(userId), loadHrMaxInputs(userId)])

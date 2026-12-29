@@ -7,7 +7,6 @@ import { addDays, differenceInCalendarDays, format, getDay, parseISO, startOfWee
 import { easyHrCap, raceHr } from '@/lib/analytics/hr'
 import { type PlanSession } from './types'
 import { fmtClock, fmtKm, fmtPace, paceToS, qualityKm } from './format'
-import { athlete } from '@/lib/athlete'
 import { allWeeks, blockFor, blockPaces, firstPlanStart, isEasyWeek, raceOf, recoveryWeekday, weekOf } from './blocks'
 import { canTakeExtra, dayEdits, dayLabel, effectiveSessions, isHard, join, maxKm, restDay, weekDates, type Overrides } from './effective'
 import { blockAttempted, matchSessionRuns, qualityBlock, type DatedRun } from './pace-check'
@@ -56,11 +55,6 @@ export interface EngineInput {
 }
 
 const pz = (i: { today: string; pauses?: Pause[] }): PauseInput | undefined => (i.pauses?.length ? { pauses: i.pauses, today: i.today } : undefined)
-
-// Red zone, same thresholds as the Rennbereitschaft card: "Sehr müde" and "Hoch".
-// The default values (lib/plan/rules.ts DEFAULT_RULES); a generated block's own come from rulesFor(date).
-export const TSB_RED = DEFAULT_RULES.tsbRed
-export const ACWR_RED = DEFAULT_RULES.acwrRed
 
 // Tired = the block's load red zone (TSB/ACWR) or a weak night (≥ 2 recovery flags).
 export function tired(f?: Fitness, r: EngineRules = DEFAULT_RULES) {

@@ -7,7 +7,7 @@ import { WEEKDAY_NAME, allSessions, allWeeks, firstPlanStart, raceOf, recoveryWe
 import { fmtKm } from './format'
 import { athlete } from '@/lib/athlete'
 import { easyHrCap } from '@/lib/analytics/hr'
-import { fitSession, formatNotes, parseStructure, rescale } from './structure'
+import { fitSession, parseStructure, rescale } from './structure'
 import { rulesFor } from './rules'
 import { pauseLayer, type PauseInput } from './pause'
 import { KB, isKeyDay, withStrength } from './strength'

@@ -6,7 +6,6 @@ import { inRaceWindow, raceOf } from './blocks'
 import { todayLocal } from '@/lib/dates'
 import { hrMax, raceHr } from '@/lib/analytics/hr'
 import { fmtClock, fmtKm, fmtPace } from './format'
-import { athlete } from '@/lib/athlete'
 import { dayLabel } from './effective'
 import { blockAttempted, matchSessionRuns, qualityBlock, type DatedRun } from './pace-check'
 import type { EngineChange } from './engine'
@@ -16,7 +15,6 @@ export interface Section { from: number; to: number; paceS: number; hrCap: numbe
 
 export const GEL_G = 25
 const DEFAULT_START = '09:00'       // a generated race without a start time
-export const MARATHON_KM = 42.195
 const currentRace = (): RaceInfo => raceOf(todayLocal())
 
 const isMarathon = (r: RaceInfo) => r.distanceKm > 40

@@ -55,7 +55,6 @@ export function buildWorkouts(days: DaysPlan, sk: Skeleton, input: WorkoutsInput
   const warnings = [...paces.warnings]
   const sessions = days.sessions.map((s) => ({ ...s }))
   const raceIdx = sk.weeks.length - 1
-  const racePace = fmtPace(paces.racePaceS)
   const raceKind: WorkoutKind | null = input.distance === 'marathon' ? 'marathon_pace' : input.distance === 'half' ? 'half_marathon_pace' : null
   const lastHardFrom = plus(input.raceDate, -W.lastHardDays[input.distance])
   const g = t.week.key_gap_days

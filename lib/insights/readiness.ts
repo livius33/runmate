@@ -1,6 +1,5 @@
 // Rennbereitschaft: is the runner ready for the race of today's block? One rated line per criterion, each with what the
 // number means and what follows. Limits, HR and texts follow the race's distance (07-20). Pure.
-import { differenceInCalendarDays, parseISO } from 'date-fns'
 import { hrZones, isRacePaceWork, raceHr } from '@/lib/analytics/hr'
 import { projectForm, trimp } from '@/lib/analytics/load'
 import { activeBlock, inRaceWindow, raceOf } from '@/lib/plan/blocks'
@@ -9,7 +8,7 @@ import { estimateDurationS, fmtClock, fmtKm, fmtPace, paceToS, qualityKm } from 
 import { athlete } from '@/lib/athlete'
 import { weekOf } from '@/lib/plan/blocks'
 import { dayLabel } from '@/lib/plan/effective'
-import { matchSessionRuns, qualityBlock, type DatedRun } from '@/lib/plan/pace-check'
+import type { DatedRun } from '@/lib/plan/pace-check'
 import { VOLUME_OK, VOLUME_WARN, plannedKmToDate } from '@/lib/plan/planned-km'
 import { rulesFor } from '@/lib/plan/rules'
 import type { RacePrediction } from './prediction'
