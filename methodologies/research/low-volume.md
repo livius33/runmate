@@ -34,7 +34,9 @@ The marathon plan grows by 40 km in 14 weeks (2.9 km per week) and 2.7 × its st
 | Long run, step | 10 % over the longest run of 30 days (`long-run.md`), but always at least 1.5 km |
 | Shortest run | 2 km below 15 km per week, 3 km below 25, else 5 |
 | Hard sessions | from 20 km per week |
-| Time limit of the long run | at least 120 min (half) and 195 min (marathon) until the km below are reached; at 8 min/km Daniels' 150 min would end at 18 km |
+| Time limit of the long run | at least 165 min (half) and 195 min (marathon) until the km below are reached; at 8 min/km Daniels' 150 min would end at 18 km, at 12 min/km 120 min would end a half's long run at 10 km |
+| Load week after a week the run days kept below the plan | grows from the week reached, not from the planned one; the taper shrinks from the peak reached |
+| Most km per week | what the run days hold, with the same long-run limit for slow runners: the long run at its limit, every other run at most 80 % of it or 90 min (2026-12-29: 300 km on two days gave a run of 120 km) |
 
 The 10 % limit for a single run comes from Frandsen 2025 (see `long-run.md`). The 1.5-km step goes past it for runs
 under 15 km: 10 % of a 4-km run is less than one planning step. That is a deliberate exception, not a finding.
@@ -56,4 +58,6 @@ a running plan is not gated: its long runs may already be done.
 
 ## Without a goal
 
-The base block starts at the runner's real km instead of 30 and grows by up to 1.5 km per week until 30 km.
+The base block starts at the runner's real km instead of 30 and grows by up to 1.5 km per week until 30 km. Someone who runs
+nothing yet starts at 5 km (convention: two or three short runs). No easy run is longer than the long run or the longest
+run known; with few run days the week gets lighter instead.

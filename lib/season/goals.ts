@@ -120,6 +120,19 @@ export function parseClock(text: string, short = false): number | null {
   return null
 }
 
+// Paces a race over 5 km to a marathon can have, s/km (2:30 to 12:00): faster than any human, slower than walking.
+const RACE_PACE = [150, 720]
+const paceOk = (s: number, km: number) => s / km >= RACE_PACE[0] && s / km <= RACE_PACE[1]
+// A race time as typed for a distance: 'h:mm:ss', or two parts read the way that makes a possible pace ('1:55' for a half
+// is h:mm, '95:00' and '52:30' are mm:ss; both at once cannot happen, they differ by the factor 60). null = neither.
+export function parseTimeFor(text: string, km: number): number | null {
+  const m = text.trim().match(/^(?:(\d{1,2}):)?(\d{1,3}):([0-5]\d)$/)
+  if (!m || (m[1] != null && Number(m[2]) > 59)) return null
+  const [a, b] = [Number(m[2]), Number(m[3])]
+  const read = m[1] != null ? [Number(m[1]) * 3600 + a * 60 + b] : [a * 60 + b, a * 3600 + b * 60]
+  return read.find((s) => paceOk(s, km)) ?? null
+}
+
 export const isShort = (k: GoalKind) => k === '5k' || k === '10k'
 
 // German error, or null when the goal may be saved.
@@ -134,6 +147,8 @@ export function validateGoal(goal: SeasonGoal, others: SeasonGoal[], today: stri
   if (clash) return `Am selben Tag steht schon ${clash.name}.`
   if (goal.kind === 'other' && (goal.distanceKm == null || goal.distanceKm < DIST[0] || goal.distanceKm > DIST[1])) return 'Bitte die Strecke in km angeben (1 bis 250).'
   if (goal.goalS != null && (goal.goalS < GOAL_S[0] || goal.goalS > GOAL_S[1])) return 'Die Zielzeit muss zwischen 0:10:00 und 6:00:00 liegen.'
+  const km = DISTANCE_KM[goal.kind]
+  if (goal.goalS != null && km && !paceOk(goal.goalS, km)) return `Die Zielzeit passt nicht zur Distanz: ${clock(goal.goalS)} für ${KIND_LABEL[goal.kind]} wären ${clock(Math.round(goal.goalS / km))} pro Kilometer.`
   if (goal.goalS != null && goal.kind === 'backyard') return 'Beim Backyard ist das Ziel eine Rundenzahl.'
   if (goal.role != null && (goal.priority !== 'B' || !['test', 'build', 'fun'].includes(goal.role))) return 'Die Rolle gibt es nur für Nebenrennen.'
   if (goal.paceS != null && (!Number.isInteger(goal.paceS) || goal.paceS < 150 || goal.paceS > 480)) return 'Das Testtempo muss zwischen 2:30 und 8:00 /km liegen.'

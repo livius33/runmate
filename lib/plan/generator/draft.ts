@@ -5,14 +5,14 @@ import { addDays, format, parseISO } from 'date-fns'
 import type { Distance, Methodology } from '../methodology/schema'
 import { profileMaxKm, type AthleteProfile } from '../athlete-profile'
 import { KIND_LABEL, type GoalKind, type SeasonGoal } from '@/lib/season/goals'
-import { buildSkeleton, type Skeleton } from './skeleton'
+import { buildSkeleton, earliestRace, type Skeleton } from './skeleton'
 import { availableRunDays, buildDays, type DaysPlan } from './days'
 import { trainingPaces, type GoalFrom, type Paces } from './paces'
 import { estimateGoal } from './goal-estimate'
 import { buildWorkouts, type WorkoutPlan } from './workouts'
 import type { MeasuredInputs } from './inputs'
-import { fitToRunDays, runDaysFit, tooFewDays } from './run-days'
-import { NEEDED, couldReach, longLimitKm, reachesDistance } from './low-volume'
+import { compareFit, fitToRunDays, runDaysFit, tooFewDays } from './run-days'
+import { NEEDED, carriedKm, couldReach, longLimitKm, reachesDistance } from './low-volume'
 import { recoveryAfterRace } from './recovery'
 import type { PlanSession, PlanWeek, RaceInfo } from '../types'
 import type { Weekday } from '../athlete-profile'
@@ -26,6 +26,7 @@ export interface DraftChoice {
   profile: AthleteProfile | null
   measured: MeasuredInputs
   overrides?: DraftOverrides
+  others?: Methodology[]           // every method the runner could pick; checks whether a shorter distance really works
 }
 export type InputField = { value: number | null; measured: number | null; override: boolean }
 export interface Draft {
@@ -52,7 +53,8 @@ export const GOAL_DISTANCE: Partial<Record<GoalKind, Distance>> = { marathon: 'm
 // The draft, or why there is none. The last step is the gate: a plan that does not prepare its distance is refused.
 export function generateDraft(c: DraftChoice): DraftResult {
   const d = buildDraft(c)
-  return d.ok ? tooShort(c, d) ?? d : d
+  if (d.ok) return tooShort(c, d) ?? d
+  return d.fix === 'race' ? tooSoon(c, d) : d
 }
 
 const NEED_TEXT: Record<Distance, string> = { '10k': '10 km', half: 'einen Halbmarathon', marathon: 'einen Marathon' }
@@ -66,13 +68,42 @@ function reached(d: Draft, template: Methodology) {
   return { ...plan, needLong: Math.min(NEEDED[d.distance].longKm, Math.floor(limit)), ok: reachesDistance(d.distance, plan, limit) }
 }
 
+const raceIn = (c: DraftChoice, weeks: number) => format(addDays(parseISO(c.goal.date), 7 * weeks), 'yyyy-MM-dd')
+// The first later date (same weekday) whose plan passes the gate, or null within a year. Every date runmate names was
+// calculated: a date from the method's minimum alone sent runners from one refusal to the next.
+function laterRace(c: DraftChoice): string | null {
+  const works = (w: number) => { const next = buildDraft({ ...c, goal: { ...c.goal, date: raceIn(c, w) } }); return next.ok && reached(next, c.template).ok }
+  // Four-week steps first, then the weeks just before the first hit: a dozen plans instead of forty.
+  let hit = 0
+  for (let w = 4; w <= LATER_WEEKS && !hit; w += 4) if (works(w)) hit = w
+  while (hit > 1 && hit % 4 !== 1 && works(hit - 1)) hit--
+  return hit ? raceIn(c, hit) : null
+}
+
+// Would this runner get a plan for the shorter distance on the same day? Calculated with the method the form picks first.
+function shorterWorks(c: DraftChoice, distance: Distance, all: Methodology[]): boolean {
+  const best = all.filter((t) => t.distances.includes(distance) && t.phases.taper.weeks[distance] && c.goal.date >= earliestRace(t.phases.taper.weeks[distance]!, c.start))
+    .map((t) => ({ t, fit: { ...runDaysFit(t, c.profile), longMinutes: t.week.long_run.max_minutes } })).sort((a, b) => compareFit(a.fit, b.fit))[0]
+  if (!best) return false
+  const d = buildDraft({ ...c, template: best.t, goal: { ...c.goal, kind: distance, goalS: null }, overrides: { ...c.overrides, goalS: null } })
+  return d.ok && reached(d, best.t).ok
+}
+
+// Not even room for build-up and taper.
+function tooSoon(c: DraftChoice, d: Extract<DraftResult, { ok: false }>): Extract<DraftResult, { ok: false }> {
+  const later = laterRace(c)
+  const km = c.overrides?.currentKm ?? c.measured.currentKm
+  return {
+    ok: false, fixes: ['race', 'base'],
+    error: later ? `Bis zu diesem Rennen ist die Zeit zu kurz für Aufbau und Taper. Mit deinen ${de(km)} km pro Woche passt ein Rennen ab dem ${format(parseISO(later), 'd.M.yyyy')}. Wähle ein späteres Rennen oder starte ohne Ziel mit der Grundlage.` : d.error,
+  }
+}
+
 // Why this plan is not enough and what works instead: a later race, a shorter one, or starting without a goal.
 function tooShort(c: DraftChoice, d: Draft): Extract<DraftResult, { ok: false }> | null {
   const got = reached(d, c.template)
   if (got.ok) return null
   const need = NEEDED[d.distance], weeks = d.days.weeks.length
-  const raceIn = (w: number) => format(addDays(parseISO(c.goal.date), 7 * w), 'yyyy-MM-dd')
-  const works = (w: number) => { const next = buildDraft({ ...c, goal: { ...c.goal, date: raceIn(w) } }); return next.ok && reached(next, c.template).ok }
   // The runner's own daily limit can be the reason; more time would not help then.
   const p = c.profile
   if (p && (p.maxKmWeekday != null || p.maxKmWeekend != null)) {
@@ -82,13 +113,9 @@ function tooShort(c: DraftChoice, d: Draft): Extract<DraftResult, { ok: false }>
       error: `Dein Tageslimit im Profil lässt höchstens ${de(got.longKm)} km am Stück und ${de(got.weekKm)} km pro Woche zu. Für ${NEED_TEXT[d.distance]} sind etwa ${got.needLong} km am Stück und ${need.weekKm} km pro Woche nötig. Erhöhe das Limit im Profil oder wähle eine kürzere Distanz.`,
     }
   }
-  // Four-week steps first, then the weeks just before the first hit: a dozen plans instead of forty.
-  let hit = 0
-  for (let w = 4; w <= LATER_WEEKS && !hit; w += 4) if (works(w)) hit = w
-  while (hit > 1 && hit % 4 !== 1 && works(hit - 1)) hit--
-  const later = hit ? raceIn(hit) : null
+  const later = laterRace(c)
   const from = { currentKm: d.inputs.currentKm.value!, longestKm: d.inputs.longest30Km.value ?? 0, weeks }
-  const shorter = (d.distance === 'marathon' ? ['half', '10k'] as const : d.distance === 'half' ? ['10k'] as const : []).filter((x) => couldReach(x, from))
+  const shorter = (d.distance === 'marathon' ? ['half', '10k'] as const : d.distance === 'half' ? ['10k'] as const : []).filter((x) => (c.others ? shorterWorks(c, x, c.others) : couldReach(x, from)))
   const ways = [later ? `ein Rennen ab dem ${format(parseISO(later), 'd.M.yyyy')}` : null, shorter.length ? `bis zu deinem Termin ${shorter.map((x) => (x === 'half' ? 'ein Halbmarathon' : '10 km')).join(' oder ')}` : null].filter(Boolean)
   const guessed = d.inputs.longest30Source === 'estimate' ? ' Bist du zuletzt schon länger gelaufen, trag deinen längsten Lauf im Profil ein.' : ''
   return {
@@ -123,10 +150,13 @@ export function buildDraft(c: DraftChoice): DraftResult {
   const paces = trainingPaces(given)
   // The method follows the run days, not the other way round (week-layout.md 1.4).
   const fitNote = runDaysFit(c.template, c.profile).text
-  const base = { ...given, template: fitToRunDays(c.template, c.profile, paces.paces.long) }
+  const base = { ...given, template: fitToRunDays(c.template, c.profile, paces.paces.long, distance) }
+  // More km than the run days can hold would make single runs absurd (300 km on two days): the plan starts lower.
+  const holds = carriedKm(distance, base.template, availableRunDays(c.profile).length, paces.paces.long)
+  const startKm = Math.min(inputs.currentKm.value, holds)
   const skeleton = buildSkeleton({
-    ...base, start: c.start, currentKm: inputs.currentKm.value, currentKmSource: o.currentKm != null ? 'manual' : c.measured.currentKmSource,
-    provenKm: inputs.provenKm.value, peakKm: inputs.peakKm.value, experience: c.profile?.experience, age: c.profile?.age,
+    ...base, start: c.start, currentKm: startKm, currentKmSource: o.currentKm != null ? 'manual' : c.measured.currentKmSource,
+    provenKm: inputs.provenKm.value == null ? null : Math.min(inputs.provenKm.value, holds), peakKm: inputs.peakKm.value, experience: c.profile?.experience, age: c.profile?.age,
   })
   if (!skeleton.ok) return skeleton
   const days = buildDays(skeleton, { ...base, racePaceS: paces.racePaceS, longPaceS: paces.paces.long, longest30Km: inputs.longest30Km.value ?? 0, longest12mKm: c.measured.longest12mKm })
@@ -134,6 +164,7 @@ export function buildDraft(c: DraftChoice): DraftResult {
   const workouts = buildWorkouts(days, skeleton, base)
   if (!workouts.ok) return workouts
   const warnings = [
+    ...(startKm < inputs.currentKm.value ? [{ step: 'Wochen' as const, text: `Mit ${availableRunDays(c.profile).length} Lauftagen passen höchstens ${de(startKm)} km in die Woche, ohne dass einzelne Läufe zu lang werden. Der Plan beginnt deshalb darunter statt bei ${de(inputs.currentKm.value)} km. Mehr Lauftage heben die Grenze an.` }] : []),
     ...skeleton.warnings.map((text) => ({ step: 'Wochen' as const, text })),
     ...days.warnings.map((text) => ({ step: 'Tage' as const, text })),
     ...workouts.warnings.map((text) => ({ step: 'Einheiten' as const, text })),

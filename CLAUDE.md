@@ -81,6 +81,9 @@ scripts/                 — backfill-run-metrics.mts, check-methodologies.mts, 
   distance, order of the methods); a new template must pass `tests/plan/run-days.test.ts`.
 - Generator changes: judge the finished plan (longest run, biggest week, 5–70 km starts), not that one comes out;
   `tests/plan/low-volume.test.ts` holds the minimum per distance. A plan below it is refused, never shown with a hint.
+- After changes to the onboarding or the generator run `npm run simulate`: 1000 invented runners through the real routes, from
+  the empty account to the plan page (`tests/onboarding/simulation/`; 240 of them run in every `npm test`). It fails on
+  crashes, dead ends, suggestions that do not work and implausible plans. `SIM_SEED` = other people, `SIM_ONLY` = one again.
 - Legal pages are templates: operator details only as `<Ph>…</Ph>` (`[PLATZHALTER: …]`), never invented.
 - Every change on its own branch (`feature/…`, `fix/…`, `chore/…`) with a pull request to `main`.
 

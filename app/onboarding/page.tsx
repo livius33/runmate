@@ -16,15 +16,17 @@ import { HealthCard } from '@/components/settings/HealthCard'
 import { ImportCard } from '@/components/settings/ImportCard'
 import { useEntitlements } from '@/components/billing/Entitlements'
 import { SKIPPABLE, STEP_LABEL, type Step } from '@/lib/onboarding/flow'
-import { HRMAX_AGE, RACE_LABEL, MIN_RUN_DAYS, RUN_DAYS_HINT, TWO_DAYS_NOTE, estimateHrMax, type ProfileInput, type RaceDistance } from '@/lib/onboarding/profile'
+import { HRMAX_AGE, RACE_LABEL, MIN_RUN_DAYS, RUN_DAYS_HINT, TWO_DAYS_NOTE, estimateHrMax, longDayOf, type ProfileInput, type RaceDistance } from '@/lib/onboarding/profile'
 import type { OnboardingView } from '@/lib/onboarding/store'
 import { EXPERIENCE_LABEL, WEEKDAYS, type Experience, type Weekday } from '@/lib/plan/athlete-profile'
 import type { HealthConsentStatus } from '@/lib/legal/consent-text'
 import type { SourcesResponse } from '@/lib/sources/types'
 import type { DraftFix, DraftResult } from '@/lib/plan/generator/draft'
-import { RACE_KINDS, dmy, isRaceKind, methodsFor, raceProblem, type MethodOption, type Problem, type RaceKind } from '@/lib/onboarding/race-plan'
+import { RACE_KINDS, dmy, isRaceKind, methodFor, methodsFor, raceProblem, type MethodOption, type Problem, type RaceKind } from '@/lib/onboarding/race-plan'
 import { RACE_KM, fmtPace } from '@/lib/plan/generator/paces'
-import { clockText, parseClock, type SeasonGoal } from '@/lib/season/goals'
+import { clockText, type SeasonGoal } from '@/lib/season/goals'
+import { BASE_START_KM } from '@/lib/plan/generator/low-volume'
+import { goalTimeS, kmOverrides, profileInput, refusal } from '@/lib/onboarding/forms'
 
 type View = OnboardingView & { notes?: string[] }
 const box = 'w-full rounded-lg border border-border bg-background px-3 py-2 text-sm tabular-nums outline-none focus:border-foreground/60'
@@ -129,9 +131,9 @@ function ConsentStep({ onNext }: { onNext: () => void }) {
 // ─── 2 Profil ─────────────────────────────────────────────────────────────────
 
 const browserTimeZone = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone } catch { return 'Europe/Berlin' } }
-const num = (t: string) => (t.trim() === '' ? null : Number(t.replace(',', '.')))
 
 function ProfileStep({ view, busy, onSave }: { view: View; busy: boolean; onSave: (p: ProfileInput) => void }) {
+  const [error, setError] = useState<string | null>(null)
   const u = view.profile, a = view.athlete
   const [hrMax, setHrMax] = useState(u?.hrMax ? String(u.hrMax) : '')
   const [hrMaxUnknown, setHrMaxUnknown] = useState(false)
@@ -149,17 +151,16 @@ function ProfileStep({ view, busy, onSave }: { view: View; busy: boolean; onSave
   const [experience, setExperience] = useState<Experience | ''>(a?.experience ?? '')
   const [runDays, setRunDays] = useState<Weekday[]>(a?.availableDays ?? [1, 2, 4, 6, 7])
   const [longRunDay, setLongRunDay] = useState<Weekday>(a?.longRunDay ?? 7)
-  const ageN = num(age)
+  const ageN = age.trim() ? Number(age) : null
   const guess = hrMaxUnknown || !hrMax.trim()      // an empty HFmax is estimated from the age as well
   const estimate = hrMaxUnknown && ageN != null && ageN >= HRMAX_AGE[0] && ageN <= HRMAX_AGE[1] ? estimateHrMax(ageN) : null
   const toggle = (d: Weekday) => setRunDays((x) => (x.includes(d) ? x.filter((y) => y !== d) : [...x, d].sort()))
-  const submit = () => onSave({
-    hrMax: hrMaxUnknown ? null : num(hrMax), hrMaxUnknown, age: ageN, hrRest: hrRestUnknown ? null : num(hrRest),
+  const submit = () => {
     // Untouched, the race stored earlier stays; opening this step again must not lose it.
-    race: raceDistance ? { distance: raceDistance, time: raceTime } : storedRace && !raceTouched ? undefined : null,
-    weightKg: num(weight), timezone: timezone.trim() || null, weeklyKm: num(weeklyKm), longestRunKm: num(longest), experience: experience || null,
-    runDays, longRunDay,
-  })
+    const r = profileInput({ hrMax, hrMaxUnknown, age, hrRest, hrRestUnknown, raceDistance, raceTime, keepRace: storedRace && !raceTouched, weight, timezone, weeklyKm, longest, experience, runDays, longRunDay: longDayOf(runDays, longRunDay) })
+    setError(r.ok ? null : r.error)
+    if (r.ok) onSave(r.value)
+  }
   return (
     <Card title="Dein Profil">
       <form className="grid gap-5" onSubmit={(e) => { e.preventDefault(); submit() }}>
@@ -230,7 +231,7 @@ function ProfileStep({ view, busy, onSave }: { view: View; busy: boolean; onSave
             ))}
           </div>
           <label className="grid gap-1 text-sm sm:max-w-xs">Longrun am
-            <select className={box} value={longRunDay} onChange={(e) => setLongRunDay(Number(e.target.value) as Weekday)}>
+            <select className={box} value={longDayOf(runDays, longRunDay)} onChange={(e) => setLongRunDay(Number(e.target.value) as Weekday)}>
               {WEEKDAYS.filter((w) => runDays.includes(w.d)).map((w) => <option key={w.d} value={w.d}>{w.long}</option>)}
             </select>
           </label>
@@ -241,6 +242,7 @@ function ProfileStep({ view, busy, onSave }: { view: View; busy: boolean; onSave
         </fieldset>
         {runDays.length === MIN_RUN_DAYS && <p className="text-xs text-muted-foreground">{TWO_DAYS_NOTE}</p>}
         {runDays.length < MIN_RUN_DAYS && <p className="text-sm text-red-600">{RUN_DAYS_HINT}</p>}
+        {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
         <button type="submit" disabled={busy || runDays.length < MIN_RUN_DAYS} className={cn(primary, 'w-fit')}>Speichern und weiter</button>
       </form>
     </Card>
@@ -333,7 +335,7 @@ function GoalStep(props: GoalProps) {
         <Card title="Grundlage ohne Ziel">
           <p className="text-sm text-muted-foreground">
             Ab {longDate(view.nextMonday)} plant runmate immer vier Wochen voraus: Umfang auf dem Niveau deiner letzten
-            Wochen{view.hasRuns ? '' : ` (bis Läufe da sind: ${view.athlete?.weeklyKm ?? 30} km${view.athlete?.weeklyKm != null ? ' aus deinem Profil' : ' als Annahme'})`}, höchstens 5 % mehr pro Woche.
+            Wochen{view.hasRuns ? '' : ` (bis Läufe da sind: ${Math.max(view.athlete?.weeklyKm ?? 30, BASE_START_KM)} km${view.athlete?.weeklyKm != null ? ' aus deinem Profil' : ' als Annahme'})`}, nur langsam mehr.
             Sobald du ein Rennen anlegst und einen Plan übernimmst, löst er die Grundlage ab.
           </p>
           <button onClick={onBase} disabled={busy} className={cn(primary, 'mt-4')}>Grundlage starten</button>
@@ -364,26 +366,28 @@ function RaceForm({ view, busy, onLive, onBase, onProfile, ctx, saved }: GoalPro
   const start = ctx.defaultStart
   const kinds = RACE_KINDS.filter(([k]) => methodsFor(ctx.templates, k, start, '', features.ownMethod).length > 0 || k === kind)
   const methods = methodsFor(ctx.templates, kind, start, date, features.ownMethod)
-  const method = methods.find((m) => m.id === templateId && m.fits) ?? methods.find((m) => m.fits)
-  const problem = raceProblem({ kind, date, methods, days: ctx.templates[0]?.fit.days ?? 0, tenK: kinds.some(([k]) => k === '10k') })
+  const method = methodFor(methods, templateId)
+  const problem = raceProblem({ kind, date, start, methods, days: ctx.templates[0]?.fit.days ?? 0, tenK: kinds.some(([k]) => k === '10k') })
   const [pickMethod, setPickMethod] = useState(false)
   const askKm = editKm || (!view.hasRuns && view.athlete?.weeklyKm == null)
-  const km = (t: string) => Number(t.replace(',', '.'))
 
   const calculate = useMutation({
     mutationFn: async () => {
-      const goalS = parseClock(goalTime)
-      if (goalTime.trim() && !goalS) throw new Error('Zielzeit: bitte als h:mm oder h:mm:ss eintragen (z. B. 1:55) oder leer lassen.')
-      const goal = { ...(goalId ? { id: goalId } : {}), kind, priority: 'A', name: name.trim(), date, confirmed: saved?.confirmed ?? true, distanceKm: null, goalS, loops: null }
+      const time = goalTimeS(goalTime, kind)
+      if (!time.ok) throw new Error(time.error)
+      const typedKm = askKm ? kmOverrides(currentKm, longestKm) : { ok: true as const, value: {} }
+      if (!typedKm.ok) throw new Error(typedKm.error)
+      const goal = { ...(goalId ? { id: goalId } : {}), kind, priority: 'A', name: name.trim(), date, confirmed: saved?.confirmed ?? true, distanceKm: null, goalS: time.value, loops: null }
       const r = await json<{ goals: SeasonGoal[] }>('/api/season', 'PUT', { goal })
       const stored = r.goals.find((x) => (goalId ? x.id === goalId : x.date === date && x.priority === 'A'))
       if (!stored) throw new Error(FAILED)
       const id = stored.id
       setGoalId(id)
+      // Keep the method: another one could fit first on the date runmate suggests, and the suggestion was made for this one.
+      setTemplateId(method!.id)
       // Leaving this step and coming back must show the race as saved last, not as first loaded.
       qc.setQueryData<DraftsCtx>(['drafts'], (c) => c && { ...c, goals: [stored, ...c.goals.filter((g) => g.id !== id)] })
-      const overrides = askKm ? { ...(currentKm.trim() ? { currentKm: km(currentKm) } : {}), ...(longestKm.trim() ? { longest30Km: km(longestKm) } : {}) } : {}
-      const choice = { goalId: id, templateId: method!.id, start, overrides }
+      const choice = { goalId: id, templateId: method!.id, start, overrides: typedKm.value }
       return { choice, result: await json<DraftResult>('/api/running/drafts', 'POST', choice) }
     },
   })
@@ -397,8 +401,10 @@ function RaceForm({ view, busy, onLive, onBase, onProfile, ctx, saved }: GoalPro
     onSuccess: onLive,
   })
   const change = <T,>(set: (v: T) => void) => (v: T) => { set(v); calculate.reset(); goLive.reset() }
+  // The goal time belonged to the longer race.
+  const switchTo = (k: RaceKind) => { change(setKind)(k); setGoalTime('') }
   const result = calculate.data?.result
-  const failed = result && !result.ok ? { text: result.error, fixes: result.fixes ?? [...(result.fix ? [result.fix] : []), 'base' as const] } : null
+  const failed = refusal(result)
   const error = (calculate.error ?? goLive.error) as Error | null
   const pending = calculate.isPending || goLive.isPending || busy
 
@@ -414,7 +420,7 @@ function RaceForm({ view, busy, onLive, onBase, onProfile, ctx, saved }: GoalPro
             </select>
           </label>
           <label className="grid content-start gap-1 text-sm">Zielzeit (optional)
-            <input className={box} value={goalTime} onChange={(e) => change(setGoalTime)(e.target.value)} placeholder="h:mm oder h:mm:ss" />
+            <input className={box} value={goalTime} onChange={(e) => change(setGoalTime)(e.target.value)} placeholder={kind === '10k' ? 'z. B. 52:30' : kind === 'half' ? 'z. B. 1:55:00' : 'z. B. 4:10:00'} />
             <span className="text-xs text-muted-foreground">Leer: runmate schätzt sie aus deinen Läufen und deinem Profil.</span>
           </label>
           {method && !problem && !pickMethod && (
@@ -456,8 +462,8 @@ function RaceForm({ view, busy, onLive, onBase, onProfile, ctx, saved }: GoalPro
           {!problem && <button type="submit" className={cn(result?.ok ? secondary : primary, 'w-fit')}>{calculate.isPending ? 'Rechnet…' : result?.ok ? 'Neu berechnen' : 'Plan berechnen'}</button>}
         </fieldset>
       </form>
-      {problem ? <ProblemNote problem={problem} fix={{ onBase, onProfile, onTenK: () => change(setKind)('10k'), onHalf: () => change(setKind)('half'), onKm: () => setEditKm(true) }} busy={pending} />
-        : failed && <ProblemNote problem={failed} fix={{ onBase, onProfile, onTenK: () => change(setKind)('10k'), onHalf: () => change(setKind)('half'), onKm: () => { setEditKm(true); calculate.reset() } }} busy={pending} />}
+      {problem ? <ProblemNote problem={problem} fix={{ onBase, onProfile, onTenK: () => switchTo('10k'), onHalf: () => switchTo('half'), onKm: () => setEditKm(true) }} busy={pending} />
+        : failed && <ProblemNote problem={failed} fix={{ onBase, onProfile, onTenK: () => switchTo('10k'), onHalf: () => switchTo('half'), onKm: () => { setEditKm(true); calculate.reset() } }} busy={pending} />}
       {result?.ok && <DraftPreview draft={result} />}
       {result?.ok && <button onClick={() => goLive.mutate()} disabled={pending} className={cn(primary, 'mt-4')}>{goLive.isPending ? 'Übernimmt…' : 'Plan übernehmen'}</button>}
       {error && <p className="mt-3 text-sm text-red-600">{error.message}</p>}
