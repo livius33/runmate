@@ -6,6 +6,7 @@ import type { Distance, Methodology } from '../methodology/schema'
 import { SAFETY } from '../methodology/safety'
 import type { AthleteProfile } from '../athlete-profile'
 import { availableRunDays } from './days'
+import { longLimitKm } from './low-volume'
 
 export const RUN_DAY_RULES = {
   longShare: { 2: 0.4, 3: 0.4, 4: 0.33, 5: 0.3 } as Record<number, number>,   // smallest long-run share per number of run days
@@ -53,15 +54,16 @@ export function runDaysFit(t: Methodology, profile: AthleteProfile | null): RunD
 }
 
 // The template as this runner's days need it. `longPaceS` (s/km) turns the long run's time limit into km.
-export function fitToRunDays(t: Methodology, profile: AthleteProfile | null, longPaceS: number): Methodology {
+export function fitToRunDays(t: Methodology, profile: AthleteProfile | null, longPaceS: number, distance: Distance): Methodology {
   const days = availableRunDays(profile).length
   if (days >= t.week.runs || days < 2) return t
   const long = { ...t.week.long_run }
   const few = t.week.few_runs
   if (few && days <= few.up_to) long.max_km = Math.max(long.max_km, few.long_run_max_km)
   long.share = Math.max(long.share, RUN_DAY_RULES.longShare[days] ?? 0)
-  // The most km a week can hold while the long run keeps its limits and its share.
-  const carried = Math.floor(Math.min(long.max_km, (long.max_minutes * 60) / longPaceS, SAFETY.longRunKmMax) / long.share)
+  // The most km a week can hold while the long run keeps its limits and its share. The limit is the runner's own
+  // (longLimitKm): the book's 110 minutes held a slow runner at 25 km a week for a whole half-marathon plan.
+  const carried = Math.floor(Math.min(longLimitKm(distance, long, longPaceS), SAFETY.longRunKmMax) / long.share)
   const workouts = { ...t.workouts }
   if (days <= RUN_DAY_RULES.noMediumLongUpTo) {
     for (const p of PHASES) if (workouts[p].some((w) => SLOTS.includes(w.kind))) workouts[p] = workouts[p].filter((w) => w.kind !== 'medium_long')

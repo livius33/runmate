@@ -35,7 +35,9 @@ export function checkDays(plan: DaysPlan, sk: Skeleton, input: DaysInput): strin
   if (!race || race.date !== input.raceDate) out.push('Kein Renntag am Renndatum')
   else if (race.km !== R.raceKm[input.distance] || !race.anchor) out.push(`Renntag: ${race.km} km, anchor ${race.anchor}`)
 
-  const least = (date: string) => minRunKm(sk.weeks.find((w) => date >= w.start && date <= ymd(addDays(parseISO(w.start), 6)))?.km ?? 99)
+  // The shortest run follows the week as planned: a week lowered to what the runner reached may hold shorter runs.
+  const inWeek = (w: { start: string }, date: string) => date >= w.start && date <= ymd(addDays(parseISO(w.start), 6))
+  const least = (date: string) => Math.min(...[sk.weeks, plan.weeks].map((ws) => minRunKm(ws.find((w) => inWeek(w, date))?.km ?? 99)))
   // Per day: available days, rest day, profile cap, minimum run.
   for (const s of days) {
     if (s.type === 'race') continue

@@ -127,7 +127,8 @@ function generate(ctx: Ctx, c: DraftChoiceIn, today: string): DraftResult {
   const template = tuned.template
   const distance = GOAL_DISTANCE[goal.kind]
   const measured = measureInputs({ runs: ctx.runs, plan: ctx.plan, weeks: allWeeks(), today, start: c.start, distance: distance ?? 'half', profile: ctx.profile })
-  return generateDraft({ goal, template, start: monday(c.start), profile: ctx.profile, measured, overrides: c.overrides })
+  const others = ctx.templates.flatMap((t) => { const r = resolveTemplate(ctx, t.id); return r.ok ? [r.template] : [] })
+  return generateDraft({ goal, template, start: monday(c.start), profile: ctx.profile, measured, overrides: c.overrides, others })
 }
 
 const FIELD_LABEL: Record<keyof DraftOverrides, string> = {

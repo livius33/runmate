@@ -2,6 +2,7 @@
 
 // "Nächster Plan" (07-14): where the next plan is created. The Plan page shows it when the running block ends within six
 // weeks and nothing follows; the Saison cards show the same status and button per race.
+import { NO_BLOCK } from '@/lib/plan/blocks'
 import Link from 'next/link'
 import { differenceInCalendarDays, format, parseISO } from 'date-fns'
 import { de } from 'date-fns/locale'
@@ -53,7 +54,8 @@ export function NextPlanCard({ today }: { today: string }) {
       <div className="min-w-0">
         <h2 className="text-[15px] font-semibold tracking-tight">Nächster Plan</h2>
         <p className="mt-0.5 text-sm text-muted-foreground">
-          Dein {data.activeName}-Block endet am {format(parseISO(data.activeEnd), 'd.M.', { locale: de })} ({left === 0 ? 'heute' : `in ${left} Tagen`}).
+          {data.activeName === NO_BLOCK.race.shortName ? 'Gerade läuft deine Grundlage ohne Ziel.'
+            : `Dein Plan für ${data.activeName} endet am ${format(parseISO(data.activeEnd), 'd.M.', { locale: de })} (${left === 0 ? 'heute' : left === 1 ? 'morgen' : `in ${left} Tagen`}).`}{' '}
           Danach: <span className="font-medium text-foreground">{next.name}</span> am {longDate(next.date)}.
         </p>
       </div>

@@ -10,7 +10,7 @@ import type { AthleteProfile, Weekday } from '../athlete-profile'
 import type { PlanSession, PlanWeek } from '../types'
 import type { Skeleton } from './skeleton'
 import { isNovice } from '../novice'
-import { LONG_SHARE, LOW, longLimitKm, minRunKm } from './low-volume'
+import { LONG_SHARE, LOW, longLimitKm, longestOtherKm, minRunKm, nextLoadKm } from './low-volume'
 
 export interface DaysInput {
   template: Methodology
@@ -150,11 +150,23 @@ export function buildDays(sk: Skeleton, input: DaysInput): DaysResult {
   let capped = false
   // No run longer than the long run (week-layout.md 1.3): weeks this bound alone keeps below their target.
   let byLong = false
+  // No single run past the method's long run or 90 minutes, whatever the runner did once (a stated 150-km run).
+  const maxLong = longLimitKm(input.distance, t.week.long_run, longPace)
+  const maxRun = Math.max(maxLong, longestOtherKm(maxLong, longPace))
+  // Weeks that stay below the skeleton (few days, short long runs) are where the runner really is: the next load week
+  // grows from there, and the taper shrinks from the peak reached.
+  let reachedKm = sk.baseKm
+  let peakKm = 0
+  const TAPER_FROM_REACHED = 0.9
+  const slower: number[] = []                     // weeks lowered for that reason
   const cutByLong: { kw: number; km: number; target: number }[] = []
   for (let i = 0; i < sk.weeks.length; i++) {
     capped = false
     byLong = false
-    const w = sk.weeks[i]
+    const planned = sk.weeks[i]
+    const w = planned.kind === 'load' ? { ...planned, km: Math.min(planned.km, Math.max(floorKm(nextLoadKm(reachedKm, Math.min(t.volume.ramp_max, SAFETY.rampMax), input.distance)), floorKm(sk.baseKm))) }
+      : planned.kind === 'taper' && peakKm > 0 && peakKm < TAPER_FROM_REACHED * sk.peakKm ? { ...planned, km: Math.min(planned.km, floorKm((planned.km * peakKm) / sk.peakKm)) } : planned
+    if (w.km < planned.km) slower.push(w.kw)
     const date = (wd: number) => plus(w.start, wd - 1)
     const role: Role[] = Array(8).fill('rest')
     const km: number[] = Array(8).fill(0)
@@ -164,7 +176,7 @@ export function buildDays(sk: Skeleton, input: DaysInput): DaysResult {
     } else {
       nearRace = new Set([1, 2, 3, 4, 5, 6, 7].filter((d) => date(d) < input.raceDate && date(d) > plus(input.raceDate, -7)))
       const longNear = nearRace.has(longDay)
-      const L = longNear ? 0 : longs[i]!
+      const L = longNear ? 0 : w.km < planned.km ? Math.min(longs[i]!, Math.max(floorKm(0.6 * w.km), minRunKm(w.km))) : longs[i]!
       const longHard = L >= SAFETY.longRunMinKmForHard
       let runs = Math.min(t.week.runs, A.length)
       if (novice) runs = Math.min(runs, R.noviceRuns)
@@ -204,12 +216,13 @@ export function buildDays(sk: Skeleton, input: DaysInput): DaysResult {
       }
       if (g === 1) for (let d = 1; d < 7; d++) if (role[d] === 'key' && role[d + 1] === 'easy') role[d + 1] = 'recovery'
       if (!longNear) km[longDay] = L
-      fillWeek(w.km, L, role, km, floorKm(Math.max(L, longest30s[i], minRunKm(w.km))))
+      fillWeek(w.km, L, role, km, floorKm(Math.max(L, Math.min(longest30s[i], maxRun), minRunKm(w.km))))
       prevHard = hard
       nearRace = new Set()
     }
     // Profile caps on the other days; whatever does not fit lowers the week.
     const total = km.reduce((a, b) => a + b, 0)
+    if (w.kind === 'load') { reachedKm = Math.max(sk.baseKm, total); peakKm = Math.max(peakKm, total) }
     if (byLong && !capped && total < w.km - 1e-9) cutByLong.push({ kw: w.kw, km: total, target: w.km })
     if (total < w.km - 1e-9 && (capped || !byLong)) warnings.push(i === raceIdx
       ? `KW ${w.kw}: Rennwoche ${num(total)} statt ${num(w.km)} km (lockere Tage höchstens ${R.raceWeek.easyMax} km).`
@@ -236,6 +249,7 @@ export function buildDays(sk: Skeleton, input: DaysInput): DaysResult {
     const way = more && limit ? ' Mehr Lauftage oder ein höheres Tageslimit am Longrun-Tag heben sie an.' : more ? ' Mehr Lauftage heben sie an.' : limit ? ' Ein höheres Tageslimit am Longrun-Tag hebt sie an.' : ''
     warnings.push(`${A.length <= R.fewDays.upTo ? 'Die anderen Läufe bleiben kürzer als der Longrun' : 'Kein Lauf ist länger als der Longrun'} – ${n === 1 ? 'eine Woche bleibt' : `${n} Wochen bleiben`} deshalb unter dem Ziel (${n === 1 ? '' : 'am stärksten '}KW ${worst.kw}: ${num(worst.km)} statt ${num(worst.target)} km).${way}`)
   }
+  if (slower.length) warnings.push(`Mit deinen Lauftagen wächst der Umfang langsamer als von der Methode vorgesehen; runmate steigert immer von der Woche aus, die du wirklich erreichst (KW ${slower.join(', KW ')}).`)
   if (dropped.length) warnings.push(`Nicht alle Schlüsseleinheiten passen in die Woche (Abstand ${g} Tage): KW ${dropped.join(', ')}.`)
   return { ok: true, sessions, weeks, warnings }
 

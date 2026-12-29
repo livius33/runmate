@@ -47,11 +47,13 @@ export const EXPERIENCE_LABEL: Record<Experience, { label: string; description: 
 export const THRESHOLD_FROM_RACE_S = (d: number) => (d > 30 ? -15 : d > 15 ? 8 : 15)
 
 // The longest run to start from while no run is known (research long-run.md 2.3): the runner's own answer, else the mean
-// run of the stated week (a lower bound: one run of the week was at least that long), else nothing.
+// run of the stated week (a lower bound: one run of the week was at least that long), else nothing. Few km are not spread
+// over every day somebody could run: 16 km a week on seven free days are about four runs of 4 km, not seven of 2.3.
+const USUAL_RUN_KM = 5
 export function statedLongestKm(p: Pick<AthleteProfile, 'longestRunKm' | 'weeklyKm' | 'availableDays'> | null | undefined): { km: number; source: 'profile' | 'estimate' } | null {
   if (!p) return null
   if (p.longestRunKm != null && p.longestRunKm > 0) return { km: p.longestRunKm, source: 'profile' }
-  const days = p.availableDays.length
+  const days = Math.min(p.availableDays.length, Math.ceil((p.weeklyKm ?? 0) / USUAL_RUN_KM))
   if (p.weeklyKm != null && p.weeklyKm > 0 && days > 0) return { km: Math.round((p.weeklyKm / days) * 10) / 10, source: 'estimate' }
   return null
 }
@@ -72,7 +74,7 @@ export const dayAvailable = (p: AthleteProfile | null, date: string) => !p || p.
 // Allowed range per number field; the onboarding and validProfile share it.
 export const RANGES = {
   age: [10, 100], weightKg: [30, 200], heightCm: [120, 230], weeklyKm: [0, 300], longestRunKm: [1, 60],
-  maxKmWeekday: [1, 60], maxKmWeekend: [1, 60], thresholdPaceS: [150, 600], fiveKS: [600, 3600],
+  maxKmWeekday: [1, 60], maxKmWeekend: [1, 60], thresholdPaceS: [150, 750], fiveKS: [600, 3600],
 } as const satisfies Partial<Record<keyof AthleteProfile, readonly [number, number]>>
 export type RangedField = keyof typeof RANGES
 

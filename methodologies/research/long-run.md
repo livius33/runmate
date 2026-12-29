@@ -159,13 +159,15 @@ measured = longest run of the 30 days before the start (runs, and planned runs f
 if measured > 0:                      longest30 = measured            // a measured value always wins
 else if the account has any run:      longest30 = 0                   // a measured break: start carefully (2.2)
 else if profile.longestRunKm != null: longest30 = profile.longestRunKm    // the runner's own answer (onboarding)
-else if weeklyKm and run days known:  longest30 = weeklyKm / run days     // lower bound, see below
+else if weeklyKm and run days known:  longest30 = weeklyKm / min(run days, weeklyKm / 5 rounded up)     // lower bound, see below
 else:                                 longest30 = 0                   // nothing known: start at the shortest run
 ```
 
 - **Asked once**: "Längster Lauf der letzten 4 Wochen" in the onboarding profile, optional, at most the weekly km.
 - **Lower bound without an answer**: whoever runs 30 km on five days has run at least 6 km in one of them (the mean
   run). It never overstates the longest run as long as the weekly km are right, so it needs no evidence of its own.
+  Since 2026-12-29 few km are not spread over every free day: 16 km a week on seven days count as four runs of 4 km, not
+  seven of 2.3 (convention: a usual run has about 5 km); the first week had come out far below what the runner does today.
 - **Goal block**: the value is the draft's input "Längster Lauf (30 Tage vor dem Start)", shown and editable before the
   plan goes live, like every other input. **Base block**: used for a base that follows no goal block, while the
   account has no run (between-blocks.md takes the weekly km from the profile for the same base). Its own limits

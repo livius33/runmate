@@ -26,19 +26,22 @@ export function methodsFor(all: MethodOption[], kind: RaceKind, start: string, d
   })
 }
 
+// The method to calculate with: the picked one, else the best that fits the date, else the best one (the generator then says
+// from which date on it works).
+export const methodFor = (methods: MethodFit[], picked: string): MethodFit | undefined =>
+  methods.find((m) => m.id === picked && m.fits) ?? methods.find((m) => m.fits) ?? methods[0]
+
 export interface Problem { text: string; fixes: DraftFix[] }
 export const dmy = (d: string) => format(parseISO(d), 'd.M.yyyy')
 
 // What makes a plan for this race impossible before anything is sent; null = go ahead.
 // `days`: the runner's run days; `tenK`: a 10-km plan is open to this account.
-export function raceProblem(i: { kind: RaceKind; date: string; methods: MethodFit[]; days: number; tenK: boolean }): Problem | null {
+export function raceProblem(i: { kind: RaceKind; date: string; start: string; methods: MethodFit[]; days: number; tenK: boolean }): Problem | null {
   const label = RACE_KINDS.find(([k]) => k === i.kind)![1]
   if (!i.methods.length) return { text: `Für ${label} gibt es in deinem Zugang noch keine Trainingsmethode. Wähle eine andere Distanz oder starte ohne Ziel.`, fixes: ['race', 'base'] }
   const few = tooFewDays(i.kind, i.days)
   if (few) return { text: few, fixes: ['runDays', ...(i.tenK && i.kind !== '10k' ? ['distance' as const] : []), 'base'] }
-  if (i.date && !i.methods.some((m) => m.fits)) {
-    const from = i.methods.map((m) => m.from).sort()[0]
-    return { text: `Bis zu diesem Rennen ist die Zeit zu kurz für einen Plan: Aufbau und Taper brauchen einen Renntermin ab dem ${dmy(from)}. Wähle ein späteres Rennen oder starte mit der Grundlage.`, fixes: ['race', 'base'] }
-  }
+  // Too close is answered by the generator: it knows a date that works for this runner, not only for the method.
+  if (i.date && i.date < i.start) return { text: `Das Rennen liegt vor dem ersten Trainingstag (${dmy(i.start)}). Wähle ein späteres Rennen oder starte mit der Grundlage.`, fixes: ['race', 'base'] }
   return null
 }

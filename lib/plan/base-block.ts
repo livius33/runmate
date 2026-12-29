@@ -8,7 +8,7 @@ import type { PlanSession, PlanWeek, TrainingBlock } from './types'
 import { formatNotes } from './structure'
 import { fmtKm, paceToS } from './format'
 import { longShare } from './generator/days'
-import { LOW, minRunKm } from './generator/low-volume'
+import { BASE_START_KM, LOW, minRunKm } from './generator/low-volume'
 import { ACWR_PERSIST_DAYS, DEFAULT_PACES, DEFAULT_RULES, DEFAULT_STOP_RULES } from './rules'
 import { NO_BLOCK } from './blocks'
 import { kbDaysOf, placeStrength } from './strength'
@@ -86,7 +86,7 @@ export function baseWeekKm(gap: { start: string; end: string }, runs: BaseRun[],
   let proven = 0
   for (let w = 4; w <= BASE.provenWeeks; w++) proven = Math.max(proven, kmIn(runs, day(gap.start, -7 * w), day(gap.start, -7 * (w - 4) - 1)) / 4)
   const first = runs.reduce<string | null>((m, r) => (r.date < gap.start && (m == null || r.date < m) ? r.date : m), null)
-  const stated = first == null || first > day(gap.start, -22) ? fallbackKm ?? 0 : 0
+  const stated = (first == null || first > day(gap.start, -22)) && fallbackKm != null ? Math.max(fallbackKm, BASE_START_KM) : 0
   if (first != null) proven = Math.max(proven, stated)      // no run at all: no proven level, no cap from it
   const cap = Math.max(BASE.minKm, Math.min(proven || Infinity, capKm ?? Infinity))
   // Someone who runs 5 km a week starts at 5, not at 30, and grows in km steps (low-volume.md). Nothing known: 30.
@@ -138,7 +138,9 @@ function baseWeek(start: string, km: number, cutback: boolean, i: { runs: BaseRu
     const drop = [...easyDays].reverse().find((d) => d !== qDay) ?? easyDays[easyDays.length - 1]
     easyDays = easyDays.filter((d) => d !== drop)
   }
-  const each = half(rest() / Math.max(1, easyDays.length))
+  // With few run days the rest of the week would land on one run (46 km on two days: 34 km at once): no easy run is longer
+  // than the long run or the longest run known; the week gets lighter instead.
+  const each = half(Math.min(rest() / Math.max(1, easyDays.length), longest30 > 0 ? Math.max(long, least, Math.min(longest30, BASE.longMaxKm)) : BASE.longMaxKm))
   const sessions: PlanSession[] = []
   for (let wd = 1; wd <= 7; wd++) {
     const date = day(start, wd - 1)

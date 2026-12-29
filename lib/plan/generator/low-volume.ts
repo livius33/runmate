@@ -25,6 +25,9 @@ export const LONG_SHARE: Record<Distance, { max: number; lowKm: number; fullKm: 
   marathon: { max: SAFETY.longRunShareLow, lowKm: 56, fullKm: 96 },
 }
 
+// Someone who runs nothing yet, or next to nothing, starts without a goal at this many km a week: two or three short runs.
+export const BASE_START_KM = 5
+
 // Shortest run in a week of this volume.
 export const minRunKm = (weekKm: number) => (weekKm < 15 ? 2 : weekKm < 25 ? 3 : 5)
 
@@ -48,10 +51,17 @@ export const NEEDED: Record<Distance, { longKm: number; weekKm: number }> = {
 }
 // Longest run a method allows this runner. Its time limit is a rule for faster runners: at 8 min/km, 150 minutes are 18 km,
 // too little for a marathon. Up to the km the distance needs, a slow runner may therefore run for `LONG_MINUTES`.
-const LONG_MINUTES: Record<Distance, number> = { '10k': 75, half: 120, marathon: 195 }
+const LONG_MINUTES: Record<Distance, number> = { '10k': 75, half: 165, marathon: 195 }
 export function longLimitKm(distance: Distance, rule: { max_km: number; max_minutes: number }, paceS: number): number {
   const inTime = (min: number) => (min * 60) / paceS
   return Math.min(rule.max_km, Math.max(inTime(rule.max_minutes), Math.min(NEEDED[distance].longKm, inTime(LONG_MINUTES[distance]))))
+}
+// Most km a week can hold on these run days: the long run at its limit, every other run at most 80 % of it or 90 minutes.
+const OTHER_RUN = { share: 0.8, minutes: 90 }
+export const longestOtherKm = (longKm: number, paceS: number) => Math.max(longKm * OTHER_RUN.share, (OTHER_RUN.minutes * 60) / paceS)
+export function carriedKm(distance: Distance, t: { week: { long_run: { max_km: number; max_minutes: number } } }, days: number, paceS: number): number {
+  const long = longLimitKm(distance, t.week.long_run, paceS)
+  return Math.floor(long + (days - 1) * longestOtherKm(long, paceS))
 }
 // `limitKm`: longLimitKm of this runner; reaching it counts.
 export function reachesDistance(distance: Distance, plan: { longKm: number; weekKm: number }, limitKm = Infinity): boolean {

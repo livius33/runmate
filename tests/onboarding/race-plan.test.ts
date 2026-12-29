@@ -4,7 +4,7 @@ import fc from 'fast-check'
 import { addDays, format, parseISO } from 'date-fns'
 import { apply, currentStep, newState, stepsFor, type OnboardingState } from '@/lib/onboarding/flow'
 import { buildProfiles, type ProfileInput } from '@/lib/onboarding/profile'
-import { RACE_KINDS, methodsFor, raceProblem, type MethodOption, type RaceKind } from '@/lib/onboarding/race-plan'
+import { RACE_KINDS, methodFor, methodsFor, raceProblem, type MethodOption, type RaceKind } from '@/lib/onboarding/race-plan'
 import { listMethodologies, listOwnBases } from '@/lib/plan/methodology/load'
 import { generateDraft } from '@/lib/plan/generator/draft'
 import { runDaysFit } from '@/lib/plan/generator/run-days'
@@ -40,22 +40,25 @@ describe('Ziel-Schritt ohne Sackgasse', () => {
   })
 
   it('keine Methode oder zu kurz: Grund, frühester Termin und ein Ausweg', () => {
-    expect(raceProblem({ days: 4, tenK: false, kind: '10k', date: '2027-04-04', methods: methodsFor(ALL, '10k', START, '2027-04-04', false) })).toMatchObject({ fixes: ['race', 'base'], text: expect.stringContaining('noch keine Trainingsmethode') })
+    expect(raceProblem({ start: START, days: 4, tenK: false, kind: '10k', date: '2027-04-04', methods: methodsFor(ALL, '10k', START, '2027-04-04', false) })).toMatchObject({ fixes: ['race', 'base'], text: expect.stringContaining('noch keine Trainingsmethode') })
     const soon = methodsFor(ALL, 'marathon', START, '2026-12-06', true)
-    const p = raceProblem({ days: 4, tenK: true, kind: 'marathon', date: '2026-12-06', methods: soon })
-    expect(p).toMatchObject({ fixes: ['race', 'base'], text: expect.stringMatching(/ab dem \d+\.\d+\.\d{4}/) })
+    const p = raceProblem({ start: START, days: 4, tenK: true, kind: 'marathon', date: '2026-12-06', methods: soon })
+    expect(p).toBeNull()                              // the generator answers, with a date that works for this runner
+    expect(soon.some((m) => m.fits)).toBe(false)
+    expect(methodFor(soon, '')).toBe(soon[0])
+    expect(raceProblem({ start: START, days: 4, tenK: true, kind: 'marathon', date: '2026-11-01', methods: soon })).toMatchObject({ fixes: ['race', 'base'], text: expect.stringContaining('vor dem ersten Trainingstag') })
     const from = soon.map((m) => m.from).sort()[0]
-    expect(raceProblem({ days: 4, tenK: true, kind: 'marathon', date: from, methods: methodsFor(ALL, 'marathon', START, from, true) })).toBeNull()
+    expect(raceProblem({ start: START, days: 4, tenK: true, kind: 'marathon', date: from, methods: methodsFor(ALL, 'marathon', START, from, true) })).toBeNull()
   })
 
   it('zwei Lauftage: 10 km geht, Halbmarathon und Marathon nennen Grund und Auswege', () => {
     const p = buildProfiles({ ...PROFILE, runDays: [3, 7] })
     const methods = (k: RaceKind) => methodsFor(all(p.ok ? p.athlete : null), k, START, '2027-04-04', true)
     for (const kind of ['half', 'marathon'] as const) {
-      expect(raceProblem({ kind, date: '2027-04-04', methods: methods(kind), days: 2, tenK: true })).toMatchObject({ fixes: ['runDays', 'distance', 'base'], text: expect.stringContaining('mindestens 3 Lauftage') })
-      expect(raceProblem({ kind, date: '2027-04-04', methods: methods(kind), days: 3, tenK: true })).toBeNull()
+      expect(raceProblem({ start: START, kind, date: '2027-04-04', methods: methods(kind), days: 2, tenK: true })).toMatchObject({ fixes: ['runDays', 'distance', 'base'], text: expect.stringContaining('mindestens 3 Lauftage') })
+      expect(raceProblem({ start: START, kind, date: '2027-04-04', methods: methods(kind), days: 3, tenK: true })).toBeNull()
     }
-    expect(raceProblem({ kind: '10k', date: '2027-04-04', methods: methods('10k'), days: 2, tenK: true })).toBeNull()
+    expect(raceProblem({ start: START, kind: '10k', date: '2027-04-04', methods: methods('10k'), days: 2, tenK: true })).toBeNull()
   })
 
   it('beliebige Eingaben: ein Plan – oder ein Grund mit Lösung', () => {
@@ -66,10 +69,10 @@ describe('Ziel-Schritt ohne Sackgasse', () => {
         const built = buildProfiles({ ...PROFILE, runDays, longRunDay, weeklyKm })
         if (!built.ok) { expect(built.error).toMatch(/Bitte|bitte/); return }
         const methods = methodsFor(all(built.athlete), kind, START, date, true)
-        const problem = raceProblem({ kind, date, methods, days: runDays.length, tenK: true })
+        const problem = raceProblem({ start: START, kind, date, methods, days: runDays.length, tenK: true })
         if (problem) { expect(problem.fixes).toContain('base'); expect(problem.text.length).toBeGreaterThan(40); return }
         const fits = methods.filter((m) => m.fits)
-        const template = params(fits[pick % fits.length].id)
+        const template = params((fits.length ? fits[pick % fits.length] : methodFor(methods, '')!).id)
         const measured = measureInputs({ runs: [], plan: [], weeks: [], today: TODAY, start: START, distance: kind, profile: built.athlete })
         const d = generateDraft({ goal: { id: 'g', kind, priority: 'A', name: 'Lauf', date, confirmed: true, distanceKm: null, goalS, loops: null }, template, start: START, profile: built.athlete, measured })
         if (!d.ok && d.fixes) { expect(d.fixes).toContain('base'); expect(d.error.length).toBeGreaterThan(40) }   // too little for the distance

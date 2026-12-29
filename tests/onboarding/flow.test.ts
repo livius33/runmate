@@ -3,7 +3,8 @@
 import { describe, expect, it } from 'vitest'
 import fc from 'fast-check'
 import { ALL_STEPS, SKIPPABLE, allSettled, apply, currentStep, newState, stepsFor, storedState, type OnboardingEvent, type OnboardingState, type Step } from '@/lib/onboarding/flow'
-import { HRMAX_ESTIMATE_NOTE, buildProfiles, estimateHrMax, parseRaceTime, type ProfileInput } from '@/lib/onboarding/profile'
+import { HRMAX_ESTIMATE_NOTE, buildProfiles, estimateHrMax, type ProfileInput } from '@/lib/onboarding/profile'
+import { parseTimeFor } from '@/lib/season/goals'
 import { validProfile } from '@/lib/plan/athlete-profile'
 
 const AT = '2026-11-02T10:00:00.000Z'
@@ -119,8 +120,12 @@ describe('Profil (AC-4)', () => {
     const mar = buildProfiles({ ...INPUT, race: { distance: 'marathon', time: '3:30:00' } })
     expect(mar.ok && [mar.user.pbTime, mar.user.pbRace]).toEqual(['3:30:00', 'Marathon'])
     expect(buildProfiles({ ...INPUT, race: { distance: 'half', time: '0:30:00' } })).toMatchObject({ ok: false })
-    expect(parseRaceTime('1:45')).toBe(105)          // mm:ss
-    expect(parseRaceTime('abc')).toBeNull()
+    // Two parts are read the way that makes a possible pace; neither or both odd: no time.
+    expect(parseTimeFor('1:45', 21.0975)).toBe(6300)
+    expect(parseTimeFor('105:00', 21.0975)).toBe(6300)
+    expect(parseTimeFor('52:30', 10)).toBe(3150)
+    expect(parseTimeFor('0:52:30', 10)).toBe(3150)
+    for (const t of ['abc', '1', '3:5', '0:10', '1:75:00', '25:00:00']) expect(parseTimeFor(t, 10), t).toBeNull()
   })
 
   it('Trainingsprofil gültig: Longrun-Tag unter den Lauftagen, Qualitätstage nicht nach dem Longrun, nie nebeneinander', () => {
