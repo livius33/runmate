@@ -5,7 +5,6 @@ import type { RunMetrics, RunType } from '@/lib/analytics/run-metrics'
 import { raceOf } from '@/lib/plan/blocks'
 import { type PlanSession } from '@/lib/plan/types'
 import { fmtPace, paceToS } from '@/lib/plan/format'
-import { athlete } from '@/lib/athlete'
 import { dayLabel } from '@/lib/plan/effective'
 import { checkPace, type PaceRun } from '@/lib/plan/pace-check'
 

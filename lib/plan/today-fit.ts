@@ -5,7 +5,7 @@ import { easyHrCap } from '@/lib/analytics/hr'
 import { blockPaces } from './blocks'
 import { isHard, type Overrides } from './effective'
 import { fmtKm, fmtPace, paceToS } from './format'
-import { blockKm, fitSession, formatNotes, sessionStructure, totalKm, type Structure } from './structure'
+import { fitSession, formatNotes, sessionStructure, totalKm, type Structure } from './structure'
 import type { PlanSession } from './types'
 
 export type Body = 'ok' | 'heavy' | 'pain' | 'sick'
@@ -182,9 +182,3 @@ export function fitToday(planned: PlanSession, check: TodayCheck): TodayFit {
 // The preview saved as a manual edit of the day.
 export const applyFit = (overrides: Overrides, date: string, fit: TodayFit): Overrides =>
   fit.changed ? { ...overrides, [date]: { ...fit.session, date } } : overrides
-
-// What the block looks like in one line, for the preview ("2 + 5 + 1 km").
-export const blockLine = (s: PlanSession) => {
-  const st = sessionStructure(s)
-  return st ? `${fmtKm(st.warmKm)} km ein, ${st.reps > 1 ? `${st.reps} × ` : ''}${fmtKm(st.repKm)} km @ ${st.pace}, ${fmtKm(st.coolKm)} km aus (${fmtKm(blockKm(st))} km Block)` : null
-}

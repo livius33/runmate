@@ -4,7 +4,6 @@
 // lib/analytics/progress.ts; here is only drawing and the hover readout.
 import { useState } from 'react'
 import { format, parseISO } from 'date-fns'
-import { de } from 'date-fns/locale'
 import type { BlockProgress, ProgressWeek, QualityPoint } from '@/lib/analytics/progress'
 import { hrZones } from '@/lib/analytics/hr'
 import { fmtNum, fmtPace } from '@/components/runs/format'

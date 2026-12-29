@@ -1,9 +1,9 @@
 // Generator step 1 (07-02): week skeleton from a methodology template. Porto reproduction, peak cases, load cycles,
 // template fields and safety limits. Rules: methodologies/research/{peak-and-recovery,load-cycles,phases-and-taper}.md.
 import { describe, expect, it } from 'vitest'
-import { PLAN_START, RACE, SESSIONS } from '@/examples/porto-2026/plan'
+import { RACE } from '@/examples/porto-2026/plan'
 import { listMethodologies, parseMethodology } from '@/lib/plan/methodology/load'
-import { describePlan, type PlanLike } from '@/lib/plan/methodology/describe'
+import { describePlan } from '@/lib/plan/methodology/describe'
 import { compareToTemplate } from '@/lib/plan/methodology/compare'
 import { checkSafety, SAFETY } from '@/lib/plan/methodology/safety'
 import { buildSkeleton, skeletonToSessions, type Skeleton, type SkeletonInput } from '@/lib/plan/generator/skeleton'

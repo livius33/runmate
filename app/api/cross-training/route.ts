@@ -1,6 +1,6 @@
 import { randomUUID } from 'crypto'
 import { NextResponse } from 'next/server'
-import { and, desc, gte, inArray, lte } from 'drizzle-orm'
+import { desc, gte, inArray, lte } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { activities } from '@/lib/db/schema'
 import { mine, own } from '@/lib/db/owned'

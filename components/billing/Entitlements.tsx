@@ -28,10 +28,3 @@ export function Upsell({ feature, className }: { feature: Feature; className?: s
     </div>
   )
 }
-
-// Children when the feature is included, otherwise the upsell (or `fallback`).
-export function PlusGate({ feature, children, fallback }: { feature: Feature; children: React.ReactNode; fallback?: React.ReactNode }) {
-  const e = useEntitlements()
-  if (e.features[feature]) return <>{children}</>
-  return <>{fallback ?? <Upsell feature={feature} />}</>
-}

@@ -5,7 +5,6 @@ import { applyChanges, finalize, periodFor, recentVolume, suggestions, undoEntry
 import { effectiveSessions, type Overrides } from '@/lib/plan/effective'
 import { RACE, SESSIONS } from '@/examples/porto-2026/plan'
 import { type PlanSession, type SessionType } from '@/lib/plan/types'
-import { weekOf } from '@/lib/plan/blocks'
 import { actualOf, fitnessArb, manualArb, plus, profileArb, runsArb, todayArb } from './arbitraries'
 import { checkInvariants, formatViolation } from './invariants'
 

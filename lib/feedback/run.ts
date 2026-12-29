@@ -20,7 +20,6 @@ export const EMPTY_RUN_FEEDBACK: RunFeedbackStore = { v: 1, byActivity: {} }
 
 export const isFeel = (v: unknown): v is Feel => typeof v === 'number' && (FEELS as readonly number[]).includes(v)
 export const isPain = (v: unknown): v is Pain => typeof v === 'string' && (PAINS as readonly string[]).includes(v)
-export const isRpe = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v) && v >= RPE_MIN && v <= RPE_MAX
 
 // What is stored; anything malformed is dropped entry by entry.
 export function storedRunFeedback(raw: unknown): RunFeedbackStore {

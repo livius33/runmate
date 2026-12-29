@@ -4,9 +4,7 @@ import { en } from './en'
 
 export type Locale = 'de' | 'en'
 export type { Dict }
-export const LOCALES: Locale[] = ['de', 'en']
 export const DICTS: Record<Locale, Dict> = { de, en }
-export const dict = (locale: Locale): Dict => DICTS[locale]
 
 // Every key path of a dictionary, arrays by index ('faq.items.0.q'); the parity test compares de and en with it.
 export function keyPaths(v: unknown, prefix = ''): string[] {
