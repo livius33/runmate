@@ -11,13 +11,15 @@ import { random } from '../../onboarding/simulation/people'
 import { walk } from '../../onboarding/simulation/walk'
 import { live, type Life } from './live'
 import { LEVELS, runner, type Runner } from './runners'
+import { paceAt } from '@/lib/plan/generator/vdot'
+import { paceToS } from '@/lib/plan/format'
 import { AREAS, score, sheet, type Finding, type Score } from './score'
 
 const auth = vi.hoisted(() => ({ userId: '' }))
 vi.mock('@clerk/nextjs/server', () => ({ auth: async () => ({ userId: auth.userId, sessionClaims: {} }), clerkClient: async () => ({}) }))
 
 const COUNT = Number(process.env.SCORE_PLANS ?? 100), SEED = Number(process.env.SCORE_SEED ?? 1), OUT = process.env.SCORE_OUT ?? 'plan-score', TURN = Number(process.env.SCORE_TURN ?? 0)      // TURN 0–9: the same runners with the next scenario
-interface Row { x: Runner; asked: string; got: string; refusals: string[]; s: Score; life: Life; text: string }
+interface Row { x: Runner; asked: string; got: string; refusals: string[]; s: Score; life: Life; unknown: boolean; assumedS: number; text: string }
 
 describe.skipIf(!process.env.SCORE)('Trainingspläne bewerten', () => {
   it(`${COUNT} Pläne`, async () => {
@@ -36,10 +38,10 @@ describe.skipIf(!process.env.SCORE)('Trainingspläne bewerten', () => {
         const p = w.plan, kind = p.goal.kind as Runner['kind'], t = templates.get(p.templateId)!
         vi.setSystemTime(x.person.now)
         const s = score(p.draft, x, kind, p.goal.date)
-        const life = live(x, freezeDraft(p.draft, p.goal, t.meta.name, t.params), p.view.profile as never, p.draft.paces.paces.easy, SEED, TURN)
+        const life = live(x, freezeDraft(p.draft, p.goal, t.meta.name, t.params), p.view.profile as never, p.draft.goalFrom === 'assumed' ? Math.round(paceAt(x.vdot, 0.66)) : p.draft.paces.paces.easy, SEED, TURN, { draft: p.draft, template: t.params })
         const asked = `${x.kind} in ${x.weeks} Wo`, got = `${kind} ${p.templateId} ${p.draft.days.weeks.length} Wo`
         const list = (fs: Finding[]) => [...fs].sort((a, b) => b.points - a.points).map((f) => `  −${f.points} ${f.area}: ${f.code} (${f.text})`).join('\n')
-        rows.push({ x, asked, got, refusals: w.refusals, s, life, text: `${who}\n  wollte ${asked}, bekam ${got}${w.refusals.length ? ` nach Absage: ${w.story[0]}` : ''}\n  PLAN ${s.total}/100 · ANPASSUNG ${life.score}/100 (${life.scenario}: ${life.askedKm} von ${life.planKm} km gefordert, ${JSON.stringify(life.changes)})\n  Tempi: locker ${p.draft.paces.fmt.easy}, Schwelle ${p.draft.paces.fmt.threshold}, Rennen ${p.draft.paces.racePaceS} s/km\n${list(s.findings)}\n${list(life.findings)}\n${sheet(p.draft)}\n  Hinweise: ${p.draft.warnings.map((q) => q.text).join(' | ')}\n  Engine: ${life.log.slice(0, 6).join('\n          ')}` })
+        rows.push({ x, asked, got, refusals: w.refusals, s, life, unknown: p.draft.goalFrom === 'assumed', assumedS: p.draft.paces.paces.threshold, text: `${who}\n  wollte ${asked}, bekam ${got}${w.refusals.length ? ` nach Absage: ${w.story[0]}` : ''}\n  PLAN ${s.total}/100 · ANPASSUNG ${life.score}/100 (${life.scenario}: ${life.askedKm} von ${life.planKm} km gefordert, ${JSON.stringify(life.changes)})\n  Tempi: locker ${p.draft.paces.fmt.easy}, Schwelle ${p.draft.paces.fmt.threshold}, Rennen ${p.draft.paces.racePaceS} s/km\n${list(s.findings)}\n${list(life.findings)}\n${sheet(p.draft)}\n  Hinweise: ${p.draft.warnings.map((q) => q.text).join(' | ')}\n  Engine: ${life.log.slice(0, 6).join('\n          ')}` })
       }
     } finally { db.restore(); vi.useRealTimers(); vi.unstubAllEnvs() }
 
@@ -50,6 +52,7 @@ describe.skipIf(!process.env.SCORE)('Trainingspläne bewerten', () => {
     const summary = [`${rows.length} Pläne, Seed ${SEED} · Plan im Schnitt ${mean(rows.map((q) => q.s.total))} (${Math.min(...rows.map((q) => q.s.total))}–${Math.max(...rows.map((q) => q.s.total))}) · Anpassung ${mean(rows.map((q) => q.life.score))}`,
       `Bereiche: ${Object.entries(AREAS).map(([a, max]) => `${a} ${mean(rows.map((q) => q.s.areas[a]))}/${max}`).join(' · ')}`,
       by('Niveau', (q) => `${LEVELS.indexOf(q.x.level) + 1} ${q.x.level}`), by('Distanz', (q) => q.got.split(' ')[0]), by('Methode', (q) => q.got.split(' ')[1]), by('Alter', (q) => (q.x.age < 40 ? 'unter 40' : q.x.age < 60 ? '40–59' : 'ab 60')), by('Lauftage', (q) => `${q.x.days.length}`), by('runmate weiß', (q) => q.x.knows), by('Szenario', (q) => q.life.scenario),
+      `Schwellentempo ohne bekannte Zeit (Abweichung vom wahren Tempo, + = zu langsam)\n${rows.filter((q) => q.unknown).map((q) => { const real = paceAt(q.x.vdot, 0.88), off = (p: number) => `${Math.round((p / real - 1) * 100)} %`; return `  #${q.x.id} ${q.x.level}, ${q.x.age} J., ${q.x.weekKm} km: Annahme ${off(q.assumedS)}, nach dem Test ${q.life.tuned ? off(paceToS(q.life.tuned.threshold)) : 'kein Ergebnis'}` }).join('\n')}`,
       `Abzüge\n${[...codes].sort((a, b) => b[1].points - a[1].points).map(([k, c]) => `  ${String(Math.round(c.points)).padStart(4)} P · ${String(c.n).padStart(3)}× ${c.area}: ${k} [${c.ids.slice(0, 8).join(',')}] ${c.ex}`).join('\n')}`,
       `Ohne Plan / Probleme\n${none.map((q) => `  ${q}`).join('\n')}`].join('\n\n')
     mkdirSync(OUT, { recursive: true })

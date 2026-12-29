@@ -28,7 +28,7 @@ export function PlanChanges({ log, onUndo, busy, error }: {
                 <p className="text-xs text-muted-foreground">
                   {format(parseISO(c.at), "d.M. 'um' HH:mm", { locale: de })}
                   {c.status === 'undone' && ' · zurückgenommen'}
-                  {c.status === 'info' && ' · keine Änderung'}
+                  {c.status === 'info' && (c.rule === 'first-test' ? ' · neue Tempi für den ganzen Plan' : ' · keine Änderung')}
                 </p>
               </div>
               {c.status === 'active' && (

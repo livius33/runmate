@@ -14,7 +14,7 @@ const GOAL_FROM: Record<GoalFrom, string> = {
   race: 'Ohne Zielzeit: das Renntempo ist aus deinem letzten Wettkampf geschätzt.',
   profile: 'Ohne Zielzeit: das Renntempo ist aus der Rennzeit in deinem Profil geschätzt.',
   runs: 'Ohne Zielzeit: das Renntempo ist aus dem Tempo deiner letzten Läufe geschätzt. Ein Testlauf in Woche 2–3 zeigt, ob es passt.',
-  assumed: 'Ohne Zielzeit und ohne bekannte Rennzeit: die Tempi sind eine vorsichtige Annahme. Lauf nach Gefühl und mach in Woche 2–3 einen Testlauf.',
+  assumed: 'Ohne Zielzeit und ohne bekannte Rennzeit: die ersten zwei Wochen läufst du nach Gefühl. Der Testlauf am Ende von Woche 2 setzt deine Tempi; bis dahin sind sie eine vorsichtige Annahme.',
 }
 
 export interface PacesInput {

@@ -13,7 +13,7 @@ import { blockAttempted, matchSessionRuns, qualityBlock, type DatedRun } from '.
 import { DEFAULT_RULES, STRATEGY_LABEL, acwrStreak, acwrWhy, inRedZone, recoveryRed, recoveryRedWhy, rulesFor, taperDaysOf, type EngineRules, type RedZoneFitness } from './rules'
 import { inPauseWindow, type Pause, type PauseInput } from './pause'
 
-export type EngineRule = 'missed-key' | 'rebalance' | 'fatigue' | 'recovery-week' | 'hr-cap' | 'recalibrate'
+export type EngineRule = 'missed-key' | 'rebalance' | 'fatigue' | 'recovery-week' | 'hr-cap' | 'recalibrate' | 'first-test'
 
 export interface EngineChange {
   id: string
@@ -122,7 +122,7 @@ function fatigue({ today, at, manual, state, runs, fitness, pauses }: EngineInpu
   for (const d of window) {
     const s = sessions.find((x) => x.date === d)
     if (!isHard(s) || manual[d] || runs.some((r) => r.date === d)) continue
-    if (s!.type === 'race' || s!.test || s!.anchor) {
+    if (s!.type === 'race' || s!.test || s!.testKm || s!.anchor) {   // the first test run too: the paces wait for it
       const key = `fatigue-anchor:${d}`
       if (known.has(key)) return []
       return [{
@@ -174,7 +174,7 @@ function recoveryWeek({ today, at, manual, state, fitness, pauses }: EngineInput
   if (dates.some((d) => inPauseWindow(d, pz({ today, pauses })))) return []
   const sessions = effectiveSessions(manual, state.overrides, pz({ today, pauses }))
   const inWeek = sessions.filter((s) => dates.includes(s.date))
-  if (inWeek.some((s) => s.type === 'race' || s.anchor || s.test)) return []
+  if (inWeek.some((s) => s.type === 'race' || s.anchor || s.test || s.testKm)) return []
   const prior = weeks.slice(0, i).filter((w) => !isEasyWeek(w) && !w.taper)
   const loadKm = prior[prior.length - 1]?.km ?? week.km
   const runKm = (s: PlanSession) => (s.type !== 'rest' && s.type !== 'race' ? s.km ?? 0 : 0)

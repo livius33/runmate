@@ -13,16 +13,20 @@ import type { PlanSession, TrainingBlock } from '@/lib/plan/types'
 import { acwr, acwrSeries, fitnessSeries, formOf } from '@/lib/analytics/load'
 import { random } from '../../onboarding/simulation/people'
 import type { Runner } from './runners'
+import { retune, testResult } from '@/lib/plan/generator/retune'
+import { raceTime } from '@/lib/plan/generator/vdot'
+import type { Draft } from '@/lib/plan/generator/draft'
+import type { Methodology } from '@/lib/plan/methodology/schema'
 import type { Finding } from './score'
 
 export const SCENARIOS = ['nach Plan', 'lässt 20 % aus', '7 Tage krank', 'zwei Longruns verpasst', 'lockere Läufe zu schnell', 'Urlaubswoche, nicht gemeldet', 'jede dritte harte Einheit fehlt', '16 Tage krank', 'schafft die Tempi nicht', 'läuft 25 % mehr'] as const
 export type Scenario = (typeof SCENARIOS)[number]
-export interface Life { scenario: Scenario; score: number; findings: Finding[]; log: string[]; changes: Record<string, number>; askedKm: number; planKm: number }
+export interface Life { scenario: Scenario; score: number; findings: Finding[]; log: string[]; changes: Record<string, number>; tuned: Record<string, string> | null; askedKm: number; planKm: number }
 
 const day = (d: string, n: number) => format(addDays(parseISO(d), n), 'yyyy-MM-dd')
 const isRun = (s?: PlanSession): s is PlanSession & { km: number } => !!s && s.type !== 'rest' && (s.km ?? 0) > 0
 
-export function live(x: Runner, block: TrainingBlock, profile: Parameters<typeof setProcessScope>[1], easyS: number, seed: number, turn = 0): Life {
+export function live(x: Runner, block: TrainingBlock, profile: Parameters<typeof setProcessScope>[1], easyS: number, seed: number, turn = 0, plan?: { draft: Draft; template: Methodology }): Life {
   const scenario = SCENARIOS[(x.id * 3 + Math.floor((x.id - 1) / 10) + turn) % SCENARIOS.length], r = random(seed * 31 + x.id)
   setProcessScope(`score-${x.id}`, profile); registerLiveBlocks([block])
   const race = block.race.date, start = block.planStart, len = differenceInCalendarDays(parseISO(race), parseISO(start))
@@ -37,9 +41,15 @@ export function live(x: Runner, block: TrainingBlock, profile: Parameters<typeof
   const dated: DatedRun[] = []
   const findings: Finding[] = [], log: string[] = [], asked = new Map<string, PlanSession>()
   const lose = (code: string, points: number, text: string) => findings.push({ area: 'Anpassung', code, points, text })
-  let state: EngineState = EMPTY_ENGINE, longs = 0, hards = 0
+  let state: EngineState = EMPTY_ENGINE, longs = 0, hards = 0, tuned: TrainingBlock | null = null
 
   for (let d = start; d <= race; d = day(d, 1)) {
+    const result = plan && testResult({ block, sessions: effectiveSessions({}, state.overrides, { pauses: [], today: d }), runs: dated, today: d })
+    if (plan && result) {
+      const r = retune({ block, result, template: plan.template, distance: plan.draft.distance, profile: null, today: d })
+      block = r.block; state = { ...state, overrides: r.edits(state.overrides) }; registerLiveBlocks([block])
+      tuned = block; log.push(`${d} Testlauf: ${result.text} → ${JSON.stringify(block.paces)}`)
+    }
     const now = parseISO(d), acts = rows.filter((q) => q.date < d).map((q, i) => ({ id: String(i), date: q.date, type: 'Run', sportType: 'Run', distanceM: q.km * 1000, durationS: Math.round(q.s), averageHr: q.hr, sufferScore: null }))
     const pauses: Pause[] = sick && d >= sick.from ? [{ id: 'k', kind: 'krank', from: sick.from, to: d > sick.to ? sick.to : null }] : []
     const ratio = acwr(acts as never, now).acwr
@@ -57,6 +67,7 @@ export function live(x: Runner, block: TrainingBlock, profile: Parameters<typeof
     const fast = scenario === 'lockere Läufe zu schnell', slow = scenario === 'schafft die Tempi nicht' ? 25 : 0
     const easy = easyS * (fast ? 0.88 : 1), qS = q ? paceToS(s.pace!) + slow : 0
     const splits = Array.from({ length: Math.max(1, Math.round(km)) }, (_, i) => { const warm = Math.floor((Math.round(km) - q) * 0.6); return i >= warm && i < warm + q ? qS : easy })
+    if (s.testKm) { const p = raceTime(x.vdot, s.testKm * 1000) / s.testKm, from = Math.max(0, Math.floor((splits.length - s.testKm) * 0.6)); for (let i = from; i < from + s.testKm && i < splits.length; i++) splits[i] = p }
     const total = q * qS + (km - q) * easy, hrOf = (p: number) => Math.round(hrMax * (p < easy ? 0.88 : fast ? 0.82 : 0.72))
     rows.push({ date: d, km, s: total, hr: Math.round((q * hrMax * 0.88 + (km - q) * hrMax * (fast ? 0.82 : 0.72)) / km) })
     dated.push({ id: d, date: d, km, paceS: Math.round(total / km), avgHr: rows.at(-1)!.hr, splitPacesS: splits.map(Math.round), splitHrs: splits.map(hrOf) } as DatedRun)
@@ -99,5 +110,5 @@ export function live(x: Runner, block: TrainingBlock, profile: Parameters<typeof
   }
   if ([...asked.values()].some((s) => s.date >= day(race, -6) && s.type !== 'race' && (s.km ?? 0) > (base.get(s.date)?.km ?? 0) + 0.6)) lose('Mehr km in der Rennwoche als geplant', 15, '')
   const sum = (xs: Iterable<PlanSession>) => Math.round([...xs].reduce((t, s) => t + (isRun(s) && s.type !== 'race' && s.date <= race ? s.km : 0), 0))
-  return { scenario, score: Math.max(0, 100 - findings.reduce((t, f) => t + f.points, 0)), findings, log, changes, askedKm: sum(asked.values()), planKm: sum(block.sessions) }
+  return { scenario, score: Math.max(0, 100 - findings.reduce((t, f) => t + f.points, 0)), findings, log, changes, tuned: (tuned as TrainingBlock | null)?.paces ?? null, askedKm: sum(asked.values()), planKm: sum(block.sessions) }
 }

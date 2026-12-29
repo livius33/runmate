@@ -11,6 +11,9 @@ export interface PlanSession {
   pace?: string           // target pace for the quality part, e.g. '4:23'
   key?: boolean           // key session of the week
   test?: string           // race-pace test that decides Plan A/B ('Generalprobe', 'Finaler Test'); the latest one run counts
+  zone?: string           // which of the block's paces `pace` is ('threshold', …, 'race'): new paces find their sessions (retune.ts)
+  feel?: boolean          // a hard session by feel, without a target pace: nothing is known about the runner yet
+  testKm?: number         // the first test run: this many km as fast as they go; its result sets the plan's paces (retune.ts)
   anchor?: boolean        // fixed date (an event): the engine never moves or softens it, it cannot be moved by hand
   was?: PlanSession       // the pace session this day had before the runner switched it to Zone 2 (to switch back)
   paused?: 'krank' | 'pause'   // a day inside a Krank/Pause period (07-08, lib/plan/pause.ts)
@@ -69,6 +72,7 @@ export interface TrainingBlock {
   levers: { title: string; text: string }[]
   engine?: EngineRules     // adaptation rules frozen from the template (07-07); none = DEFAULT_RULES
   paces?: Record<string, string>   // training paces frozen at go-live (07-08 session editor)
+  openTest?: string        // day of the first test run while its result is still missing; until then the paces are an estimate
   base?: boolean           // a rolling base block between goal blocks (07-17): computed, never stored; race = the block before
   // A hand-written block (a plan file such as examples/porto-2026, registered with registerBuiltInBlocks): minor races are
   // never applied to it, its recovery day is Sunday, its race and anchors appear read-only on the Saison page.

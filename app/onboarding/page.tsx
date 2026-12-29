@@ -497,10 +497,12 @@ function DraftPreview({ draft }: { draft: Extract<DraftResult, { ok: true }> }) 
   const keys = (start: string, end: string) => draft.workouts.sessions.filter((s) => s.date >= start && s.date <= end && s.key).map((s) => s.title)
   const peak = Math.max(...weeks.map((w) => w.km))
   const long = Math.max(0, ...draft.workouts.sessions.filter((s) => s.type === 'long').map((s) => s.km ?? 0))
+  const test = draft.workouts.sessions.find((s) => s.testKm)
   const de = (n: number) => String(n).replace('.', ',')
   return (
     <div className="mt-5 grid gap-3 border-t border-border pt-4">
-      <p className="text-sm">{weeks.length} Wochen, Spitze {de(peak)} km{long ? `, längster Longrun ${de(long)} km` : ''}. {draft.goalFrom ? `Geplant auf etwa ${clockText(Math.round((draft.paces.racePaceS * RACE_KM[draft.distance]) / 60) * 60)} (geschätzt), ` : ''}Renntempo {fmtPace(draft.paces.racePaceS)}/km, locker {draft.paces.fmt.easy}/km.</p>
+      <p className="text-sm">{weeks.length} Wochen, Spitze {de(peak)} km{long ? `, längster Longrun ${de(long)} km` : ''}. {draft.goalFrom ? `Geplant auf etwa ${clockText(Math.round((draft.paces.racePaceS * RACE_KM[draft.distance]) / 60) * 60)} (geschätzt)${test ? '.' : ', '}` : ''}{test ? '' : `Renntempo ${fmtPace(draft.paces.racePaceS)}/km, locker ${draft.paces.fmt.easy}/km.`}</p>
+      {test && <p className="text-sm">Die ersten zwei Wochen läufst du nach Gefühl. Am {format(parseISO(test.date), 'd.M.')} kommt ein kurzer Testlauf ({test.testKm} km), danach stehen deine Tempi im Plan.</p>}
       <ul className="grid gap-1.5 text-sm">
         {weeks.map((w, i) => (
           <li key={w.start} className="grid grid-cols-[3rem_1fr] gap-2">

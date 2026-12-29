@@ -19,6 +19,9 @@ const base = {
   pace: z.string().max(10).optional(),
   key: z.boolean().optional(),
   test: z.string().max(40).optional(),
+  zone: z.string().max(40).optional(),
+  feel: z.boolean().optional(),
+  testKm: z.number().min(1).max(10).optional(),
   anchor: z.boolean().optional(),
   strength: z.object({
     minMin: z.number().int().min(5).max(120),

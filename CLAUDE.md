@@ -84,6 +84,8 @@ scripts/                 — backfill-run-metrics.mts, check-methodologies.mts, 
 - After changes to the onboarding or the generator run `npm run simulate`: 1000 invented runners through the real routes, from
   the empty account to the plan page (`tests/onboarding/simulation/`; 240 of them run in every `npm test`). It fails on
   crashes, dead ends, suggestions that do not work and implausible plans. `SIM_SEED` = other people, `SIM_ONLY` = one again.
+- A runner nothing is known about (`goalFrom: 'assumed'`): two weeks by feel, then a test run (`testKm`); its result sets the paces of
+  the live plan (generator/retune.ts, retune-store.ts). Every session with a pace names its `zone`, or new paces miss it.
 - `npm run score` rates 100 plans as a coach would (tests/plan/score/: 100 points minus reasons) and lives each one day by day with
   the engine. A report, not a gate; compare it before and after a generator or engine change. `SCORE_TURN=0…9` = the next situation,
   `SCORE_SEED` = other runners. Its limits are written out on purpose: never import the generator's constants there.

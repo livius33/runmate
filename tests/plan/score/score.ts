@@ -29,7 +29,7 @@ export function score(d: Draft, x: Runner, kind: RaceKind, raceDate: string): Sc
   const qMin = (s: PlanSession) => (s.pace ? (q(s) * paceToS(s.pace)) / 60 : 0)
   const min = (s: PlanSession) => qMin(s) + ((s.km! - q(s)) * easyS) / 60
   const hills = (s: PlanSession) => /bergauf/.test(s.notes ?? '')
-  const hard = (s: PlanSession) => qMin(s) >= 6 || hills(s)
+  const hard = (s: PlanSession) => qMin(s) >= 6 || hills(s) || !!s.feel
   const weeks = d.days.weeks.map((w, i) => ({ ...w, i, kind: d.skeleton.weeks[i]?.kind, phase: d.skeleton.weeks[i]?.phase, runs: all.filter((s) => s.date >= w.start && s.date <= w.end) }))
     .map((w) => ({ ...w, sum: w.runs.reduce((t, s) => t + s.km!, 0), min: w.runs.reduce((t, s) => t + min(s), 0), hard: w.runs.filter(hard) }))
   const n = weeks.length, before = weeks.filter((w) => w.phase !== 'taper' && w.i < n - 1), load = before.filter((w) => w.kind === 'load'), taper = weeks.filter((w) => w.phase === 'taper' || w.i === n - 1)
