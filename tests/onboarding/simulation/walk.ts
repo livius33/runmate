@@ -45,12 +45,15 @@ const plus = (d: string, n: number) => format(addDays(parseISO(d), n), 'yyyy-MM-
 const GERMAN_DATE = /ab dem (\d+)\.(\d+)\.(\d{4})/
 
 class Stuck extends Error {}
-export interface Walk { problems: string[]; end: string; refusals: string[]; story: string[] }
+// The plan the runner went live with, for the plan score (tests/plan/score/).
+export interface WalkPlan { draft: Draft; goal: SeasonGoal; templateId: string; start: string; view: OnboardingView }
+export interface Walk { problems: string[]; end: string; refusals: string[]; story: string[]; plan?: WalkPlan }
 
 export async function walk(p: Person, r: Random, userId: string, db: SimulationDb): Promise<Walk> {
   const problems: string[] = [], refusals: string[] = [], story: string[] = []
   const bad = (s: string) => { problems.push(s) }
   let end = 'steckt fest'
+  let taken: WalkPlan | undefined
 
   // ── the browser: any 5xx, exception or answer without a readable reason is a problem ──
   async function call(name: string, f: Handler, method = 'GET', body?: unknown): Promise<{ ok: boolean; data: any; error: string }> {
@@ -230,6 +233,7 @@ export async function walk(p: Person, r: Random, userId: string, db: SimulationD
       }
       await must('Weiter nach dem Plan', step({ type: 'complete', step: 'goal' }))
       end = `Plan ${kind}`
+      taken = { draft: d, goal, templateId: c.templateId, start: c.start, view: v }
       return 'live'
     }
     bad(`Sackgasse: nach 14 Versuchen kein Plan. ${story.slice(-3).join(' || ')}`)
@@ -281,7 +285,7 @@ export async function walk(p: Person, r: Random, userId: string, db: SimulationD
     if (!(e instanceof Stuck)) bad(`Fehler in der Simulation: ${(e as Error).stack?.split('\n').slice(0, 4).join(' | ')}`)
     end = 'steckt fest'
   }
-  return { problems, end, refusals, story }
+  return { problems, end, refusals, story, plan: taken }
 }
 
 // A goal time a person would mean seriously for this distance: 3:00 to 11:00 min/km, in one of the two usual spellings.

@@ -84,6 +84,9 @@ scripts/                 — backfill-run-metrics.mts, check-methodologies.mts, 
 - After changes to the onboarding or the generator run `npm run simulate`: 1000 invented runners through the real routes, from
   the empty account to the plan page (`tests/onboarding/simulation/`; 240 of them run in every `npm test`). It fails on
   crashes, dead ends, suggestions that do not work and implausible plans. `SIM_SEED` = other people, `SIM_ONLY` = one again.
+- `npm run score` rates 100 plans as a coach would (tests/plan/score/: 100 points minus reasons) and lives each one day by day with
+  the engine. A report, not a gate; compare it before and after a generator or engine change. `SCORE_TURN=0…9` = the next situation,
+  `SCORE_SEED` = other runners. Its limits are written out on purpose: never import the generator's constants there.
 - Legal pages are templates: operator details only as `<Ph>…</Ph>` (`[PLATZHALTER: …]`), never invented.
 - Every change on its own branch (`feature/…`, `fix/…`, `chore/…`) with a pull request to `main`.
 
