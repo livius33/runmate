@@ -10,7 +10,7 @@ import { RACE_KM, fmtPace } from './paces'
 import type { Methodology } from '../methodology/schema'
 import { rulesFromTemplate } from '../rules'
 
-const PLAN_B = 1.03                       // Plan B goal = goal + 3 % (e.g. 3:05 → 3:10)
+export const PLAN_B = 1.03                       // Plan B goal = goal + 3 % (e.g. 3:05 → 3:10)
 const CODE: Record<string, string> = { marathon: 'MAR', half: 'HM', '10k': '10K' }
 
 // `template` is the template as the draft used it (with Mein Ansatz): its adaptation rules go into the block (07-07).
@@ -52,6 +52,7 @@ export function freezeDraft(d: Draft, goal: SeasonGoal, templateName: string, te
     stopRules: STOP_RULES,
     levers: [{ title: 'Schlaf', text: 'Der größte einzelne Hebel bei steigendem Umfang: 7 bis 8,5 Stunden, Uhr nachts tragen.' }],
     engine: rulesFromTemplate(template, d.distance),
+    ...((test) => (test ? { openTest: test.date } : {}))(d.workouts.sessions.find((s) => s.testKm)),
     paces: { ...d.paces.fmt, race: fmtPace(race.goalPaceS) },
   }
 }

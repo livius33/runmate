@@ -1,5 +1,6 @@
 'use client'
 
+import { useRouter } from 'next/navigation'
 import { useToday } from '@/lib/use-today'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -78,6 +79,7 @@ export default function PlanPage() {
     staleTime: Infinity,
   })
 
+  const router = useRouter()
   const qc = useQueryClient()
   const { data: overrides = {} } = useQuery<Overrides>({
     queryKey: ['plan-overrides'],
@@ -122,9 +124,13 @@ export default function PlanPage() {
     ran.current = true
     fetch('/api/running/plan-engine', { method: 'POST' })
       .then((r) => (r.ok ? r.json() : null))
-      .then((s: EngineResult | null) => s && qc.setQueryData(['plan-engine'], s))
+      .then((s: EngineResult | null) => {
+        if (!s) return
+        qc.setQueryData(['plan-engine'], s)
+        if (s.retuned) { router.refresh(); qc.invalidateQueries() }     // new paces from the first test run
+      })
       .catch(() => {})
-  }, [qc])
+  }, [qc, router])
   const undo = useMutation({
     mutationFn: async (id: string) => {
       const r = await fetch('/api/running/plan-engine/undo', {

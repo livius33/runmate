@@ -72,7 +72,7 @@ export function recoveryAfterRace(i: RecoveryInput): { weeks: PlanWeek[]; sessio
       } else if (easyDays.includes(wd) && each >= POST_RACE.minRunKm) {
         if (wd === tempoDay && warm * 2 + q <= top) {
           const pace = fmtPace(i.thresholdPaceS)
-          s = { date, type: 'tempo', km: r1(warm * 2 + q), title: 'Kurze Schwelle', pace,
+          s = { date, type: 'tempo', km: r1(warm * 2 + q), title: 'Kurze Schwelle', pace, zone: 'threshold',
             notes: formatNotes({ prefix: '', warmKm: warm, warmWord: 'ein', reps: 1, repKm: q, pace, recKm: 0, recWord: 'Trab', coolKm: warm, coolWord: 'aus',
               suffix: '. Erste Schwelle nach dem Rennen, kontrolliert.' }) }
         } else {

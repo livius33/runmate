@@ -33,6 +33,7 @@ export const WORKOUT_RULES = {
   easyTimeMin: 0.75,
 }
 
+const FIRST_TEST = { minKm: 3 }
 const W = WORKOUT_RULES
 const SLOT_KINDS: WorkoutKind[] = ['threshold', 'tempo', 'marathon_pace', 'half_marathon_pace', 'progression', 'intervals_vo2', 'hills', 'medium_long']
 // What a filled key slot is called on cards and in the calendar; a slot without a workout keeps "Qualität".
@@ -58,14 +59,13 @@ export function buildWorkouts(days: DaysPlan, sk: Skeleton, input: WorkoutsInput
   const raceKind: WorkoutKind | null = input.distance === 'marathon' ? 'marathon_pace' : input.distance === 'half' ? 'half_marathon_pace' : null
   const lastHardFrom = plus(input.raceDate, -W.lastHardDays[input.distance])
   const g = t.week.key_gap_days
-  const paceOf = (kind: WorkoutKind): number => {
-    if (kind === 'threshold' || kind === 'tempo') return paces.paces.threshold
-    if (kind === 'intervals_vo2') return paces.paces.intervals_vo2
-    if (kind === 'marathon_pace') return paces.paces.marathon_pace
-    if (kind === 'half_marathon_pace') return paces.paces.half_marathon_pace
-    if (kind === 'progression' || kind === 'long_with_pace') return raceKind ? paces.paces[raceKind] : paces.paces.threshold
-    return paces.racePaceS
+  const zoneOf = (kind: WorkoutKind): string => {
+    if (kind === 'threshold' || kind === 'tempo') return 'threshold'
+    if (kind === 'intervals_vo2' || kind === 'marathon_pace' || kind === 'half_marathon_pace') return kind
+    if (kind === 'progression' || kind === 'long_with_pace') return raceKind ?? 'threshold'
+    return 'race'
   }
+  const paceOf = (kind: WorkoutKind): number => { const z = zoneOf(kind); return z === 'race' ? paces.racePaceS : paces.paces[z] }
   const PACED: WorkoutKind[] = ['threshold', 'tempo', 'intervals_vo2', 'marathon_pace', 'half_marathon_pace', 'progression', 'long_with_pace']
   const raceSpecific = (kind: WorkoutKind) => raceKind != null && PACED.includes(kind) && fmtPace(paceOf(kind)) === fmtPace(paces.paces[raceKind])
   const ends = sk.weeks.map((w) => plus(w.start, 6))   // once: this lookup runs for every session of every week
@@ -86,14 +86,15 @@ export function buildWorkouts(days: DaysPlan, sk: Skeleton, input: WorkoutsInput
     .every((k) => k === 0 || !isHardAt(plus(date, k)))
 
   // Structured notes: warm-up 60 %, cool-down 40 % of what is not quality or recovery jog.
-  const structured = (s: PlanSession, reps: number, repKm: number, recKm: number, paceS: number, hint: string, longWords = false) => {
+  const structured = (s: PlanSession, reps: number, repKm: number, recKm: number, zone: string, hint: string, longWords = false) => {
     const q = reps * repKm
     const rest = (s.km ?? 0) - q - (reps - 1) * recKm
     const cool = longWords ? Math.max(1, Math.min(3, roundKm(rest * 0.3))) : Math.max(1, roundKm(rest * 0.4))
     const warm = rest - cool
     const block = reps > 1 ? `${reps} × ${num(repKm)} km` : `${num(q)} km`
     const rec = reps > 1 ? ` (${num(recKm)} km Trab)` : ''
-    s.pace = fmtPace(paceS)
+    s.pace = fmtPace(zone === 'race' ? paces.racePaceS : paces.paces[zone])
+    s.zone = zone
     s.notes = `${num(warm)} ${longWords ? 'locker' : 'ein'} → ${block} @ ${s.pace}${rec} → ${num(cool)} ${longWords ? 'ausrollen' : 'aus'}. ${hint}`.trim()
   }
   const easyNotes = (s: PlanSession, extra = '') => {
@@ -101,7 +102,7 @@ export function buildWorkouts(days: DaysPlan, sk: Skeleton, input: WorkoutsInput
     else if (s.type === 'long') s.notes = `Ruhig, Puls ≤ ${easyHrCap()}.${(s.km ?? 0) >= SAFETY.longRunMinKmForHard ? ' Verpflegung üben.' : ''}${extra}`
     else if (s.title === 'Shakeout') s.notes = 'Locker mit 3 × 20 s Steigerungen.'
     else s.notes = `Locker, Puls ≤ ${easyHrCap()}.${extra}`
-    delete s.pace
+    delete s.pace; delete s.zone
     // A quality slot made easy is an easy run (07-21, audit finding 14): not 'tempo', not key.
     if (s.type === 'tempo' || s.type === 'intervals') { s.type = 'easy'; s.key = false; s.title = 'Locker' }
   }
@@ -140,7 +141,7 @@ export function buildWorkouts(days: DaysPlan, sk: Skeleton, input: WorkoutsInput
     }
     s.key = true
     s.test = name
-    structured(s, 1, q, 0, paces.racePaceS, `${name}: alles wie am Renntag (Start, Schuhe, Verpflegung). Tempo und Gefühl führen; Puls über ${raceHr(RACE_KM[input.distance]).cap} heißt zu schnell.`)
+    structured(s, 1, q, 0, 'race', `${name}: alles wie am Renntag (Start, Schuhe, Verpflegung). Tempo und Gefühl führen; Puls über ${raceHr(RACE_KM[input.distance]).cap} heißt zu schnell.`)
   }
   const testIdx = (() => {
     for (let i = raceIdx - W.testWeeks[input.distance]; i >= 0; i--) if (sk.weeks[i].kind === 'load' && sk.weeks[i].phase !== 'taper') return i
@@ -160,7 +161,7 @@ export function buildWorkouts(days: DaysPlan, sk: Skeleton, input: WorkoutsInput
       if (s) {
         let { reps, km } = W.reminder[input.distance]
         while (reps > 1 && (s.km ?? 0) - reps * km - (reps - 1) * STEP < W.warmCoolMinKm) reps--
-        if ((s.km ?? 0) - reps * km >= W.warmCoolMinKm) { structured(s, reps, km, STEP, paces.racePaceS, 'Renntempo-Erinnerung, locker bleiben.'); s.title = 'Renntempo kurz' }
+        if ((s.km ?? 0) - reps * km >= W.warmCoolMinKm) { structured(s, reps, km, STEP, 'race', 'Renntempo-Erinnerung, locker bleiben.'); s.title = 'Renntempo kurz' }
         else relaxed(s, 'Rennwoche')
       }
       continue
@@ -212,7 +213,7 @@ export function buildWorkouts(days: DaysPlan, sk: Skeleton, input: WorkoutsInput
       block = floorKm(block * f)
       if (block < 2) { block = 0; long!.key = false; longBlocks[i] = !!long?.test }
     }
-    if (block > 0 && long) structured(long, 1, block, 0, paces.racePaceS, 'Renntempo am Ende, Verpflegung wie am Renntag.', true)
+    if (block > 0 && long) structured(long, 1, block, 0, 'race', 'Renntempo am Ende, Verpflegung wie am Renntag.', true)
     else if (long && !long.test) easyNotes(long)
 
     for (const { s, e, q: q0 } of plan) {
@@ -222,18 +223,18 @@ export function buildWorkouts(days: DaysPlan, sk: Skeleton, input: WorkoutsInput
       // The medium-long run is the week's key by its length, not by pace: an easy run, so nothing offers to "run it easy instead".
       if (e.kind === 'medium_long') { s.notes = `Mittellanger Lauf, ruhig: Puls ≤ ${easyHrCap()}.`; delete s.pace; s.type = 'easy'; continue }
       const q = floorKm(q0 * f)
-      const paceS = paceOf(e.kind)
+      const zone = zoneOf(e.kind)
       if (q < 1) { relaxed(s, 'zu kurz für eine Qualitätseinheit'); continue }
       if (e.kind === 'intervals_vo2') {
         let reps = Math.max(1, Math.floor(q))
         while (reps > 1 && (s.km ?? 0) - reps - (reps - 1) * STEP < W.warmCoolMinKm) reps--
-        structured(s, reps, reps > 1 ? 1 : q, STEP, paceS, hintOf(e.kind))
+        structured(s, reps, reps > 1 ? 1 : q, STEP, zone, hintOf(e.kind))
       } else if (q > (e.kind === 'threshold' || e.kind === 'tempo' ? 6 : 8)) {
         const reps = q <= 10 ? 2 : 3
         let repKm = Math.floor(q / reps)
         while (repKm > 1 && (s.km ?? 0) - reps * repKm - (reps - 1) < W.warmCoolMinKm) repKm--
-        structured(s, reps, repKm, 1, paceS, hintOf(e.kind))
-      } else structured(s, 1, q, 0, paceS, hintOf(e.kind))
+        structured(s, reps, repKm, 1, zone, hintOf(e.kind))
+      } else structured(s, 1, q, 0, zone, hintOf(e.kind))
     }
 
     // Strides on the easy run two days before the long run when the phase's menu has strides.
@@ -253,7 +254,29 @@ export function buildWorkouts(days: DaysPlan, sk: Skeleton, input: WorkoutsInput
     }, { easy: 0, all: 0 })
     if (time.all > 0 && time.easy / time.all < W.easyTimeMin) warnings.push(`KW ${w.kw}: zu wenig lockerer Umfang (${Math.round((time.easy / time.all) * 100)} % nach Zeit). Ein weiterer lockerer Lauftag gleicht das aus.`)
   }
+  if (input.goalFrom === 'assumed') firstWeeksByFeel()
   return { ok: true, sessions, paces, warnings }
+
+  // Nothing is known about the runner's pace: the first two weeks name no pace, and the last fitting run of week 2 is a
+  // test whose result sets the paces (retune.ts). Days and km stay. Too short a plan or too short runs: no test.
+  function firstWeeksByFeel() {
+    for (const s of [...inWeek(0), ...inWeek(1)]) if (s.pace && s.type !== 'race' && !s.test) {
+      s.notes = s.notes?.replace(/ @ \d+:\d\d/, ' nach Gefühl: zügig, ein kurzer Satz geht noch')
+      delete s.pace; delete s.zone; s.feel = true
+    }
+    if (raceIdx < 4 || sk.weeks[1].phase === 'taper') return
+    const runs = inWeek(1).filter((s) => s.type !== 'rest' && s.type !== 'race' && !s.test && (s.km ?? 0) >= FIRST_TEST.minKm)
+    // Never next to the long run or another hard day; when no such day is left (two run days in a row), the long run is the test.
+    const free = (s: PlanSession) => !sessions.some((x) => (x.type === 'long' || x.key || x.type === 'race') && (x.date === plus(s.date, -1) || x.date === plus(s.date, 1)))
+    const s = runs.filter((x) => x.key && x.type !== 'long').pop()
+      ?? runs.filter((x) => x.type !== 'long' && free(x) && spacingOk(x.date)).pop() ?? runs.filter((x) => x.type !== 'long' && free(x)).pop()
+      ?? runs.find((x) => x.type === 'long')
+    if (!s) return
+    const km = s.km!, test = km >= 8 ? 5 : km >= 5 ? 3 : 2, cool = Math.max(0.5, roundKm((km - test) * 0.4))
+    if (s.type !== 'long') { s.type = 'tempo'; s.title = 'Testlauf' }
+    s.key = true; s.feel = true; s.testKm = test
+    s.notes = `${num(km - test - cool)} ein → ${num(test)} km so schnell, wie du sie gleichmäßig durchhältst → ${num(cool)} aus. Testlauf: Das Ergebnis setzt die Tempi für deinen Plan.`
+  }
 }
 
 function qualityOf(s: PlanSession) {

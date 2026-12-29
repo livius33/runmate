@@ -12,6 +12,7 @@ import { loadOverrides } from './load'
 import { EMPTY_ENGINE, runEngine, undoChange, type EngineChange, type EngineInput, type EngineState, type Fitness } from './engine'
 import type { DatedRun } from './pace-check'
 import { loadPauses } from './pause-store'
+import { applyFirstTest } from './retune-store'
 import { loadRecoveryToday } from '@/lib/wellness/store'
 import { hasFeature } from '@/lib/billing/access'
 
@@ -71,7 +72,8 @@ export async function loadSyncedThrough(newestRun: string | null): Promise<strin
 }
 
 // The engine's state plus, without Plus (lib/billing/entitlements.ts autoAdapt), the changes it would make now.
-export interface EngineResult extends EngineState { suggestions?: EngineChange[] }
+// `retuned`: the first test run has just set the block's paces, so the browser's copy of the plan is old.
+export interface EngineResult extends EngineState { suggestions?: EngineChange[]; retuned?: boolean }
 
 // This morning's night flags for the plan (engine and Werkstatt): only with recoveryInPlan (Plus, trial, self-host;
 // lib/billing/entitlements.ts). The recovery card and the Heute hint read the nights themselves and stay free.
@@ -83,12 +85,15 @@ async function runNow(today: string) {
   await ensureLiveBlocks()
   // The coverage needs the newest run: it follows the runs instead of asking the database for them a second time.
   const data = loadRunsAndFitness()
-  const [manual, state, { runs, fitness: load }, syncedThrough, pauses, recovery] = await Promise.all([
+  const [savedManual, savedState, { runs, fitness: load }, syncedThrough, pauses, recovery] = await Promise.all([
     loadOverrides(), loadEngineState(), data, data.then((d) => loadSyncedThrough(d.newestRun)), loadPauses(), loadRecoveryForPlan(today)])
+  // The first test run is in: new paces first, then the rules look at the plan.
+  const tested = await applyFirstTest({ today, runs, manual: savedManual, state: savedState, pauses })
+  const { manual, state } = tested ?? { manual: savedManual, state: savedState }
   // This morning's night flags join the fitness; without wellness data (or without Plus) nothing changes.
   const fitness: Fitness = recovery ? { ...load, recovery } : load
   const input: EngineInput = { today, at: new Date().toISOString(), manual, state, runs, fitness, syncedThrough, pauses }
-  return { input, r: runEngine(input) }
+  return { input, r: runEngine(input), retuned: !!tested }
 }
 
 // The engine's new changes that alter the plan (not its notes and not its own corrections).
@@ -115,14 +120,15 @@ export function withoutSuggestions(state: EngineState, added: EngineChange[]): {
 // Plus (and self-host, trial): the engine applies its changes. Otherwise it saves only corrections and notes and
 // returns the rest as suggestions the runner can take over one by one (acceptSuggestion).
 export async function runAndSaveEngine(today = todayLocal()): Promise<EngineResult> {
-  const { r } = await runNow(today)
+  const { r, retuned } = await runNow(today)
+  const extra = retuned ? { retuned } : {}
   if (await hasFeature('autoAdapt')) {
     if (r.added.length) await saveEngineState(r.state)
-    return r.state
+    return { ...r.state, ...extra }
   }
   const { state, suggestions } = withoutSuggestions(r.state, r.added)
   if (r.added.length > suggestions.length) await saveEngineState(state)
-  return { ...state, suggestions }
+  return { ...state, suggestions, ...extra }
 }
 
 // Take over (or decline) one suggestion by its key. Taking over applies exactly that change on top of what is saved
