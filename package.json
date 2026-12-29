@@ -13,6 +13,7 @@
     "db:studio": "drizzle-kit studio",
     "test": "vitest run",
     "simulate": "SIM_LOG=1 SIM_RUNNERS=${SIM_RUNNERS:-1000} vitest run tests/onboarding/simulation --reporter=default",
+    "score": "SCORE=1 vitest run tests/plan/score --reporter=default",
     "check": "bash scripts/check.sh"
   },
   "dependencies": {
